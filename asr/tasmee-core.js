@@ -365,7 +365,7 @@
         // أول الجلسة: نقبل أي مكان قريب بدليل كفاية
         ok = (gap === 0 && (m >= 3 || solid2)) || (solid2 && m >= 6) || (first.i === this.ayS.get(fa) && m >= 6 && r.q >= 0.75);
         markGap = false;
-      } else if (this.mode === 'test') {
+      } else if (this.mode === 'test' || this.mode === 'train') {
         const fresh = p === es; // لسه ما بدأش الآية المطلوبة
         if (fa === E) {
           if (fresh) ok = (gap === 0 && (atNext || solid2)) || (gap === 1 && solid2);
@@ -533,11 +533,11 @@
   }
 
   // ---------------- الجلسة: المتتبّع + البحث + قرار الانتقال ----------------
-  class Session {
+  const SEAL_WORDS = 5; class Session {
     // opt: {surah, ref, mode, start, locator()}
     constructor(opt) {
       this.surah = opt.surah; this.tr = new Tracker(opt.ref, { mode: opt.mode, start: opt.start });
-      this.locator = opt.locator; this.pending = null;
+      this.locator = opt.locator; this.pending = null; this.sealed = false; this.run = 0;
     }
     // stream: PhStream أو ArStream
     feed(stream, now, settled) {
@@ -546,29 +546,29 @@
       const cut = preamble(h.sk, kind, this.surah);
       if (cut < 0) return { ev: 'preamble', changed: [], moved: false };
       if (cut > 0) { stream.consume(h.key[cut - 1]); h = dropHead(h, cut); }
-      const res = this.tr.step(h, settled, stream);
+      const p0 = this.tr.p; const res = this.tr.step(h, settled, stream);
       if (res.consume !== null && res.consume !== undefined) stream.consume(res.consume);
-      if (res.moved || res.ev === 'back' || res.ev === 'fixed') { this.pending = null; return res; }
+      if (res.moved) { this.run += Math.max(0, this.tr.p - p0); if (this.run >= SEAL_WORDS) this.sealed = true; } if (res.moved || res.ev === 'back' || res.ev === 'fixed') { this.pending = null; return res; }
       const sw = this.relocate(stream, now, h);
       return sw || res;
     }
-    relocate(stream, now, un) {
+    unseal() { this.sealed = false; this.run = 0; this.pending = null; this.tr.locked = false; } relocate(stream, now, un) {
       const loc = this.locator && this.locator();
       if (!loc || un.sk.length < 8) return null;
       let h = stream.heard(now, true, 10);
       const cut = preamble(h.sk, loc.kind, this.surah);
       if (cut < 0) return null;
       h = dropHead(h, cut);
-      if (h.sk.length < 11) return null;
+      const fin = this.tr.locked && this.tr.n - this.tr.p <= 2; if (h.sk.length < (fin ? 8 : 11)) return null;
       const tr = this.tr, ref = tr.ref;
       for (const r of loc.search(h.sk.slice(-48), this.surah)) {
-        const clear = Locator.clear(r), likely = r.ayS && r.n >= 2 && r.len >= 11 && r.q >= 0.74 && r.margin >= 0.15;
+        const clear = Locator.clear(r), likely = (r.ayS && r.n >= 2 && r.len >= 11 && r.q >= 0.74 && r.margin >= 0.15) || (fin && r.ayS && r.n >= 2 && r.len >= 8 && r.q >= 0.85 && r.margin >= 0.15);
         if (!clear && !likely) continue;
         // لازم أحدث كلام (اللي لسه ما اتحسبش) يكون جزء من المكان الجديد
-        const same = r.surah === this.surah;
+        const same = r.surah === this.surah; if (!same && this.sealed && !fin) { this.pending = null; continue; }
         if (same) {
           const far = r.F > tr.p + 28 || r.L < tr.p - 50;
-          if (!far || (tr.locked && tr.mode === 'test')) continue;
+          if (!far || (tr.locked && (tr.mode === 'test' || r.F > tr.p))) continue;
         }
         // الأولوية لمكانك: لو الكلام ده لسه شبه السورة اللي إنت فيها، متنقلش
         if (ref.words.length) {
@@ -588,7 +588,7 @@
       return null;
     }
     // بعد قرار الانتقال: حط المتتبّع هناك واحسب الكلام اللي اتقال
-    land(res, stream, now, ref) {
+    land(res, stream, now, ref) { this.sealed = true;
       if (ref) { this.surah = res.surah; this.tr = new Tracker(ref, { mode: this.tr.mode, start: res.F }); }
       else this.tr.jump(res.F, false);
       const tr = this.tr;

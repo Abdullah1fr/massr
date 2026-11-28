@@ -710,7 +710,7 @@
         else { showToast('التسميع الأونلاين محتاج نت'); return; }
       }
       if (!(await androidMic()) || T !== t) return;
-      t.paused = false; t.note = '';
+      t.paused = false; t.note = ''; if (t.S && t.S.unseal) t.S.unseal();
       sync(); listen();
     } finally { starting = false; }
   }
