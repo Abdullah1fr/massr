@@ -4,23 +4,33 @@
    - طلبات الذكاء الاصطناعي ويوتيوب وفايربيز والسيرفرات التانية مابنلمسهاش، ما عدا مكتبات Firebase نفسها (ملفات JS ثابتة النسخة في الرابط) فبتتخزّن عشان الحساب يفتح أوفلاين.
    - إشعارات وهو مقفول: Web Push (سيرفر صغير بيصحّي الـ worker) + الجدول متخزّن في IndexedDB.
    لو رفعت نسخة جديدة وعايزها فورًا: غيّر رقم VERSION. */
-const VERSION = 'v76';
+const VERSION = 'v77';
 const CACHE = 'prod-platform-' + VERSION;
-const ASR_CACHE = 'asr-models-v1';
+/* حزمة التسميع الأوفلاين: بتحمّلها الصفحة لما المستخدم يطلبها. اسمها ثابت عشان ماتتحمّلش تاني مع تحديثات التطبيق */
+const ASR_PACK = 'tasmee-pack-v1';
+const ASR_PACK_PATH = /\/asr\/(models\/tajweed\/|ort\/|transformers\.min\.js$)/;
 const CORE = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 const LIBS = ['./jsQR.min.js', './qrcode.min.js'];
 const CDN_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com', 'cdnjs.cloudflare.com'];
-/* offline tasmee: small code files are pre-cached at install so the page opens without internet */
-const ASR_CODE = ['asr/tajweed-final5.html', 'asr/tajweed-core5.js', 'asr/tajweed-worker.js', 'asr/qsearch-worker5.js', 'asr/tajweed-mel.js', 'asr/tajweed-ctc.js', 'asr/tasmee-offline.js'];
-const TASMEE_TAG = new TextEncoder().encode('\n<script src="asr/tasmee-offline.js" defer></script>');
-/* appends the tasmee loader to the end of the app page while it streams (index.html itself is not touched) */
-function withTasmee(r) {
-  try {
-    if (!r || !r.body || !r.ok) return r;
-    const h = new Headers(r.headers); h.delete('content-length'); h.delete('content-encoding');
-    const ts = new TransformStream({ flush(c) { c.enqueue(TASMEE_TAG); } });
-    return new Response(r.body.pipeThrough(ts), { status: r.status, statusText: r.statusText, headers: h });
-  } catch (err) { return r; }
+/* كود التسميع (صغير): بيتخزّن مع التطبيق عشان يشتغل من غير نت */
+const ASR_CODE = ['asr/tasmee-core.js', 'asr/tasmee.js', 'asr/tasmee-worker.js', 'asr/tajweed-mel.js', 'asr/tajweed-ctc.js'];
+/* الكاشات القديمة للتسميع: بننقل منها ملفات الأوفلاين اللي لسه مستخدمة (لو متحمّلة) ونمسحها بالباقي */
+async function migrateAsr() {
+  for (const name of ['asr-models-v1', 'tajweed-model-v1']) {
+    if (!(await caches.has(name))) continue;
+    try {
+      const old = await caches.open(name), pack = await caches.open(ASR_PACK);
+      for (const req of await old.keys()) {
+        const path = new URL(req.url).pathname;
+        if (!ASR_PACK_PATH.test(path)) continue;
+        const key = req.url.split('?')[0];
+        if (await pack.match(key)) continue;
+        const res = await old.match(req);
+        if (res && res.status === 200) await pack.put(key, res);
+      }
+    } catch (err) { }
+    await caches.delete(name);
+  }
 }
 
 self.addEventListener('install', e => {
@@ -28,12 +38,13 @@ self.addEventListener('install', e => {
     .then(c => c.addAll(CORE.map(u => new Request(u, { cache: 'reload' })))
       /* مكتبات القراءة/الرسم المحلية: محاولة تخزين من غير ما تفشّل التثبيت لو الملف مش مرفوع */
       .then(() => Promise.all(LIBS.map(u => c.add(new Request(u, { cache: 'reload' })).catch(() => { })))))
-    .then(() => caches.open(ASR_CACHE).then(a => Promise.all(ASR_CODE.map(u => a.add(new Request('./' + u, { cache: 'reload' })).catch(() => { })))))
+    .then(() => caches.open(CACHE).then(c => Promise.all(ASR_CODE.map(u => c.add(new Request('./' + u, { cache: 'reload' })).catch(() => { })))))
     .then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys()
     .then(keys => Promise.all(keys.filter(k => k.startsWith('prod-platform-') && k !== CACHE).map(k => caches.delete(k))))
+    .then(() => migrateAsr().catch(() => { }))
     .then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', e => {
@@ -43,16 +54,11 @@ self.addEventListener('fetch', e => {
   const sameOrigin = url.origin === self.location.origin;
   const fbLib = url.hostname === 'www.gstatic.com' && url.pathname.indexOf('/firebasejs/') === 0;
   if (!sameOrigin && !fbLib && !CDN_HOSTS.includes(url.hostname)) return;
-  /* التعرف على الصوت أوفلاين: ملفات النموذج والمكتبات (مجلد asr/) بتتخزّن أول مرة وبعدها من الجهاز.
-     اسم الكاش ثابت (مش مربوط بـ VERSION) عشان ١٢٠ ميجا ماتتحمّلش تاني مع كل تحديث للتطبيق. */
-  if (sameOrigin && /\/asr\//.test(url.pathname)) {
+  /* ملفات الأوفلاين الكبيرة: من الحزمة المتحمّلة، ولو مش متحمّلة من النت من غير تخزين هنا (التحميل مسؤولية الصفحة) */
+  if (sameOrigin && ASR_PACK_PATH.test(url.pathname)) {
     e.respondWith((async () => {
-      const cache = await caches.open(ASR_CACHE);
-      const hit = await cache.match(req, { ignoreSearch: true });
-      if (hit && (/\/asr\/(models|ort)\//.test(url.pathname) || /transformers\.min\.js$/.test(url.pathname))) return hit;
-      let r; try { r = await fetch(req); } catch (err) { if (hit) return hit; throw err; }
-      if (r && r.ok && r.status === 200) cache.put(req, r.clone()).catch(() => { });
-      return r;
+      const hit = await (await caches.open(ASR_PACK)).match(req, { ignoreSearch: true });
+      return hit || fetch(req);
     })());
     return;
   }
@@ -61,9 +67,9 @@ self.addEventListener('fetch', e => {
       const cache = await caches.open(CACHE);
       const cached = await cache.match('./index.html');
       const update = fetch('./index.html', { cache: 'no-cache' }).then(r => { if (r && r.ok) cache.put('./index.html', r.clone()); return r; }).catch(() => null);
-      if (cached) { e.waitUntil(update); return withTasmee(cached); }
+      if (cached) { e.waitUntil(update); return cached; }
       const net = await update;
-      return net ? withTasmee(net) : new Response('مفيش نت ولسه التطبيق ماتخزّنش على الجهاز', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+      return net || new Response('مفيش نت ولسه التطبيق ماتخزّنش على الجهاز', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
     })());
     return;
   }
