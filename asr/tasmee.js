@@ -26,6 +26,9 @@
   const $ = id => document.getElementById(id);
   const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+  // ذاكرة الغلطات (asr/weakspots.js): لو ما اتحمّلتش التسميع يشتغل عادي من غيرها
+  const weak = () => window.QuranWeak || null;
+  const weakLevel = () => { const W = weak(); return W ? W.level() : 2; };
 
   const nativeOk = () => !!(window.AndroidNative && typeof AndroidNative.startVoiceRecognition === 'function');
   const webSR = () => window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -387,16 +390,18 @@
   const mushaf = w => typeof quranNormalizeTanweenForFont === 'function' ? quranNormalizeTanweenForFont(w) : w;
   const surahName = s => String((QURAN_OFFLINE_DATA[String(s)] || {}).name || s).replace(/^\s*سُ?ورَ?ةُ?\s+/, '');
 
-  async function begin(engine, paused) {
+  // opt: { from: آية البداية, drill: {n, of} لو ده تدريب من «غلطاتي» }
+  async function begin(engine, paused, opt) {
     if (T || !quranCurrentSurah) return;
-    const surah = quranCurrentSurah.number, from = startPoint();
+    const surah = quranCurrentSurah.number, from = (opt && opt.from) || startPoint();
     quranAutoStop();
     if (quranPlayingAyah != null) quranStopAudio();
     if (typeof quranExitNextSurahMode === 'function') quranExitNextSurahMode();
     const me = ++sid;
     T = { id: me, engine, mode: prefMode, surah, words: qtBuildWords(surah, quranCurrentSurah.ayahs), from,
       S: null, ear: null, paused: !!paused, peek: false, switching: false, loading: true, wasHidden: quranHideOn,
-      log: [], voice: false, note: '', watch: 0, lock: null, userScroll: 0, ended: false };
+      log: [], carry: new Map(), drill: opt && opt.drill ? Object.assign({ ay: from, done: false }, opt.drill) : null,
+      voice: false, note: '', watch: 0, lock: null, userScroll: 0, ended: false };
     quranTest = T;
     quranHideOn = true;
     qHide.shown.clear(); qHide.marks.clear(); qHide.next = null;
@@ -418,10 +423,11 @@
     const old = t.S && t.S.tr;
     const ref = buildRef(kind, t.surah, t.words);
     const start = Math.max(0, t.words.findIndex(w => w.ayah >= t.from));
-    const S = new C.Session({ surah: t.surah, ref, mode: t.mode, start, locator: () => LOC[kind] });
+    const S = new C.Session({ surah: t.surah, ref, mode: t.mode, start, strict: weakLevel(), locator: () => LOC[kind] });
     if (old) {
       const tr = S.tr;
       tr.st.set(old.st); tr.ever = old.ever; tr.hinted = old.hinted; tr.p = old.p; tr.cursor = old.cursor; tr.locked = old.locked;
+      tr.why = old.why; // نوع كل غلطة اتسجّلت قبل التبديل (مراجعة الكلمات القديمة مش بتتكرر: الإثبات مرتبط بصوت المحرك القديم)
     }
     t.S = S; t.engine = engine;
     buildLocator(kind);
@@ -497,17 +503,46 @@
     const moved = r.moved || (r.changed && r.changed.length);
     if (moved) { t.note = ''; paint(); follow(); }
     if (r.changed && r.changed.some(i => t.S.tr.st[i] === C.RED) && navigator.vibrate) { try { navigator.vibrate(45); } catch (e) {} }
-    if (r.ev === 'end' && !t.ended) { t.ended = true; showToast('🌟 ما شاء الله، خلصت ' + 'سورة ' + surahName(t.surah) + ' — اضغط ✕ للنتيجة'); }
+    if (r.ev === 'end' && !t.ended && !t.drill) { t.ended = true; showToast('🌟 ما شاء الله، خلصت ' + 'سورة ' + surahName(t.surah) + ' — اضغط ✕ للنتيجة'); }
+    drillCheck();
     status();
   }
-  // اللي اتقرا في سورة قبل ما ننقل منها
+  // اللي اتقرا في سورة (قبل ما ننقل منها أو نقفل): الكلمات الصح، والغلط بنوعه، والآيات النضيفة.
+  // t.carry: كلمات اتغلط فيها قبل ما المستخدم يرجع لآية أقدم (restart بيمسح سجل المتتبّع بس الغلطة حصلت)
   function snapshot() {
     const t = T, tr = t && t.S && t.S.tr;
     if (!tr) return null;
-    const s = tr.stats(), done = Array.from(tr.st).filter(v => v !== C.NONE).length;
-    if (!done) return null;
-    return { surah: t.surah, ok: s.ok, mistakes: Array.from(tr.ever), hints: Array.from(tr.hinted),
-      bad: s.bad.map(i => ({ ay: t.words[i].ayah, wi: t.words[i].wi, raw: t.words[i].raw, hint: tr.hinted.has(i) })) };
+    const W = weak(), carry = t.carry || new Map();
+    let ok = 0;
+    const bad = [], clean = [], ays = new Map();
+    for (let i = 0; i < t.words.length; i++) {
+      const w = t.words[i], v = tr.st[i], c = carry.get(i);
+      if (v === C.NONE && !c) continue;
+      let a = ays.get(w.ayah); if (!a) ays.set(w.ayah, a = { bad: false });
+      const ever = tr.ever.has(i) || !!(c && c.ever), hint = tr.hinted.has(i) || !!(c && c.hint);
+      if (ever || hint) {
+        a.bad = true;
+        bad.push({ ay: w.ayah, wi: w.wi, raw: w.raw, ever, hint, kind: ever ? (tr.why.get(i) || (c && c.kind) || 'wrong') : 'hint' });
+      } else if (v === C.OK || (c && c.ok)) {
+        ok++;
+        if (W && W.has(t.surah, w.ayah, w.wi)) clean.push({ ay: w.ayah, wi: w.wi });
+      }
+    }
+    if (!ok && !bad.length) return null;
+    let badAyahs = 0; ays.forEach(a => { if (a.bad) badAyahs++; });
+    return { surah: t.surah, ok, bad, clean, ayahs: ays.size, badAyahs };
+  }
+  // بيحفظ غلطات الجلسة في ذاكرة «غلطاتي»؛ بيرجّع ملخص (اتضاف/اتقنت/رجعت…) للتقرير
+  function recordWeak(t, log) {
+    const W = weak();
+    if (!W || !log.length) return null;
+    const d = { t: Date.now(), engine: t.engine, mode: t.mode, drill: !!t.drill, surahs: [], words: 0, ok: 0, mistakes: [], hints: [], clean: [], ayahs: 0, badAyahs: 0 };
+    log.forEach(x => {
+      d.surahs.push(x.surah); d.ok += x.ok; d.words += x.ok + x.bad.length; d.ayahs += x.ayahs; d.badAyahs += x.badAyahs;
+      x.bad.forEach(b => { (b.ever ? d.mistakes : d.hints).push({ s: x.surah, a: b.ay, w: b.wi, raw: b.raw, kind: b.kind }); });
+      x.clean.forEach(c => d.clean.push({ s: x.surah, a: c.ay, w: c.wi }));
+    });
+    try { return W.record(d); } catch (e) { console.warn('weak record', e); return null; }
   }
   async function switchSurah(r) {
     const t = T;
@@ -518,6 +553,7 @@
     if (T !== t) return;
     if (!quranCurrentSurah || quranCurrentSurah.number !== r.surah) { t.switching = false; stop(false); return; }
     if (snap) t.log.push(snap);
+    t.carry = new Map(); // فهارس الكلمات خاصة بالسورة القديمة
     t.surah = r.surah; t.from = r.ay; t.ended = false; t.note = '';
     t.words = qtBuildWords(r.surah, quranCurrentSurah.ayahs);
     const ear = t.ear, stream = ear ? ear.stream : (t.S.tr.ref.kind === 'ph' ? new C.PhStream() : new C.ArStream());
@@ -614,7 +650,7 @@
         for (let i = Math.min(tr.p, t.words.length) - 1; i >= 0 && out.length < 5; i--) { const v = tr.st[i]; if (v === C.OK || v === C.FIXED) out.unshift(plain(t.words[i].raw)); else if (v === C.RED) out.unshift('▢'); else break; }
         text = out.join(' ');
       }
-      if (!text) text = 'سامعك… اقرأ';
+      if (!text) text = t.drill ? '🎯 تدريب ' + ar(t.drill.n) + ' من ' + ar(t.drill.of) + ' — اقرأ الآية من أولها' : 'سامعك… اقرأ';
     }
     if (el.textContent !== text) el.textContent = text;
   }
@@ -657,7 +693,7 @@
     if (T) { if (T.paused && !T.loading) resume(); else stop(true); return; }
     start(prefEngine, false);
   }
-  async function start(engine, paused) {
+  async function start(engine, paused, opt) {
     if (starting || T || !quranCurrentSurah) return;
     starting = true;
     try {
@@ -665,11 +701,11 @@
       if (engine === 'offline') {
         if (!offlineSupported()) { showToast('المتصفح ده مش بيدعم التسميع الأوفلاين — حدّثه أو استخدم الأونلاين'); return; }
         if (!paused && packState === true) prepareAudio();
-        if (!paused && !(await packReady())) { openDownload(() => { if (quranCurrentSurah && quranCurrentSurah.number === surah) start('offline', false); }); return; }
+        if (!paused && !(await packReady())) { openDownload(() => { if (quranCurrentSurah && quranCurrentSurah.number === surah) start('offline', false, opt); }); return; }
       } else {
         const offlineHere = offlineSupported() && (await packReady());
         if (!onlineSupported()) {
-          if (offlineSupported()) { showToast('المتصفح ده مفيهوش تعرّف أونلاين — هنستخدم الأوفلاين'); starting = false; setEngine('offline'); return start('offline', paused); }
+          if (offlineSupported()) { showToast('المتصفح ده مفيهوش تعرّف أونلاين — هنستخدم الأوفلاين'); starting = false; setEngine('offline'); return start('offline', paused, opt); }
           showToast('المتصفح ده مش بيدعم التعرف على الصوت — جرّب Chrome 🎙️'); return;
         }
         if (!paused && navigator.onLine === false) {
@@ -679,9 +715,11 @@
       }
       if (!paused && !(await androidMic(engine))) return;
       if (!quranCurrentSurah || quranCurrentSurah.number !== surah) return;
-      await begin(engine, paused);
+      await begin(engine, paused, opt);
     } finally { starting = false; }
   }
+  // تدريب من «غلطاتي»: يبدأ التسميع من أول آية معيّنة (opt.drill = { n, of })
+  function startAt(ay, opt) { return start(prefEngine, false, { from: ay, drill: opt && opt.drill }); }
   function androidMic() {
     const A = window.AndroidNative;
     if (!A || typeof A.hasMicPermission !== 'function' || A.hasMicPermission()) return Promise.resolve(true);
@@ -772,7 +810,17 @@
     const i = t.words.findIndex(w => w.ayah >= n);
     if (i < 0) return;
     t.from = n; t.ended = false; t.note = '';
-    t.S.tr.restart(i);
+    // restart بيمسح سجل الكلمات من هنا لقدّام، فنحفظ الغلطات اللي حصلت فعلًا قبل المسح
+    const tr = t.S.tr, carry = t.carry || (t.carry = new Map());
+    for (let k = i; k < t.words.length; k++) {
+      const e = tr.ever.has(k), h = tr.hinted.has(k), good = !e && !h && tr.st[k] === C.OK;
+      if (!e && !h && !good) continue;
+      const c = carry.get(k) || { ever: false, hint: false, ok: false, kind: null };
+      c.ever = c.ever || e; c.hint = c.hint || h; c.ok = c.ok || good; // الصح كمان بيتحفظ، عشان معدّل الغلط ما يتحسبش على غلطات من غير كلماتها الصح
+      if (e && !c.kind) c.kind = tr.why.get(k) || 'wrong';
+      carry.set(k, c);
+    }
+    tr.restart(i);
     t.S.pending = null;
     if (t.ear) t.ear.flush();
     paint(); status();
@@ -783,6 +831,7 @@
     // قفل أدوات القراءة اللي بيحصل أثناء فتح سورة جديدة مش إيقاف من المستخدم
     if (t.switching && !showResult) return;
     const last = snapshot();
+    if (t.drill && !t.drill.handoff && weak()) weak().practiceEnd(); // وقف التدريب من إيده
     micOff();
     clearInterval(t.watch);
     T = null; quranTest = null;
@@ -795,7 +844,10 @@
     if (!quranHideOn && quranCurrentSurah && quranCurrentSurah.number === t.surah) marks.forEach((m, ay) => qHide.marks.set(ay, m));
     quranHideRefresh();
     sync();
-    if (showResult) { const log = t.log.concat(last ? [last] : []); if (log.length) report(log); }
+    // الحفظ في «غلطاتي» بيحصل في أي إيقاف (مش بس لما بنعرض النتيجة)
+    const log = t.log.concat(last ? [last] : []);
+    const rec = recordWeak(t, log);
+    if (showResult && log.length) report(log, rec);
     setTimeout(quranCheckSurahEndReached, 60);
   }
   document.addEventListener('visibilitychange', () => {
@@ -869,30 +921,103 @@
       }
     };
   }
-  function report(log) {
-    let ok = 0, mistakes = 0, hints = 0, bad = 0;
-    log.forEach(x => { ok += x.ok; mistakes += x.mistakes.length; hints += x.hints.length; bad += x.bad.length; });
-    const total = ok + bad;
+  // ---------- تدريب آية (من «غلطاتي») ----------
+  // لما القارئ يعدّي آخر كلمة في آية التدريب: نقفل الميكروفون ونعرض النتيجة
+  function drillCheck() {
+    const t = T, d = t && t.drill;
+    if (!d || d.done || !t.S || t.switching) return;
+    let last = -1;
+    for (let i = t.words.length - 1; i >= 0; i--) if (t.words[i].ayah === d.ay) { last = i; break; }
+    if (last < 0 || t.S.tr.p <= last) return;
+    d.done = true;
+    // لحظة نستنى فيها آخر كلمة، وبعدها الدليل كله مكتمل فنحكم عليها
+    setTimeout(() => {
+      if (T !== t) return;
+      try { if (t.ear && t.S.finish) { const ch = t.S.finish(t.ear.stream, t.ear.now()); if (ch && ch.length) paint(); } } catch (e) { console.warn(e); }
+      if (T !== t) return;
+      pause(true);
+      drillResult(t);
+    }, 900);
+  }
+  function drillResult(t) {
+    const tr = t.S.tr, d = t.drill, W = weak();
+    const bad = [];
+    t.words.forEach((w, i) => { if (w.ayah === d.ay && (tr.ever.has(i) || tr.hinted.has(i))) bad.push(i); });
+    const more = d.n < d.of, ok = !bad.length;
+    const list = bad.map(i => '<div class="qtm-word' + (tr.ever.has(i) ? '' : ' hint') + '"><span>' + mushaf(t.words[i].raw) + '</span></div>').join('');
+    const btn = (act, label, main) => '<button data-act="' + act + '"' + (main ? ' class="qtm-go"' : '') + '>' + label + '</button>';
+    const nextLbl = more ? 'الجاية' : 'خلصنا';
+    const m = modal(
+      '<div class="qtm-emoji">' + (ok ? '✅' : '🔁') + '</div>' +
+      '<h3>' + (ok ? 'قريتها صح 🌟' : 'لسه فيها غلط') + '</h3>' +
+      '<p class="qtm-sub">آية ' + ar(d.ay) + ' · تدريب ' + ar(d.n) + ' من ' + ar(d.of) + (ok ? '' : ' — الكلمات دي محتاجة تتثبّت') + '</p>' +
+      (list ? '<div class="qtm-list" style="justify-content:center">' + list + '</div>' : '') +
+      '<div class="qtm-btns">' + (ok ? btn('next', nextLbl, true) + btn('again', 'أعد الآية') : btn('again', 'أعد الآية', true) + btn('next', nextLbl)) + btn('end', 'كفاية') + '</div>');
+    m.addEventListener('click', e => {
+      const b = e.target.closest('[data-act]');
+      if (!b) return;
+      m.remove();
+      if (T !== t || !t.drill) return;
+      t.drill.handoff = true; // التدريب مكمّل: stop هنا مش نهايته
+      stop(false);
+      if (!W) return;
+      if (b.dataset.act === 'again') W.practiceAgain();
+      else if (b.dataset.act === 'next') W.practiceNext();
+      else { W.practiceEnd(); W.openPage(); }
+    });
+  }
+
+  const fmt1 = x => ar(x.toFixed(1)).replace('.', '٫');
+  // التقرير: الحكم بمعدّل الغلط (مش نسبة الكلمات الصح، لأنها بتطلع ٩٦٪ حتى مع ٤٠ غلطة)، والدايرة = نسبة الآيات النضيفة
+  function report(log, rec) {
+    const W = weak();
+    let ok = 0, mistakes = 0, hints = 0, hintOnly = 0, ays = 0, badAys = 0;
+    const kinds = {};
+    log.forEach(x => {
+      ok += x.ok; ays += x.ayahs; badAys += x.badAyahs;
+      x.bad.forEach(b => {
+        if (b.ever) { mistakes++; kinds[b.kind] = (kinds[b.kind] || 0) + 1; }
+        if (b.hint) hints++;
+        if (b.hint && !b.ever) hintOnly++;
+      });
+    });
+    const bad = mistakes + hintOnly, total = ok + bad;
     if (!total) return;
-    const pct = Math.round(ok / total * 100);
-    let list = '';
-    let shown = 0;
+    const g = W ? W.grade({ ok, bad, mistakes, hints: hintOnly }) : null;
+    const pct = ays ? Math.round((ays - badAys) / ays * 100) : 100;
+    let list = '', shown = 0;
     log.forEach(x => {
       if (!x.bad.length || shown >= 40) return;
       list += '<div class="qtm-sur">سورة ' + surahName(x.surah) + '</div>';
       x.bad.slice(0, 40 - shown).forEach(b => {
         shown++;
-        list += '<button class="qtm-word' + (b.hint ? ' hint' : '') + '" data-s="' + x.surah + '" data-a="' + b.ay + '"><span>' + mushaf(b.raw) + '</span><small>آية ' + ar(b.ay) + '</small></button>';
+        const kd = W && W.KINDS[b.kind] ? ' · ' + W.KINDS[b.kind] : '';
+        list += '<button class="qtm-word' + (b.hint ? ' hint' : '') + '" data-s="' + x.surah + '" data-a="' + b.ay + '"><span>' + mushaf(b.raw) + '</span><small>آية ' + ar(b.ay) + kd + '</small></button>';
       });
     });
-    const title = pct >= 95 ? 'ما شاء الله، تسميع ممتاز' : pct >= 80 ? 'أحسنت' : 'كمّل مراجعة، إنت قدّها';
+    const kindsHtml = W ? ['letter', 'vowel', 'extra', 'end', 'skip', 'wrong'].filter(k => kinds[k]).map(k => '<span>' + W.KINDS[k] + ' <b>' + ar(kinds[k]) + '</b></span>').join('') : '';
+    let notes = '';
+    const tr = rec && rec.session && W ? W.trend() : null;
+    if (tr) notes += '<div class="qtm-note ' + (tr.dir > 0 ? 'up' : tr.dir < 0 ? 'down' : '') + '">' + (tr.dir > 0 ? '📈 أحسن من آخر تسميع' : tr.dir < 0 ? '📉 أضعف من آخر تسميع' : '↔ زي آخر تسميع تقريبًا') + ' — معدّل الغلط ' + fmt1(tr.prev) + '٪ ← ' + fmt1(tr.cur) + '٪</div>';
+    if (rec) {
+      if (rec.mastered.length) notes += '<div class="qtm-note up">🎉 اتقنت ' + ar(rec.mastered.length) + ' كلمة من غلطاتك القديمة</div>';
+      if (rec.reopened) notes += '<div class="qtm-note down">↩ ' + ar(rec.reopened) + ' كلمة كنت اتقنتها رجعت غلطت فيها</div>';
+      if (rec.added) notes += '<div class="qtm-note">📌 ' + ar(rec.added) + ' كلمة جديدة اتسجّلت في «غلطاتي»</div>';
+    }
+    const sub = !g ? '' : g.perWords ? 'غلطة أو تلميح كل ' + ar(g.perWords) + ' كلمة تقريبًا · ' + ar(ays - badAys) + ' آية نضيفة من ' + ar(ays) : 'من غير ولا غلطة أو تلميح';
     const m = modal(
-      '<div class="qtm-ring" style="--p:' + pct + '"><b>' + ar(pct) + '٪</b></div>' +
-      '<h3>' + title + '</h3>' +
+      '<div class="qtm-ring lv' + (g ? g.level : 0) + '" style="--p:' + pct + '"><b>' + ar(pct) + '٪</b></div>' +
+      '<div class="qtm-cap">آيات نضيفة</div>' +
+      '<h3>' + (g ? g.title : 'خلصت التسميع') + '</h3>' +
+      (sub ? '<p class="qtm-sub">' + sub + '</p>' : '') +
       '<div class="qtm-stats"><div class="ok"><b>' + ar(ok) + '</b><span>صح</span></div><div class="bad"><b>' + ar(mistakes) + '</b><span>غلطات</span></div><div class="hint"><b>' + ar(hints) + '</b><span>تلميحات</span></div></div>' +
+      (kindsHtml ? '<div class="qtm-kinds">' + kindsHtml + '</div>' : '') +
+      (notes ? '<div class="qtm-notes">' + notes + '</div>' : '') +
       (list ? '<div class="qtm-list">' + list + '</div>' : '') +
-      '<div class="qtm-btns"><button class="qtm-go">تمام</button></div>');
+      '<div class="qtm-btns"><button class="qtm-go">تمام</button>' + (W && W.counts().open ? '<button class="qtm-wk">🎯 غلطاتي</button>' : '') + '</div>');
     m.querySelector('.qtm-go').onclick = () => m.remove();
+    const wk = m.querySelector('.qtm-wk');
+    if (wk) wk.onclick = () => { m.remove(); W.openPage(); };
     m.addEventListener('click', e => {
       if (e.target === m) { m.remove(); return; }
       const w = e.target.closest('.qtm-word');
@@ -1006,5 +1131,5 @@
   $('qtestEng') && $('qtestEng').addEventListener('click', () => { if (T) chooser.open($('qtestEng'), T.engine, switchEngine); });
   fabSync();
   if (offlineSupported()) packReady();
-  window.TasmeeUI = { packReady, get session() { return T; } };
+  window.TasmeeUI = { packReady, startAt, get session() { return T; } };
 })();

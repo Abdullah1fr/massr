@@ -145,8 +145,9 @@
   class ArStream {
     constructor() { this.done = []; this.live = []; this.cut = -1; }
     set(finals, interim) { if (finals && finals.length) for (const t of finals) this.done.push(t); this.live = interim || []; }
-    heard(_now, all) {
-      const toks = this.done.concat(this.live);
+    // finalOnly: الكلمات النهائية بس (المؤقتة بتتغير فمينفعش نحكم عليها حكم دقيق)
+    heard(_now, all, _sec, finalOnly) {
+      const toks = finalOnly ? this.done : this.done.concat(this.live);
       let sk = '', last = ''; const key = [], ri = [];
       for (let i = Math.max(0, toks.length - 24); i < toks.length; i++) {
         if (!all && i <= this.cut) continue;
@@ -190,15 +191,18 @@
       }
     }
     if (!best) return null;
+    // sub: الحرف المسموع مكان حرف المرجع لما يختلفوا (للحكم الدقيق). insLo/insHi: مدى الحروف الزيادة قبل كل موضع
     const mark = new Uint8Array(R), hat = new Int32Array(R).fill(-1), ins = new Uint8Array(R + 1);
+    const sub = new Int32Array(R).fill(-1), insLo = new Int32Array(R + 1).fill(-1), insHi = new Int32Array(R + 1).fill(-1);
     let i = bi, j = bj, match = 0, cols = 0;
     while (i > 0 && j > 0 && dir[i * W + j]) {
       const d = dir[i * W + j]; cols++;
-      if (d === 1) { if (h.charCodeAt(i - 1) === ref.charCodeAt(a + j - 1)) { mark[j - 1] = 1; hat[j - 1] = i - 1; match++; } else mark[j - 1] = 2; i--; j--; }
-      else if (d === 2) { if (ins[j] < 200) ins[j]++; i--; }
+      if (d === 1) { if (h.charCodeAt(i - 1) === ref.charCodeAt(a + j - 1)) { mark[j - 1] = 1; hat[j - 1] = i - 1; match++; } else { mark[j - 1] = 2; sub[j - 1] = i - 1; } i--; j--; }
+      else if (d === 2) { if (ins[j] < 200) ins[j]++; if (insHi[j] < 0) insHi[j] = i - 1; insLo[j] = i - 1; i--; }
       else { j--; }
     }
-    return { score: best, start: a + j, end: a + bj, hStart: i, hEnd: bi, match, q: match / Math.max(1, cols), mark, hat, ins, base: a };
+    // lh/lp: الحرف المسموع والمرجعي اللي قبل بداية المحاذاة مباشرة (المحاذاة المحلية بتقصّ أي حرف أول مختلف)
+    return { score: best, start: a + j, end: a + bj, hStart: i, hEnd: bi, match, q: match / Math.max(1, cols), mark, hat, ins, sub, insLo, insHi, lh: i > 0 ? i - 1 : -1, lp: j > 0 ? a + j - 1 : -1, base: a };
   }
   // محاذاة «كل الكلام» على أي جزء من المرجع (للبحث وللمقارنة)
   function fit(h, ref, a, b) {
@@ -221,6 +225,43 @@
   }
   // أقل مسافة لكلمة جوه مقطع (أطراف المقطع حرة)
   function within(word, seg) { if (!word.length) return 0; if (!seg.length) return word.length; return Math.round((1 - fit(word, seg, 0, seg.length).q) * word.length); }
+  // مسافة تحرير عادية بين نصين قصيرين
+  function editDist(a, b) {
+    const n = a.length, m = b.length;
+    if (!n || !m) return Math.max(n, m);
+    let prev = new Int32Array(m + 1), cur = new Int32Array(m + 1);
+    for (let j = 0; j <= m; j++) prev[j] = j;
+    for (let i = 1; i <= n; i++) {
+      cur[0] = i;
+      for (let j = 1; j <= m; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a.charCodeAt(i - 1) === b.charCodeAt(j - 1) ? 0 : 1));
+      const t = prev; prev = cur; cur = t;
+    }
+    return prev[m];
+  }
+
+  // ---------------- الحكم الدقيق على الكلمة ----------------
+  // المتابعة (مكانك فين) بتتسامح مع حرف غلط عشان ضجيج التعرف ما يوقفش القراءة. لكن «الكلمة اتقرت صح ولا لأ» سؤال تاني،
+  // وبيتحكم فيه هنا: لو الكلمة اتحسبت صح في المتابعة، بنفحصها بقواعد أشد قبل ما نكتبها صح.
+  const PFX = 'وفبلكتينس'; // حروف بتتلزق في أول الكلمة: فاصبر/واصبر، يستعجلون/تستعجلون
+  const PAIRS = new Set(['سص', 'صس', 'تط', 'طت', 'دض', 'ضد', 'ذظ', 'ظذ', 'ضظ', 'ظض', 'زذ', 'ذز', 'ثس', 'سث', 'حه', 'هح', 'قك', 'كق', 'غخ', 'خغ']);
+  const SHORT_V = { 0x64E: 1, 0x64F: 1, 0x650: 1 }; // فتحة، ضمة، كسرة
+  // الكلمة كـ[حرف، حركة]: بنقارن الحركات حرف بحرف لما الحروف نفسها تتطابق (همزة أُ/إ/أَ بتتحسب حرف هنا)
+  function consVowels(s) {
+    const out = [];
+    for (const ch of s) {
+      const k = ch.charCodeAt(0);
+      if (SHORT_V[k]) { if (out.length) out[out.length - 1].v = ch; continue; }
+      if (k >= 0x64B && k <= 0x65F) continue; // تنوين وشدة وسكون
+      if (k === 0x621 || k === 0x623 || k === 0x625) { out.push({ c: 'ء', v: '' }); continue; }
+      const m = phMap(ch);
+      if (!m || m === 'ا') continue; // مدود
+      out.push({ c: m, v: '' });
+    }
+    return out;
+  }
+  const noAlef = s => s.replace(/ا/g, '');
+  // أحداث «زيادة»: أقل عدد حروف نعتبره كلمة زيادة بين كلمتين صح (التعرف الأونلاين بيرجّع كلمات كاملة فمعيارها أقل)
+  const EXTRA_MIN = { ph: 4, ar: 3 };
 
   // ---------------- عبارات بتتقال قبل القراءة ----------------
   const PRE = {
@@ -253,6 +294,11 @@
   class Tracker {
     constructor(ref, opt) {
       this.ref = ref; this.mode = (opt && opt.mode) || 'train';
+      // مستوى الحكم الدقيق: 0 = زي زمان (متسامح)، 1 = حروف + كلمة زيادة + آخر الآية، 2 = كمان الحركات (الافتراضي). الحركات أكتر حاجة بتتأثر بخطأ التعرف
+      const sv = opt && opt.strict; this.strict = sv === false || sv === 0 ? 0 : sv === 1 ? 1 : 2;
+      this.why = new Map(); // كلمة ← نوع الغلطة: letter / vowel / extra / end / skip / wrong
+      this.fin = new Set(); // كلمات اتفحصت بالحكم الدقيق خلاص (مرة واحدة لكل كلمة)
+      this.anch = new Map(); // كلمة ← وقت/رقم آخر حرف مسموع اتحسبت عليه (علشان المراجعة تفحص نفس الصوت مش آية شبيهة)
       this.st = new Uint8Array(ref.words.length); this.ever = new Set(); this.hinted = new Set();
       this.ayS = new Map(); this.ayE = new Map();
       ref.words.forEach((w, i) => { if (!this.ayS.has(w.ay)) this.ayS.set(w.ay, i); this.ayE.set(w.ay, i); });
@@ -264,14 +310,114 @@
       this.pend = null; this.ign = 0; this.progress = -99; this.tick = this.tick || 0;
     }
     // إعادة من آية: اللي بعدها يتنسي
-    restart(i) { for (let k = i; k < this.n; k++) { this.st[k] = NONE; this.ever.delete(k); this.hinted.delete(k); } this.jump(i, true); }
+    restart(i) { for (let k = i; k < this.n; k++) { this.st[k] = NONE; this.ever.delete(k); this.hinted.delete(k); this.why.delete(k); this.fin.delete(k); this.anch.delete(k); } this.jump(i, true); }
     len(i) { const w = this.ref.words[i]; return w.sb - w.sa; }
-    set(i, v, changed) {
+    set(i, v, changed, kind) {
       const o = this.st[i];
       if (v === OK) { if (o === RED) v = FIXED; else if (o === HINT || o === FIXED) return; }
-      if (v === RED) { if (o !== NONE) return; this.ever.add(i); }
+      if (v === RED) { if (o !== NONE) return; this.ever.add(i); this.why.set(i, kind || 'wrong'); }
       if (o === v) return;
       this.st[i] = v; changed.push(i);
+    }
+    // ---- الحكم الدقيق: بيرجّع null لو الكلمة سليمة، أو { kind } لو فيها غلطة نطق المتابعة بتتسامح معاها ----
+    // الكلمة جوه محاذاة: كام حرف اتطابق، إيه الحروف المبدّلة، ومدى الحروف المسموعة بتاعتها
+    span(i, r, h) {
+      const ref = this.ref, w = ref.words[i];
+      let matched = 0, lo = 1e9, hi = -1; const subs = [];
+      for (let p = w.sa; p < w.sb; p++) {
+        let hc = -1;
+        if (p >= r.start && p < r.end) {
+          const k = p - r.base;
+          if (r.mark[k] === 1) { matched++; hc = r.hat[k]; }
+          else if (r.mark[k] === 2 && r.sub[k] >= 0) { subs.push({ p, hc: r.sub[k] }); hc = r.sub[k]; }
+        } else if (p === w.sa && p === r.start - 1 && r.lh >= 0) {
+          // أول حرف في الكلمة: المحاذاة المحلية بتقصّه لو مختلف، فبنبص عليه بنفسنا
+          hc = r.lh;
+          if (h.sk.charCodeAt(hc) === ref.sk.charCodeAt(p)) matched++; else subs.push({ p, hc });
+        }
+        if (hc >= 0) { if (hc < lo) lo = hc; if (hc > hi) hi = hc; }
+      }
+      return hi < 0 ? null : { matched, lo, hi, subs };
+    }
+    verdict(i, r, h) {
+      if (!this.strict) return null;
+      const ref = this.ref, w = ref.words[i], len = w.sb - w.sa, ph = ref.kind === 'ph';
+      if (len < 2) return null;
+      const sp = this.span(i, r, h);
+      if (!sp) return null;
+      const { matched, lo, hi, subs } = sp;
+      const one = subs.length === 1 ? subs[0] : null;
+      // 1) أول حرف مبدّل بحرف تاني من حروف الالتصاق (فاصبر/واصبر، تستعجلون/يستعجلون)
+      if (one && one.p === w.sa && matched >= len - 1 && (len >= 3 || ph) && PFX.indexOf(ref.sk[one.p]) >= 0 && PFX.indexOf(h.sk[one.hc]) >= 0) return { kind: 'letter' };
+      // 2) حرفين متقاربين في المخرج (س/ص، ت/ط...). الأوفلاين بس: التعرف الأونلاين بيكتب بالإملاء المعتاد مش بالنطق
+      if (ph && one && len >= 3 && matched >= len - 1 && PAIRS.has(ref.sk[one.p] + h.sk[one.hc])) return { kind: 'letter' };
+      // 3) حركة غير الحركة (ذَنوب/ذُنوب، إدبار/أدبار): الأوفلاين بس لأن النموذج بيسمع الحركات
+      if (ph && this.strict >= 2 && !subs.length && w.full && this.vowelDiff(w, h, lo, hi)) return { kind: 'vowel' };
+      // 4) آخر كلمة في الآية: أي حرف مبدّل فيها يتحسب (حكيم/حليم، عليم/عظيم)
+      // (الأونلاين: س/ص وأمثالها مبتتحسبش لأن التعرف بيكتب الكلمة بإملائها المعتاد مش بنطقها)
+      const hard = ph ? subs : subs.filter(s => !PAIRS.has(ref.sk[s.p] + h.sk[s.hc]));
+      if (this.ayE.get(w.ay) === i && len >= 4 && hard.length >= 1 && matched >= len - 2) return { kind: 'end' };
+      // 5) أوفلاين: حروف المد بتقوّي التطابق فنفحص الحروف من غيرها (للموقنين/للسائلين)
+      if (ph && len >= 4) {
+        const rc = noAlef(ref.sk.slice(w.sa, w.sb)), hc = noAlef(h.sk.slice(lo, hi + 1));
+        if (rc.length >= 3 && 1 - editDist(rc, hc) / Math.max(rc.length, hc.length) < 0.67) return { kind: 'wrong' };
+      }
+      return null;
+    }
+    vowelDiff(w, h, lo, hi) {
+      const a = h.ri[lo], b = hi + 1 < h.ri.length ? h.ri[hi + 1] : h.raw.length;
+      if (a === undefined) return false;
+      const A = consVowels(w.full), B = consVowels(phFull(h.raw.slice(a, b)));
+      if (A.length !== B.length || A.length < 2) return false;
+      for (let k = 0; k < A.length; k++) if (A[k].c !== B[k].c) return false;
+      for (let k = 0; k < A.length - 1; k++) if (A[k].v && B[k].v && A[k].v !== B[k].v) return true; // آخر حركة بتتسقط في الوقف
+      return false;
+    }
+    // كلمة زيادة بين كلمتين اتقرّوا صح. التكرار (إعادة كلمة أو جزء منها) مش زيادة
+    extraBefore(i, r, h, byI) {
+      if (!this.strict) return false;
+      const a = byI.get(i - 1), b = byI.get(i);
+      if (!a || !b || !this.good(a) || !this.good(b)) return false;
+      const ref = this.ref, k = ref.words[i].sa - r.base;
+      if (k <= r.start - r.base || k >= r.end - r.base || r.ins[k] < EXTRA_MIN[ref.kind]) return false;
+      const x = h.sk.slice(r.insLo[k], r.insHi[k] + 1);
+      const f = fit(x, ref.sk, ref.words[Math.max(0, i - 2)].sa, ref.words[Math.min(this.n - 1, i + 1)].sb);
+      return f.q < 0.8;
+    }
+    // ---- مراجعة الحكم الدقيق ----
+    // بتشتغل بعد خطوة المتابعة على آخر كلام اتسمع (حتى اللي اتحسب). الكلمة اللي المتابعة عدّتها صح بتتفحص مرة واحدة،
+    // وبس لما دليلها يكتمل (اتسمع كلام بعدها بشوية أو القارئ سكت) — عشان كلمة لسه بتتقال متتحسبش غلط.
+    // h: كل اللي اتسمع مؤخرًا. lastT: وقت آخر حرف مسموع (أوفلاين) عشان نستنى الحروف الأخيرة تثبت
+    review(h, settled, lastT) {
+      const out = { changed: [] };
+      if (!this.strict || this.p < 1 || h.sk.length < 3) return out;
+      const ref = this.ref, ph = ref.kind === 'ph', cand = [];
+      for (let i = Math.max(0, this.p - 14); i < Math.min(this.p, this.n); i++) if (this.st[i] === OK && !this.fin.has(i) && ref.words[i].sb > ref.words[i].sa) cand.push(i);
+      if (!cand.length) return out;
+      h = cap(h, 120);
+      const lo = Math.max(0, cand[0] - 6), hi = Math.min(this.n - 1, this.p);
+      const a = ref.words[lo].sa, b = ref.words[hi].sb;
+      const r = local(h.sk, ref.sk, a, b, ref.words[Math.min(this.p, this.n) - 1].sb);
+      if (!r || r.q < 0.55) return out;
+      const J = this.judge(r, h), byI = new Map(J.map(j => [j.i, j]));
+      for (const i of cand) {
+        const w = ref.words[i];
+        if (w.sb > r.end || w.sa < r.start - 1) continue; // الكلمة مش كلها جوه المحاذاة
+        const sp = this.span(i, r, h);
+        if (!sp) continue;
+        // لازم تكون نفس الحروف اللي المتابعة حسبت عليها الكلمة، مش آية شبيهة (الرحمن مثلًا فيها تكرار كتير)
+        const an = this.anch.get(i);
+        if (an === undefined || Math.abs(h.key[sp.hi] - an) > (ph ? 1.2 : 2)) continue;
+        // الدليل مكتمل؟ فيه كلام اتسمع بعد الكلمة (وثبت)، أو القارئ سكت
+        const after = sp.hi < h.sk.length - 1 && (!ph || lastT === undefined || h.key[sp.hi] <= lastT - 0.45);
+        if (!after && !settled) continue;
+        this.fin.add(i);
+        let kind = null;
+        if (this.extraBefore(i, r, h, byI)) kind = 'extra';
+        else { const vd = this.verdict(i, r, h); if (vd) kind = vd.kind; }
+        if (kind) { this.st[i] = RED; this.ever.add(i); this.why.set(i, kind); out.changed.push(i); }
+      }
+      return out;
     }
     judge(r, h) {
       const ref = this.ref, out = [];
@@ -348,7 +494,7 @@
           const f = fit(h.sk, this.ref.sk, sa, sb);
           if (f.q >= 0.65 && f.start - sa <= 1) return;
         }
-        G.forEach(j => this.set(j.i, OK, res.changed));
+        G.forEach(j => { if (!this.verdict(j.i, r, h)) this.set(j.i, OK, res.changed); });
         this.cursor = last.i; this.progress = this.tick; this.ign = 0; this.pend = null;
         res.ev = res.changed.length ? 'fixed' : 'back'; res.consume = keyAt(last);
         return;
@@ -378,7 +524,7 @@
           // قال كلام بعد الآية المطلوبة أو من نصها: ما يتكتبش، ولو مصمّم يتحسب غلطة على أول كلمة مطلوبة
           if (solid2 && m >= 7 && fa >= E) {
             this.ign = this.tick - this.ignT <= 6 ? this.ign + 1 : 1; this.ignT = this.tick;
-            if (this.ign >= 2 && this.p < this.n) this.set(this.p, RED, res.changed);
+            if (this.ign >= 2 && this.p < this.n) this.set(this.p, RED, res.changed, 'skip');
             res.ev = fa > E ? 'ahead' : 'mid';
           }
           return;
@@ -396,11 +542,11 @@
       const byI = new Map(J.map(j => [j.i, j]));
       const from = markGap ? p : first.i;
       // الكلمات اللي قبل المكان المتوقع واتعادت صح بتتصلّح
-      G.forEach(j => { if (j.i < p) this.set(j.i, OK, res.changed); });
+      G.forEach(j => { if (j.i < p && !this.verdict(j.i, r, h)) this.set(j.i, OK, res.changed); });
       const T = TH[this.ref.kind];
       for (let i = from; i <= last.i; i++) {
         const j = byI.get(i);
-        let v = RED;
+        let v = RED, kind = null;
         if (j && (j.empty || this.good(j))) v = OK;
         // أونلاين: كلمة هيكلها ٣ حروف وغلط فيها حرف تبقى كلمة تانية
         else if (j && j.len > 2 && j.sc >= T.red && !(this.ref.kind === 'ar' && j.len === 3 && j.sc < 0.9)) v = OK; // (الـ٣ حروف بتتأكد تحت)
@@ -410,7 +556,9 @@
           const a = before && keyAt(before) !== null ? keyAt(before) : h.key[0], b = after && keyAt(after) !== null ? keyAt(after) : h.key[h.key.length - 1];
           if (this.nearby(i, a, b)) v = OK;
         }
-        this.set(i, v, res.changed);
+        if (v === RED) kind = !j || !j.m ? 'skip' : 'wrong';
+        else if (j && !j.empty && keyAt(j) !== null) this.anch.set(i, keyAt(j));
+        this.set(i, v, res.changed, kind);
       }
       this.p = last.i + 1; this.cursor = last.i; this.locked = true; this.pend = null; this.ign = 0; this.progress = this.tick;
       // الكلمات الفاضية (علامات) بعد المكان تتعدّى
@@ -432,7 +580,7 @@
         sc = 0.4 * f.q + 0.6 * Math.max(0, 1 - within(word, phFull(h.raw.slice(Math.max(0, h.ri[0] - 1)))) / word.length);
       }
       if (sc < 0.25 || sc >= TH[this.ref.kind].red) return;
-      this.set(this.p, RED, res.changed);
+      this.set(this.p, RED, res.changed, 'wrong');
       res.ev = 'wrong'; res.consume = h.key[h.key.length - 1];
     }
     // at: كلمة بعينها (لمس المربع الأحمر). من غيرها: أقرب كلمة حمرا، وإلا الكلمة اللي عليها الدور
@@ -536,11 +684,23 @@
   const SEAL_WORDS = 5; class Session {
     // opt: {surah, ref, mode, start, locator()}
     constructor(opt) {
-      this.surah = opt.surah; this.tr = new Tracker(opt.ref, { mode: opt.mode, start: opt.start });
+      this.surah = opt.surah; this.tr = new Tracker(opt.ref, { mode: opt.mode, start: opt.start, strict: opt.strict });
       this.locator = opt.locator; this.pending = null; this.sealed = false; this.run = 0;
     }
     // stream: PhStream أو ArStream
     feed(stream, now, settled) {
+      const res = this.step(stream, now, settled);
+      // الحكم الدقيق على الكلمات اللي دليلها اكتمل (منفصل عن المتابعة)
+      const rv = this.tr.review(stream.heard(now, true, 12, true), settled, stream.lastT ? stream.lastT() : undefined);
+      if (rv.changed.length) res.changed = (res.changed || []).concat(rv.changed);
+      return res;
+    }
+    // تقفيل الجلسة: القارئ وقف، فكل كلمة دليلها مكتمل
+    finish(stream, now) {
+      const rv = this.tr.review(stream.heard(now, true, 12, true), true, stream.lastT ? stream.lastT() : undefined);
+      return rv.changed;
+    }
+    step(stream, now, settled) {
       const kind = this.tr.ref.kind;
       let h = stream.heard(now, false);
       const cut = preamble(h.sk, kind, this.surah);
@@ -589,7 +749,7 @@
     }
     // بعد قرار الانتقال: حط المتتبّع هناك واحسب الكلام اللي اتقال
     land(res, stream, now, ref) { this.sealed = true;
-      if (ref) { this.surah = res.surah; this.tr = new Tracker(ref, { mode: this.tr.mode, start: res.F }); }
+      if (ref) { this.surah = res.surah; this.tr = new Tracker(ref, { mode: this.tr.mode, start: res.F, strict: this.tr.strict }); }
       else this.tr.jump(res.F, false);
       const tr = this.tr;
       const h = stream.heard(now, true, 10), part = h.sk.length > res.len ? dropHead(h, h.sk.length - res.len) : h;
@@ -605,7 +765,7 @@
     }
   }
 
-  const api = { VERSION: 1, NONE, OK, RED, FIXED, HINT, phMap, phFull, arSkel, arToken, buildArabic, buildPhonetic, PhStream, ArStream, Tracker, Locator, Session, local, fit, preamble };
+  const api = { VERSION: 2, NONE, OK, RED, FIXED, HINT, phMap, phFull, arSkel, arToken, buildArabic, buildPhonetic, PhStream, ArStream, Tracker, Locator, Session, local, fit, preamble };
   root.TasmeeCore = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof self !== 'undefined' ? self : globalThis);

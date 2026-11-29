@@ -4,7 +4,7 @@
    - طلبات الذكاء الاصطناعي ويوتيوب وفايربيز والسيرفرات التانية مابنلمسهاش، ما عدا مكتبات Firebase نفسها (ملفات JS ثابتة النسخة في الرابط) فبتتخزّن عشان الحساب يفتح أوفلاين.
    - إشعارات وهو مقفول: Web Push (سيرفر صغير بيصحّي الـ worker) + الجدول متخزّن في IndexedDB.
    لو رفعت نسخة جديدة وعايزها فورًا: غيّر رقم VERSION. */
-const VERSION = 'v78';
+const VERSION = 'v79';
 const CACHE = 'prod-platform-' + VERSION;
 /* حزمة التسميع الأوفلاين: بتحمّلها الصفحة لما المستخدم يطلبها. اسمها ثابت عشان ماتتحمّلش تاني مع تحديثات التطبيق */
 const ASR_PACK = 'tasmee-pack-v1';
@@ -13,7 +13,7 @@ const CORE = ['./', './index.html', './manifest.json', './icon-192.png', './icon
 const LIBS = ['./jsQR.min.js', './qrcode.min.js'];
 const CDN_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com', 'cdnjs.cloudflare.com'];
 /* كود التسميع (صغير): بيتخزّن مع التطبيق عشان يشتغل من غير نت */
-const ASR_CODE = ['asr/tasmee-core.js', 'asr/tasmee.js', 'asr/tasmee-worker.js', 'asr/tajweed-mel.js', 'asr/tajweed-ctc.js'];
+const ASR_CODE = ['asr/tasmee-core.js', 'asr/weakspots.js', 'asr/tasmee.js', 'asr/tasmee-worker.js', 'asr/tajweed-mel.js', 'asr/tajweed-ctc.js'];
 /* الكاشات القديمة للتسميع: بننقل منها ملفات الأوفلاين اللي لسه مستخدمة (لو متحمّلة) ونمسحها بالباقي */
 async function migrateAsr() {
   for (const name of ['asr-models-v1', 'tajweed-model-v1']) {

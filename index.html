@@ -3834,6 +3834,19 @@ window.__isDesk=function(){return d.classList.contains('dev-desktop')};})();</sc
         .qtm-word.hint { border-color:rgba(224,166,42,.65); background:rgba(224,166,42,.12); }
         .qtm-word span { font-family:var(--quran-ayah-font-family, 'KFGQPC HAFS Uthmanic Script'), 'Amiri Quran', serif; font-size:1.05rem; line-height:1.9; }
         .qtm-word small { font-size:.56rem; font-weight:800; color:var(--text-secondary); }
+        /* تقرير التسميع الجديد: لون الدايرة حسب التقييم، نوع الغلطات، ملاحظات التحسّن، ونتيجة تدريب الآية */
+        .qtm-ring.lv1 { background:conic-gradient(#6bbf59 calc(var(--p) * 1%), var(--input-bg) 0); }
+        .qtm-ring.lv2 { background:conic-gradient(#e0a62a calc(var(--p) * 1%), var(--input-bg) 0); }
+        .qtm-ring.lv3 { background:conic-gradient(#d6453c calc(var(--p) * 1%), var(--input-bg) 0); }
+        .qtm-cap { margin:-4px 0 10px; font-size:.64rem; font-weight:800; color:var(--text-secondary); }
+        .qtm-sub { margin:0; font-size:.74rem; font-weight:700; color:var(--text-secondary); line-height:1.7; }
+        .qtm-kinds { display:flex; flex-wrap:wrap; justify-content:center; gap:6px; margin-top:12px; }
+        .qtm-kinds span { font-size:.68rem; font-weight:800; color:var(--text-primary); background:var(--input-bg); border:1px solid var(--card-border); border-radius:12px; padding:2px 10px; }
+        .qtm-notes { display:flex; flex-direction:column; gap:6px; margin-top:12px; }
+        .qtm-note { font-size:.72rem; font-weight:800; color:var(--text-primary); background:var(--input-bg); border-radius:12px; padding:7px 10px; border-inline-start:3px solid var(--card-border); text-align:right; }
+        .qtm-note.up { border-inline-start-color:#2aa873; } .qtm-note.down { border-inline-start-color:#d6453c; }
+        .qtm-emoji { font-size:2.4rem; line-height:1; margin-bottom:8px; }
+        .qtm-word:is(div) { cursor:default; }
         /* ===== إخفاء نص الآيات + التسميع ===== */
         #quranAyahsWrap.qhide .qw:not(.qw-show) { visibility:hidden; position:relative; }
         #quranAyahsWrap.qhide .qw:not(.qw-show) * { visibility:hidden !important; }
@@ -4678,6 +4691,7 @@ html.dev-desktop #section-quran > #quranHomeView{ max-width:860px; }
 html.dev-desktop #section-quran > #quranSearchPageView,
 html.dev-desktop #section-quran > #quranSearchSurahResultsView,
 html.dev-desktop #section-quran > #quranBookmarksPageView,
+html.dev-desktop #section-quran > #quranWeakPageView,
 html.dev-desktop #section-quran > #quranListenDownloadPageView,
 html.dev-desktop #section-quran > #quranReciterDownloadPageView{ max-width:980px; }
 html.dev-desktop .quran-reading-header{ padding:12px 20px; }
@@ -5594,6 +5608,19 @@ html.dev-desktop .quran-list-tab{ font-size:.95rem; padding:12px 6px; }
                     </div>
                 </div>
 
+                <!-- كارت غلطاتي: الكلمات اللي بتغلط فيها في التسميع (asr/weakspots.js) -->
+                <div class="chart-box quran-home-card" id="quranWeakHomeCard" style="margin-bottom:14px; cursor:pointer;" onclick="QuranWeak.openPage()">
+                    <div class="quran-home-card-head">
+                        <div class="quran-home-card-icon">🎯</div>
+                        <div class="quran-home-card-title">غلطاتي في التسميع</div>
+                    </div>
+                    <div class="quran-home-card-desc" id="quranWeakHomeSum">سمّع وهتتسجّل غلطاتك هنا</div>
+                    <div style="display:flex; gap:10px; margin-top:12px;">
+                        <button class="btn" id="quranWeakHomeGo" style="flex:1;" disabled onclick="event.stopPropagation(); QuranWeak.practiceAll()">🎙️ تدرّب</button>
+                        <button class="btn btn-secondary" style="flex:1;" onclick="event.stopPropagation(); QuranWeak.openPage()">عرض الكل</button>
+                    </div>
+                </div>
+
                 <!-- كارت استماع و تنزيل -->
                 <div class="chart-box quran-home-card" style="margin-bottom:14px;">
                     <div class="quran-home-card-head">
@@ -5723,6 +5750,18 @@ html.dev-desktop .quran-list-tab{ font-size:.95rem; padding:12px 6px; }
                     <input type="text" id="quranBookmarksSearchInput" placeholder="ابحث باسم السورة..." oninput="renderQuranBookmarksPageList()">
                 </div>
                 <div id="quranBookmarksPageListWrap" class="quran-surah-list"></div>
+            </div>
+
+            <!-- صفحة غلطاتي: القايمة والتدريب والحساسية بيرسمهم asr/weakspots.js -->
+            <div id="quranWeakPageView" style="display:none;">
+                <div class="quran-reading-header">
+                    <button class="icon-btn" onclick="QuranWeak.closePage()" style="font-size:1.1rem;">➜</button>
+                    <div class="quran-reading-title">
+                        <div class="qrt-main">غلطاتي في التسميع</div>
+                    </div>
+                    <div style="width:30px;"></div>
+                </div>
+                <div id="quranWeakBody" style="padding:4px 2px 24px;"></div>
             </div>
 
             <!-- صفحة استماع و تنزيل -->
@@ -30007,11 +30046,13 @@ function endAIVoiceCall() {
         document.getElementById('quranListView').style.display = 'none';
         document.getElementById('quranReadingView').style.display = 'none';
         document.getElementById('quranBookmarksPageView').style.display = 'none';
+        document.getElementById('quranWeakPageView').style.display = 'none';
         document.getElementById('quranListenDownloadPageView').style.display = 'none';
         document.getElementById('quranReciterDownloadPageView').style.display = 'none';
         document.getElementById('quranHomeView').style.display = 'block';
         renderQuranHomeProgress();
         renderQuranBookmarksHomeCard();
+        if (window.QuranWeak) QuranWeak.renderHome();
         window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -30114,6 +30155,7 @@ function endAIVoiceCall() {
         document.getElementById('quranHomeView').style.display = 'none';
         document.getElementById('quranListView').style.display = 'none';
         document.getElementById('quranBookmarksPageView').style.display = 'none';
+        document.getElementById('quranWeakPageView').style.display = 'none';
         document.getElementById('quranListenDownloadPageView').style.display = 'none';
         document.getElementById('quranReciterDownloadPageView').style.display = 'none';
         document.getElementById('quranReadingView').style.display = 'block';
@@ -32679,7 +32721,7 @@ function endAIVoiceCall() {
             quranTeardownReadingHeaderToggle();
         }
         ['quranHomeView', 'quranListView', 'quranReadingView', 'quranSearchPageView',
-         'quranSearchSurahResultsView', 'quranBookmarksPageView', 'quranListenDownloadPageView',
+         'quranSearchSurahResultsView', 'quranBookmarksPageView', 'quranWeakPageView', 'quranListenDownloadPageView',
          'quranReciterDownloadPageView'].forEach(id => {
             const el = document.getElementById(id);
             if (el) el.style.display = 'none';
@@ -39050,6 +39092,7 @@ body.ai-in-call #aiChatInput::placeholder{opacity:.75}
 </style>
 <script src="universalsearch.js?v=9" onerror="window.__universalSearchFailed=1"></script>
 <script src="asr/tasmee-core.js"></script>
+<script src="asr/weakspots.js"></script>
 <script src="asr/tasmee.js"></script>
 <script src="filetools.js?v=1" onerror="window.__filetoolsFailed=1"></script>
 <script src="videotools.js?v=2" onerror="window.__videotoolsFailed=1"></script>

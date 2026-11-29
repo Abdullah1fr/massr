@@ -9,7 +9,8 @@
       "google*.html",
       "download",
       "notif-test/**",
-      "README*"
+      "README*",
+      "asr/test/**"
     ]
   }
 }
