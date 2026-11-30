@@ -1136,51 +1136,6 @@
 .mc-ev .w{font-size:.68rem;font-weight:800;color:var(--accent)}.mc-ev .t{font-size:.86rem;font-weight:800}.mc-ev .x{font-size:.76rem;color:var(--text-secondary);line-height:1.65}
 .mct-ui{background:transparent;border:0;box-shadow:none;overflow:visible;max-width:100%}
 .mc-ui{display:block;width:100%;border:0;background:transparent;color-scheme:normal}
-.mct-activity,.mct-quiz.mc{}
-.mc-act{border:0}
-.mc-act-h{list-style:none;display:flex;align-items:center;gap:9px;padding:10px 13px;cursor:pointer;font-size:.78rem;font-weight:800;background:var(--input-bg)}
-.mc-act-h::-webkit-details-marker{display:none}
-.mc-act-t{flex:1}
-.mc-act-ch{opacity:.6;transition:transform .2s}
-details.mc-act[open] .mc-act-ch{transform:rotate(180deg)}
-.mc-act-list{display:flex;flex-direction:column;padding:4px 0 6px}
-.mc-act-row{display:flex;align-items:center;gap:10px;padding:8px 13px;text-decoration:none;color:var(--text-primary);animation:mcStep .3s ease both}
-@keyframes mcStep{from{opacity:0;transform:translateX(10px)}to{opacity:1;transform:none}}
-.mc-act-ic{flex:0 0 22px;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-size:.95rem}
-.mc-act-ic img{width:20px;height:20px;border-radius:5px}
-.mc-act-ic .mc-ph{width:22px;height:22px;font-size:.95rem;background:transparent}
-.mc-act-b{flex:1;min-width:0;display:flex;flex-direction:column}
-.mc-act-x{font-size:.76rem;font-weight:700;line-height:1.5}
-.mc-act-b small{font-size:.66rem;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mc-act-mk{flex:0 0 18px;width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.68rem;font-weight:900;color:#22c55e}
-.mc-act-mk.err{color:#ef4444}
-.mc-act-mk.run{border:2px solid rgba(127,127,127,.3);border-top-color:var(--accent);animation:mcSpin .8s linear infinite}
-@keyframes mcSpin{to{transform:rotate(360deg)}}
-.mc-act-srcs{display:flex;flex-wrap:wrap;gap:6px;padding:6px 13px;animation:mcStep .3s ease both}
-.mc-act-src{display:flex;align-items:center;gap:6px;padding:4px 10px;border-radius:99px;background:var(--input-bg);border:1px solid var(--card-border);text-decoration:none;color:var(--text-primary);font-size:.66rem;direction:ltr}
-.mc-act-src img{width:14px;height:14px;border-radius:3px}
-.mc-act-imgs{display:flex;gap:6px;padding:6px 13px;overflow-x:auto;animation:mcStep .3s ease both}
-.mc-act-imgs .mc-tile{flex:0 0 64px;width:64px;height:64px;aspect-ratio:auto;border-radius:10px}
-.mc-q{padding:12px 14px;border-top:1px solid var(--card-border)}
-.mc-qt{font-size:.86rem;font-weight:800;line-height:1.6;margin-bottom:8px}
-.mc-qimg{border-radius:12px;overflow:hidden;margin-bottom:8px;background:var(--input-bg)}
-.mc-qimg img{width:100%;max-height:200px;object-fit:cover;display:block}
-.mc-opts{display:flex;flex-direction:column;gap:7px}
-.mc-opt{display:flex;align-items:center;gap:10px;text-align:right;font:inherit;font-size:.8rem;color:var(--text-primary);background:var(--input-bg);border:1.5px solid var(--card-border);border-radius:12px;padding:9px 11px;cursor:pointer;transition:border-color .15s,background .15s,transform .1s}
-.mc-opt i{font-style:normal;flex:0 0 24px;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:800;background:var(--card-border)}
-.mc-opt span{flex:1;line-height:1.5}
-.mc-opt:active{transform:scale(.98)}
-.mc-opt.on{border-color:var(--accent);background:rgba(20,184,166,.12)}
-.mc-opt.on i{background:var(--accent);color:#fff}
-.mct-quiz[data-done] .mc-opt{cursor:default}
-.mc-opt.ok{border-color:#22c55e;background:rgba(34,197,94,.14)}.mc-opt.ok i{background:#22c55e;color:#fff}
-.mc-opt.bad{border-color:#ef4444;background:rgba(239,68,68,.12)}.mc-opt.bad i{background:#ef4444;color:#fff}
-.mc-qe{display:none;margin-top:8px;font-size:.74rem;line-height:1.7;color:var(--text-secondary);padding:8px 10px;border-radius:10px;background:var(--input-bg)}
-.mc-qe.show{display:block;animation:mcStep .3s ease both}
-.mc-qfoot{padding:12px 14px;border-top:1px solid var(--card-border);display:flex;align-items:center;gap:10px}
-.mc-qsend{font:inherit;font-weight:800;font-size:.8rem;padding:10px 18px;border-radius:12px;border:0;background:var(--accent);color:#fff;cursor:pointer}
-.mc-qsend:disabled{opacity:.4;cursor:not-allowed}
-.mc-qres{display:none;font-weight:900;font-size:.9rem}.mc-qres.show{display:block}
 .mc-gal{display:flex;gap:6px;padding:8px 10px;overflow-x:auto;border-bottom:1px solid var(--card-border)}
 .mc-gal .mc-tile{flex:0 0 56px;width:56px;height:56px;aspect-ratio:auto;border-radius:10px}
 .mc-offers{display:flex;flex-direction:column;border-top:1px solid var(--card-border);margin:4px -14px 0}
@@ -1294,89 +1249,6 @@ details.mc-act[open] .mc-act-ch{transform:rotate(180deg)}
       } catch (e) { }
     });
 
-    document.addEventListener('click', ev => {
-      try {
-        const o = ev.target && ev.target.closest && ev.target.closest('.mc-opt'), sb = ev.target && ev.target.closest && ev.target.closest('.mc-qsend');
-        if (!o && !sb) return;
-        const card = (o || sb).closest('.mct-quiz'); if (!card || card.hasAttribute('data-done')) return;
-        if (o) {
-          const q = o.closest('.mc-q');
-          if (q.getAttribute('data-multi') === '1') o.classList.toggle('on'); else { q.querySelectorAll('.mc-opt.on').forEach(b => b.classList.remove('on')); o.classList.add('on'); }
-          card.querySelector('.mc-qsend').disabled = !Array.prototype.every.call(card.querySelectorAll('.mc-q'), qq => qq.querySelector('.mc-opt.on'));
-          return;
-        }
-        let ok = 0, tot = 0; const lines = [];
-        card.querySelectorAll('.mc-q').forEach((q, qi) => {
-          const opts = Array.prototype.slice.call(q.querySelectorAll('.mc-opt'));
-          const sel = opts.map((b, k) => b.classList.contains('on') ? k : -1).filter(k => k >= 0);
-          let ans = null; try { ans = q.getAttribute('data-ans') ? JSON.parse(q.getAttribute('data-ans')) : null; } catch (e) { }
-          const set = ans == null ? null : (Array.isArray(ans) ? ans : [ans]);
-          let good = false;
-          if (set) {
-            tot++; good = set.length === sel.length && set.every(k => sel.indexOf(k) >= 0); if (good) ok++;
-            opts.forEach((b, k) => { if (set.indexOf(k) >= 0) b.classList.add('ok'); else if (sel.indexOf(k) >= 0) b.classList.add('bad'); });
-            q.classList.add(good ? 'good' : 'wrong');
-          }
-          const e = q.querySelector('.mc-qe'); if (e) e.classList.add('show');
-          const txt = q.querySelector('.mc-qt').textContent.replace(/^\d+\.\s*/, '').slice(0, 90);
-          lines.push((qi + 1) + ') ' + txt + ' ← ' + (sel.map(k => opts[k].querySelector('span').textContent).join('، ') || '—') + (set ? (good ? ' ✅' : ' ❌') : ''));
-        });
-        card.setAttribute('data-done', '1'); card.querySelector('.mc-qsend').style.display = 'none';
-        const res = card.querySelector('.mc-qres'); res.textContent = tot ? ('النتيجة: ' + ok + ' من ' + tot + (ok === tot ? ' 🎉' : '')) : 'اتبعتت إجاباتك'; res.classList.add('show');
-        const inp = document.getElementById('aiChatInput'), title = card.getAttribute('data-title') || '';
-        if (inp && typeof sendAIChatMessage === 'function') {
-          inp.value = 'إجاباتي في الاختبار' + (title ? ' «' + title + '»' : '') + ':\n' + lines.join('\n') + (tot ? '\n(التصحيح التلقائي: ' + ok + ' من ' + tot + ')' : '') + '\nصحّحلي وقولي الصح والغلط واشرح أخطائي.';
-          sendAIChatMessage();
-        }
-      } catch (e) { }
-    });
-
-    // ---------------- النشاط الحي ----------------
-    const ACT = { card: null, list: null, head: null, d: null, steps: [], inflight: 0, idle: 0 };
-    function actEnsure() {
-      if (ACT.card && ACT.card.isConnected) return true;
-      const m = document.getElementById('aiChatMessages'); if (!m || typeof appendToAIMessages !== 'function') return false;
-      const es = document.getElementById('aiChatEmptyState'); if (es) es.style.display = 'none';
-      ACT.steps = []; const c = build('activity', { title: 'بيشتغل...', steps: [], live: true });
-      ACT.card = c; ACT.list = c.querySelector('.mc-act-list'); ACT.head = c.querySelector('.mc-act-t'); ACT.d = c.querySelector('details');
-      appendToAIMessages(c); m.scrollTop = m.scrollHeight; return true;
-    }
-    function actBump() {
-      if (ACT.head) ACT.head.textContent = 'بيشتغل... (' + ACT.steps.length + ' خطوة)';
-      const m = document.getElementById('aiChatMessages'); if (m && m.scrollHeight - m.scrollTop - m.clientHeight < 260) m.scrollTop = m.scrollHeight;
-      clearTimeout(ACT.idle); ACT.idle = setTimeout(actFinish, 2600);
-    }
-    function actFinish() {
-      if (ACT.inflight > 0) { ACT.idle = setTimeout(actFinish, 1500); return; }
-      if (!ACT.card || !ACT.steps.length) return;
-      ACT.steps.forEach(s => { if (s.state === 'run') s.state = 'ok'; });
-      if (ACT.head) ACT.head.textContent = '✓ اتنفّذ ' + ACT.steps.length + ' خطوة';
-      const mk = ACT.card.querySelector('.mc-act-h .mc-act-mk'); if (mk) { mk.className = 'mc-act-mk'; mk.textContent = '✓'; }
-      if (ACT.d) ACT.d.removeAttribute('open');
-      try { if (typeof aiRecordCard === 'function' && !(typeof aiReplayingUI !== 'undefined' && aiReplayingUI)) aiRecordCard('card', { t: 'activity', x: { title: '✓ اتنفّذ ' + ACT.steps.length + ' خطوة', steps: ACT.steps.map(s => Object.assign({}, s)) } }); } catch (e) { }
-      ACT.card = null;
-    }
-    const argDetail = a => { a = a || {}; for (const k of ['query', 'q', 'search_query', 'url', 'title', 'name', 'path', 'text', 'prompt', 'file', 'filename']) if (typeof a[k] === 'string' && a[k].trim()) return str(a[k], 80); return ''; };
-    const resSummary = r => { if (!r) return ''; if (r.status === 'error') return str(r.message || r.error || 'فشل', 120); const n = r.result_count != null ? r.result_count : (Array.isArray(r.results) ? r.results.length : (Array.isArray(r.pages) ? r.pages.length : null)); return n != null ? n + ' نتيجة' : ''; };
-    window.massrAct = {
-      step(o) {
-        if (!actEnsure()) return null;
-        const s = normStep(o); if (!(s.kind === 'sources' ? s.list.length : s.kind === 'images' ? s.imgs.length : s.text)) return null;
-        ACT.steps.push(s); const row = stepRow(s); ACT.list.append(row); actBump(); return { s, row, card: ACT.card };
-      },
-      toolStart(name, args) {
-        const EXTRA = { massr_universal_search: '🔎 بحث شامل في المصادر', web_find: '🔎 بحث في الويب', web_read: '📖 بقرا صفحة', web_images: '🖼️ بدور على صور', web_scholar: '🎓 بحث علمي' };
-        const lbl = (typeof AI_FN_STATUS_LABELS !== 'undefined' && AI_FN_STATUS_LABELS[name]) || EXTRA[name] || ('⚙️ ' + name);
-        const h = this.step({ icon: '⚡', text: lbl, detail: argDetail(args), state: 'run' }); if (h) ACT.inflight++; return h;
-      },
-      toolEnd(h, res) {
-        if (!h) return; ACT.inflight = Math.max(0, ACT.inflight - 1);
-        const err = res && res.status === 'error'; h.s.state = err ? 'err' : 'ok';
-        const sm = resSummary(res); if (sm) h.s.detail = sm;
-        const nr = stepRow(h.s); if (h.row && h.row.isConnected) h.row.replaceWith(nr); h.row = nr; actBump();
-      }
-    };
-
     // ---------------- بلوك ui الحر: إطار معزول (من غير شبكة، ومن غير وصول لبيانات التطبيق) ----------------
     const uiH = {};
     const uiHash = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
@@ -1411,49 +1283,12 @@ details.mc-act[open] .mc-act-ch{transform:rotate(180deg)}
     });
 
     const favicon = u => 'https://www.google.com/s2/favicons?domain=' + encodeURIComponent(host(u)) + '&sz=64';
-    function stepRow(s) {
-      if (s.kind === 'sources') {
-        const w = el('div', 'mc-act-srcs');
-        s.list.forEach(i => { const a = Object.assign(el('a', 'mc-act-src'), { href: i.url, target: '_blank', rel: 'noopener noreferrer' }); a.title = i.title || host(i.url); a.append(img(favicon(i.url), '', '', 'hide'), el('span', '', host(i.url))); w.append(a); });
-        return w;
-      }
-      if (s.kind === 'images') {
-        const w = el('div', 'mc-act-imgs');
-        s.imgs.forEach(u => { const t = el('button', 'mc-tile'); t.type = 'button'; t.setAttribute('data-full', u); t.append(img(u, '', '', 'hide')); w.append(t); });
-        return w;
-      }
-      const r = s.url ? Object.assign(el('a', 'mc-act-row'), { href: s.url, target: '_blank', rel: 'noopener noreferrer' }) : el('div', 'mc-act-row');
-      const ic = el('span', 'mc-act-ic');
-      if (s.url) ic.append(img(favicon(s.url), '', '', 'ph:' + (s.icon || '🌐'))); else ic.textContent = s.icon || '•';
-      const b = el('span', 'mc-act-b'); b.append(el('span', 'mc-act-x', s.text)); if (s.detail) b.append(el('small', '', s.detail));
-      r.append(ic, b, el('span', 'mc-act-mk' + (s.state === 'run' ? ' run' : s.state === 'err' ? ' err' : ''), s.state === 'run' ? '' : (s.state === 'err' ? '✗' : '✓')));
-      return r;
-    }
-
     // ---------------- بناء الكروت ----------------
     const BUILD = {
-      activity(c, x) {
-        const d = el('details', 'mc-act'); if (x.live) d.setAttribute('open', '');
-        const sm = el('summary', 'mc-act-h');
-        sm.append(el('span', 'mc-act-mk' + (x.live ? ' run' : ''), x.live ? '' : '✓'), el('span', 'mc-act-t', x.title || ('اتنفّذ ' + x.steps.length + ' خطوة')), el('span', 'mc-act-ch', '⌄'));
-        d.append(sm);
-        const list = el('div', 'mc-act-list'); x.steps.forEach(s => list.append(stepRow(s))); d.append(list); c.append(d);
-      },
+      // الاختبار بيترسم في coach/quiz.js (كارت لكل سؤال) — هنا بنحط البيانات بس
       quiz(c, x) {
-        const LET = ['أ', 'ب', 'ج', 'د', 'هـ', 'و'];
-        const t = el('div', 'mc-top'); t.append(el('b', '', '🧠 ' + (x.title || 'اختبار')), el('span', 'mc-badge', x.questions.length + ' سؤال')); c.append(t);
-        c.setAttribute('data-title', x.title || '');
-        x.questions.forEach((q, qi) => {
-          const qb = el('div', 'mc-q'); qb.setAttribute('data-ans', q.answer == null ? '' : JSON.stringify(q.answer)); qb.setAttribute('data-multi', q.multi ? '1' : '0');
-          qb.append(el('div', 'mc-qt', (qi + 1) + '. ' + q.q));
-          if (q.image) { const w = el('div', 'mc-qimg'); w.append(img(q.image, '', '', 'hide')); qb.append(w); }
-          const ol = el('div', 'mc-opts');
-          q.options.forEach((o, k) => { const b = el('button', 'mc-opt'); b.type = 'button'; b.setAttribute('data-k', String(k)); b.append(el('i', '', LET[k] || String(k + 1)), el('span', '', o)); ol.append(b); });
-          qb.append(ol);
-          if (q.explain) qb.append(el('div', 'mc-qe', '💡 ' + q.explain));
-          c.append(qb);
-        });
-        const f = el('div', 'mc-qfoot'); const sb = el('button', 'mc-qsend', 'إرسال الإجابات'); sb.type = 'button'; sb.disabled = true; f.append(sb, el('div', 'mc-qres')); c.append(f);
+        c.setAttribute('data-quiz', JSON.stringify(x));
+        c.append(el('div', 'mc-line', '🧠 ' + (x.title || 'اختبار') + ' — ' + x.questions.length + ' سؤال'));
       },
       match(c, x) {
         const st = x.status;
@@ -1693,13 +1528,10 @@ details.mc-act[open] .mc-act-ch{transform:rotate(180deg)}
         x.questions = arr(a.questions).slice(0, 15).map(q => {
           const options = arr(q && (q.options || q.choices)).map(o => str(o, 160)).filter(Boolean).slice(0, 6);
           const answer = normAns(q && (q.answer != null ? q.answer : q.correct), options);
-          return { q: str(q && (q.q || q.question), 320), options, answer, multi: Array.isArray(answer) && answer.length > 1, explain: str(q && (q.explain || q.explanation), 420), image: httpUrl(q && q.image) };
+          const svg = String((q && q.svg) || '').trim();
+          return { q: str(q && (q.q || q.question), 320), options, answer, multi: Array.isArray(answer) && answer.length > 1, explain: str(q && (q.explain || q.explanation), 420), hint: str(q && q.hint, 220), image: httpUrl(q && q.image), image_query: str(q && (q.image_query || q.image_search), 90), svg: /^<svg[\s>]/i.test(svg) && svg.length <= 14000 ? svg : '' };
         }).filter(q => q.q && q.options.length >= 2);
         if (!x.questions.length) return null;
-      } else if (type === 'activity') {
-        x.title = str(a.title, 80);
-        x.steps = arr(a.steps).slice(0, 60).map(normStep).filter(s => s && (s.kind === 'sources' ? s.list.length : s.kind === 'images' ? s.imgs.length : s.text));
-        if (!x.steps.length) return null;
       } else if (type === 'chips') {
         const list = Array.isArray(a) ? a : arr(a.chips || a.items);
         x.chips = list.map(v => str(typeof v === 'string' ? v : (v && (v.text || v.title)), 60)).filter(Boolean).slice(0, 4);
@@ -1715,11 +1547,6 @@ details.mc-act[open] .mc-act-ch{transform:rotate(180deg)}
       return x;
     }
 
-    function normStep(o) {
-      o = o || {};
-      return { icon: emo(o.icon), text: str(o.text, 160), detail: str(o.detail, 200), url: httpUrl(o.url), kind: o.kind === 'sources' || o.kind === 'images' ? o.kind : 'step', state: o.state === 'run' ? 'run' : o.state === 'err' ? 'err' : 'ok',
-        list: arr(o.list).map(i => ({ title: str(i && i.title, 80), url: httpUrl(i && i.url) })).filter(i => i.url).slice(0, 8), imgs: arr(o.imgs).map(httpUrl).filter(Boolean).slice(0, 8) };
-    }
     function build(type, x) { injectCss(); const c = el('div', 'mc mct-' + type); BUILD[type](c, x); return c; }
 
     function renderCard(type, x, replay) {
@@ -1757,7 +1584,7 @@ details.mc-act[open] .mc-act-ch{transform:rotate(180deg)}
         'بتعرض كارت شيك في الشات بدل سرد النص (مفيدة خصوصًا وإنت بتتكلم صوت): match نتيجة/مباراة بأعلام الفرق، product منتج بصورته وسعره، images معرض صور، lib مكتبة جافاسكربت برابط CDN، info معلومة منظمة (سعر عملة، طقس، ترتيب)، flow مخطط خطوات بأسهم وألوان، items قايمة بصور ولينكات، callout تنبيه أو نصيحة، stats أرقام كبيرة، timeline خط زمني، ui تصميم حر بـ HTML. الكارت لقطة وقت الطلب ومش بيتحدّث لوحده. استخدمها بعد ما تجيب بيانات حقيقية، وماتألفش أي رقم أو سعر أو رابط صورة: الحقل اللي مش معاك سيبه فاضي.',
         {
           type: { type: 'string', enum: ['match', 'product', 'images', 'lib', 'info', 'flow', 'items', 'callout', 'stats', 'timeline', 'quiz', 'ui'], description: 'نوع الكارت.' },
-          data: d(S, 'للأنواع flow وitems وcallout وstats وtimeline: JSON كنص بنفس صيغة بلوك الشات بالظبط (مثلًا {"steps":[{"title":"..","color":"green"}]}). لنوع ui: كود HTML فقط.'),
+          data: d(S, 'للأنواع flow وitems وcallout وstats وtimeline وquiz: JSON كنص بنفس صيغة بلوك الشات بالظبط (مثلًا {"steps":[{"title":"..","color":"green"}]}). لنوع ui: كود HTML فقط.'),
           home: d(S, 'match: اسم الفريق الأول.'), away: d(S, 'match: اسم الفريق التاني.'),
           home_code: d(S, 'match: كود دولة الفريق الأول بحروف صغيرة ISO زي eg أو sa أو gb-eng (للمنتخبات). للأندية سيبه فاضي.'), away_code: d(S, 'match: كود دولة الفريق التاني.'),
           home_logo: d(S, 'match: اختياري، رابط شعار النادي من نتيجة حقيقية.'), away_logo: d(S, 'match: اختياري، رابط شعار الفريق التاني.'),
@@ -1810,7 +1637,7 @@ details.mc-act[open] .mc-act-ch{transform:rotate(180deg)}
       '```info معلومة منظمة (سعر عملة، طقس، ترتيب): {"emoji":"💵","title":"..","subtitle":"..","rows":[{"label":"..","value":".."}],"note":"..","source":".."}. ' +
       '```gallery معرض صور: {"title":"..","images":[{"url":"https://..","caption":".."}]}. ' +
       '```ui تصميم حر بـ HTML وCSS (وJS خفيف لو محتاج تفاعل) جوه إطار معزول: اكتب الكود بس من غير html/body. فيه متغيرات الألوان var(--fg) var(--muted) var(--card) var(--border) var(--accent) var(--soft) وكلاسات جاهزة: card وrow وcol وgrid2 وgrid3 وpill وbtn وmuted وh وbig، وألوان g وb وa وr وp مع tint (مثال: class="pill tint g"). الاتجاه RTL تلقائي. ممنوع fetch أو أي اتصال نت أو وحدات vh أو ملفات خارجية، والصور https بس، وخلّي التصميم أنيق وبسيط ومتجاوب مع الموبايل. استخدمه لما الكتل الجاهزة مش كفاية (لوحة، بطاقة تعريف، مقارنة مصممة، شرح بصري، أداة تفاعلية صغيرة). ' +
-      '```quiz اختبار تفاعلي (سؤال أو أكتر في كارت واحد، أو كارت لكل موضوع حسب طلب المستخدم): {"title":"..","questions":[{"q":"نص السؤال","options":["..","..","..",".."],"answer":1,"explain":"شرح الإجابة الصح","image":"https://.."}]} (answer رقم الخيار الصح ابتداءً من 0، أو مصفوفة أرقام لو أكتر من إجابة صح، وimage اختياري من نتايج حقيقية). المستخدم بيختار ويدوس إرسال، والتطبيق بيصحّح فورًا ويبعتلك اختياراته، فعلّق على أخطائه واشرح. ' +
+      '```quiz اختبار تفاعلي (كل سؤال بيظهر في كارت لوحده، وفوقه زرار يقرا السؤال بصوت وزرار يكلّمك تساعده فيه): {"title":"..","questions":[{"q":"نص السؤال","options":["..","..","..",".."],"answer":1,"explain":"شرح الإجابة الصح","hint":"تلميح من غير ما يكشف الحل","image_query":"..","svg":"<svg ..>..</svg>"}]} (answer رقم الخيار الصح ابتداءً من 0، أو مصفوفة أرقام لو أكتر من إجابة صح). الصور اختيارية وبتتحط لسؤال محتاجها بس: لو السؤال عن حاجة حقيقية ليها صورة (مَعلَم، حيوان، شخصية تاريخية، عضو، جهاز، خريطة) اكتب image_query بعبارة بحث إنجليزي قصيرة ودقيقة والتطبيق بيدوّر على الصورة ويحطها، ولو معاك رابط صورة حقيقي من أداة استخدم image. ولو السؤال محتاج رسم (هندسة، دايرة كهربا، رسم بياني، مخطط، كسور، ترتيب أشكال) ارسمه إنت في svg: ‏viewBox=\'0 0 320 200\'، علامات تنصيص مفردة جوه الكود، خطوط وألوان واضحة على خلفية شفافة (currentColor للخطوط والكتابة)، تصميم نضيف ومرتّب من غير ما يكشف الإجابة. ماتحطش image_query أو svg لو الصورة هتفضح الحل. المستخدم بيحل جوه الكروت والتصحيح بيظهر في مكانه، ولو طلب تصحيح هيبعتلك إجاباته فعلّق على أخطائه واشرح. ' +
       '```shop كارت منتج كامل: {"name":"..","brand":"..","price":"..","currency":"جنيه","old_price":"..","rating":"4.5","reviews":"120","availability":"..","description":"..","image":"https://..","images":["https://..",".."],"specs":["..",".."],"url":"https://..","offers":[{"store":"..","price":"..","url":"https://.."}]} من نتايج الأدوات الفعلية بس، والحقل اللي ملقتوش سيبه، وoffers هي المواقع اللي بيتباع فيها بسعرها ورابطها. ' +
       '```chips اقتراحات متابعة قصيرة في آخر الرد لما تفيد (مش في كل رد): ["سؤال تاني قريب",".."] (2 لـ 3 بس، كل واحد أقل من 8 كلمات ومن نفس سياق الكلام). ```sources مصادر الرد بعد أي بحث ويب: [{"title":"..","url":"https://.."}] من نتايج الأدوات الفعلية بس. ' +
       'قواعد الكتل دي: JSON صحيح (تنصيص مزدوج ومن غير فواصل زيادة)، ماتشرحش صيغة الكتلة ولا تكتب نفس البيانات تاني كنص، حط جملة تمهيد قصيرة قبلها وجملة بعدها، ماتألفش أرقام ولا روابط ولا صور (البيانات الحقيقية من أدوات الويب بس، والحقل اللي ملقتوش سيبه)، واستخدمها لما بتفيد القارئ فعلًا (خطوات، مقارنة، أرقام، نتيجة، مصادر) مش في كل رد. الكارت لقطة وقت السؤال مش بيتحدّث: لو سأل تاني عن تحديث ابحث تاني واعرض كتلة جديدة.';

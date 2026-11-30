@@ -1622,108 +1622,6 @@ window.__isDesk=function(){return d.classList.contains('dev-desktop')};})();</sc
             box-shadow: none;
         }
         .ai-voice-call-btn:active { background: var(--input-bg); transform: scale(0.94); }
-        .ai-voice-call-modal .modal-content {
-            max-width: 340px; padding: 26px 20px 24px; position: relative; overflow: hidden;
-        }
-        /* توهج خلفي ناعم أعلى المودال — بيستخدم لون التمييز الحالي، فيتلون تلقائي مع أي ثيم */
-        .ai-voice-call-modal .modal-content::before {
-            content: ''; position: absolute; left: -30%; right: -30%; top: -35%; height: 220px;
-            background: radial-gradient(circle, var(--accent-glow), transparent 70%);
-            pointer-events: none;
-        }
-        .ai-voice-call-top-row {
-            display: flex; align-items: center; justify-content: center; gap: 7px;
-            margin-bottom: 8px; min-height: 14px; position: relative; z-index: 1;
-        }
-        .ai-voice-call-live-dot {
-            width: 7px; height: 7px; border-radius: 50%; background: var(--text-secondary);
-            opacity: 0.45; transition: background 0.25s, opacity 0.25s;
-        }
-        .ai-voice-call-modal[data-call-state="listening"] .ai-voice-call-live-dot,
-        .ai-voice-call-modal[data-call-state="speaking"] .ai-voice-call-live-dot {
-            background: var(--success); opacity: 1; box-shadow: 0 0 0 3px var(--accent-glow);
-            animation: aiLiveDotBlink 1.4s ease-in-out infinite;
-        }
-        @keyframes aiLiveDotBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
-        .ai-voice-call-duration {
-            font-size: 0.68rem; font-weight: 700; color: var(--text-secondary);
-            font-variant-numeric: tabular-nums; letter-spacing: 0.3px;
-        }
-        .ai-voice-call-orb-wrap {
-            position: relative; width: 126px; height: 126px; margin: 4px auto 18px; z-index: 1;
-        }
-        .ai-voice-call-orb-wrap::before, .ai-voice-call-orb-wrap::after {
-            content: ''; position: absolute; inset: 8px; border-radius: 50%;
-            border: 1.5px solid var(--accent); opacity: 0;
-        }
-        .ai-voice-call-modal[data-call-state="listening"] .ai-voice-call-orb-wrap::before,
-        .ai-voice-call-modal[data-call-state="speaking"] .ai-voice-call-orb-wrap::before {
-            animation: aiVoiceRing 1.8s ease-out infinite;
-        }
-        .ai-voice-call-modal[data-call-state="listening"] .ai-voice-call-orb-wrap::after,
-        .ai-voice-call-modal[data-call-state="speaking"] .ai-voice-call-orb-wrap::after {
-            animation: aiVoiceRing 1.8s ease-out infinite 0.6s;
-        }
-        @keyframes aiVoiceRing {
-            0% { transform: scale(0.8); opacity: 0.55; }
-            100% { transform: scale(1.35); opacity: 0; }
-        }
-        .ai-voice-call-orb {
-            width: 110px; height: 110px; margin: 8px auto 0; border-radius: 50%;
-            background: var(--accent-gradient); display: flex; align-items: center; justify-content: center;
-            font-size: 2.2rem; box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28), 0 0 0 8px var(--accent-glow);
-            transition: box-shadow 0.25s; position: relative; z-index: 2;
-        }
-        .ai-voice-call-modal[data-call-state="listening"] .ai-voice-call-orb { animation: aiVoiceListenPulse 1.6s ease-in-out infinite; }
-        .ai-voice-call-modal[data-call-state="speaking"] .ai-voice-call-orb { animation: aiVoiceSpeakPulse 0.85s ease-in-out infinite; }
-        .ai-voice-call-modal[data-call-state="connecting"] .ai-voice-call-orb { animation: aiMicPulse 1s infinite; }
-        .ai-voice-call-modal[data-call-state="thinking"] .ai-voice-call-orb { animation: aiVoiceListenPulse 1.1s ease-in-out infinite; opacity: .88; }
-        .ai-voice-call-modal[data-call-state="thinking"] .ai-voice-call-live-dot { background: var(--accent); opacity: 1; animation: aiLiveDotBlink 0.8s ease-in-out infinite; }
-        .ai-voice-call-modal[data-call-state="idle"] .ai-voice-call-orb { box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28), 0 0 0 8px rgba(255, 92, 92, 0.16); }
-        @keyframes aiVoiceListenPulse {
-            0%, 100% { box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28), 0 0 0 8px var(--accent-glow); }
-            50% { box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28), 0 0 0 16px var(--accent-glow); }
-        }
-        @keyframes aiVoiceSpeakPulse {
-            0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.07); }
-        }
-        .ai-voice-call-status {
-            font-size: 0.95rem; font-weight: 900; color: var(--text-primary); margin-bottom: 4px;
-            position: relative; z-index: 1; transition: color 0.2s;
-        }
-        .ai-voice-call-hint {
-            font-size: 0.7rem; color: var(--text-secondary); margin-bottom: 14px; min-height: 30px;
-            position: relative; z-index: 1; line-height: 1.5;
-        }
-        .ai-voice-call-transcript {
-            background: var(--input-bg); border: 1px solid var(--card-border); border-radius: 12px;
-            padding: 10px 12px; font-size: 0.78rem; color: var(--text-primary); min-height: 20px;
-            max-height: 90px; overflow-y: auto; margin-bottom: 20px; position: relative; z-index: 1;
-        }
-        .ai-voice-call-transcript:empty::before { content: '…'; color: var(--text-secondary); }
-        .ai-voice-call-end-btn {
-            width: 66px; height: 66px; border-radius: 50%;
-            background: linear-gradient(135deg, #ff8a7a, var(--danger)); color: #fff;
-            border: none; font-size: 1.45rem; cursor: pointer; margin: 0 auto; display: flex;
-            align-items: center; justify-content: center; box-shadow: 0 10px 24px rgba(255, 92, 92, 0.38);
-            transform: rotate(135deg); transition: transform 0.15s ease, box-shadow 0.15s ease;
-            position: relative; z-index: 1;
-        }
-        .ai-voice-call-end-btn:active { transform: rotate(135deg) scale(0.92); }
-
-        /* مقبض السحب لتحت أعلى المكالمة — نفس أسلوب الـ bottom sheets المألوف */
-        .ai-voice-call-drag-handle { width: 42px; height: 5px; border-radius: 3px; background: rgba(255,255,255,0.28); margin: -6px auto 10px; touch-action: none; cursor: grab; }
-        .ai-voice-call-modal .modal-content { transition: transform 0.28s cubic-bezier(0.2,0.8,0.2,1), opacity 0.28s ease; }
-        .ai-voice-call-modal .modal-content.ai-voice-call-dragging { transition: none; }
-        .ai-voice-call-modal.ai-voice-call-closing { background: transparent; backdrop-filter: none; pointer-events: none; }
-
-        /* الشريط العائم اللي بيفضل باين لما المكالمة تتصغّر */
-        .ai-voice-call-minibar { display: flex; align-items: center; gap: 8px; position: fixed; top: max(10px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); z-index: 2100; background: rgba(30, 32, 40, 0.94); border: 1px solid rgba(255,255,255,0.12); backdrop-filter: blur(6px); border-radius: 999px; padding: 8px 14px; box-shadow: 0 8px 22px rgba(0,0,0,0.35); cursor: pointer; max-width: 92vw; }
-        .ai-voice-call-minibar-dot { width: 8px; height: 8px; border-radius: 50%; background: #ff5c5c; animation: aiLiveDotBlink 1.4s ease-in-out infinite; flex-shrink: 0; }
-        .ai-voice-call-minibar-text { font-size: 0.74rem; font-weight: 800; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .ai-voice-call-minibar-duration { font-size: 0.7rem; color: rgba(255,255,255,0.6); font-variant-numeric: tabular-nums; flex-shrink: 0; }
-        .ai-voice-call-minibar-expand { font-size: 0.7rem; opacity: 0.7; flex-shrink: 0; }
         /* ===== شريط تسجيل الميكروفون المستمر (زي ChatGPT) ===== */
         .ai-rec-strip { flex-direction: column; gap: 8px; background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 20px; padding: 10px 12px; box-shadow: 0 10px 28px rgba(0,0,0,0.35); }
         .ai-rec-top { display: flex; align-items: center; gap: 8px; }
@@ -1767,67 +1665,6 @@ window.__isDesk=function(){return d.classList.contains('dev-desktop')};})();</sc
         .ai-rec-strip.fixing .ai-rec-text { opacity: 0.38; animation: aiRecDim 1s ease-in-out infinite; }
         .ai-rec-strip.fixing .ai-rec-controls { opacity: 0.45; pointer-events: none; }
         @keyframes aiRecDim { 0%, 100% { opacity: 0.38; } 50% { opacity: 0.22; } }
-        /* ===== شاشة المكالمة الصوتية على شكل ChatGPT (شاشة كاملة سودا + كرة زرقاء) ===== */
-        .modal.ai-voice-call-modal { background: #000; backdrop-filter: none; padding: 0; align-items: stretch; justify-content: stretch; }
-        .modal.ai-voice-call-modal .modal-content { max-width: none; width: 100%; height: 100%; max-height: none; border-radius: 0; border: none; background: #000; box-shadow: none; color: #fff; text-align: start; display: flex; flex-direction: column; overflow: hidden; position: relative; padding: max(14px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom)); }
-        .modal.ai-voice-call-modal .modal-content::before { display: none; }
-        .modal.ai-voice-call-modal .ai-voice-call-drag-handle { position: absolute; top: max(6px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); margin: 0; width: 44px; height: 5px; background: rgba(255,255,255,0.22); z-index: 5; }
-        .ai-vc-top { display: flex; align-items: center; justify-content: space-between; direction: ltr; flex-shrink: 0; min-height: 52px; margin-top: 6px; }
-        .ai-vc-round { width: 52px; height: 52px; border-radius: 50%; border: none; background: #2f2f2f; color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; padding: 0; }
-        .ai-vc-round:active { transform: scale(0.93); }
-        .modal.ai-voice-call-modal .ai-voice-call-duration { color: rgba(255,255,255,0.55); font-size: 0.8rem; }
-        .ai-vc-msgs { display: none; flex: 1; min-height: 0; overflow-y: auto; flex-direction: column; gap: 18px; padding: 18px 2px 10px; }
-        .modal.ai-voice-call-modal[data-has-text="1"] .ai-vc-msgs { display: flex; }
-        .ai-vc-user { align-self: flex-end; max-width: 86%; background: #00086b; color: #fff; border-radius: 26px; padding: 13px 24px; font-size: 1.15rem; line-height: 1.5; word-break: break-word; }
-        .ai-vc-bot { color: #fff; font-size: 1.2rem; line-height: 1.75; white-space: pre-wrap; word-break: break-word; }
-        .ai-vc-actions { display: flex; gap: 22px; color: #cfcfcf; padding: 0 4px; }
-        .ai-vc-actions button { background: none; border: none; color: inherit; cursor: pointer; padding: 4px; }
-        .ai-vc-user:empty, .ai-vc-bot:empty, .ai-vc-actions.hide { display: none; }
-        .ai-vc-stage { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 0; }
-        .modal.ai-voice-call-modal[data-has-text="1"] .ai-vc-stage { flex: 0 0 auto; padding: 6px 0 12px; }
-        .modal.ai-voice-call-modal .ai-voice-call-orb-wrap { width: min(62vw, 270px); height: min(62vw, 270px); margin: 0; transform: scale(var(--lv, 1)); transition: width 0.4s ease, height 0.4s ease; }
-        .modal.ai-voice-call-modal[data-has-text="1"] .ai-voice-call-orb-wrap { width: 96px; height: 96px; }
-        .modal.ai-voice-call-modal .ai-voice-call-orb-wrap::before, .modal.ai-voice-call-modal .ai-voice-call-orb-wrap::after { display: none; }
-        .modal.ai-voice-call-modal[data-call-state] .ai-voice-call-orb { width: 100%; height: 100%; margin: 0; border-radius: 50%; font-size: 0; box-shadow: none; animation: aiVcOrbFlow 9s ease-in-out infinite;
-            background: radial-gradient(120% 90% at 30% 108%, #b4c6fb 0%, rgba(180,198,251,0) 55%), linear-gradient(160deg, #4a7bec 0%, #4a7bec 36%, #e9edff 53%, #f4f6ff 60%, #c4d2fb 80%, #aebffa 100%); background-size: 200% 200%; }
-        .modal.ai-voice-call-modal[data-call-state="connecting"] .ai-voice-call-orb-wrap { animation: aiVcConn 1.2s ease-in-out infinite; }
-        .modal.ai-voice-call-modal[data-call-state="idle"] .ai-voice-call-orb { filter: grayscale(0.85) brightness(0.65); }
-        @keyframes aiVcOrbFlow { 0%, 100% { background-position: 0% 40%; } 50% { background-position: 100% 60%; } }
-        @keyframes aiVcConn { 0%, 100% { opacity: 0.5; } 50% { opacity: 1; } }
-        .modal.ai-voice-call-modal .ai-voice-call-status { color: rgba(255,255,255,0.75); font-size: 0.9rem; font-weight: 700; margin: 18px 0 4px; text-align: center; }
-        .modal.ai-voice-call-modal .ai-voice-call-hint { color: rgba(255,255,255,0.45); font-size: 0.72rem; margin: 0; min-height: 0; text-align: center; padding: 0 20px; }
-        .modal.ai-voice-call-modal[data-has-text="1"][data-call-state="listening"] .ai-voice-call-status,
-        .modal.ai-voice-call-modal[data-has-text="1"][data-call-state="listening"] .ai-voice-call-hint,
-        .modal.ai-voice-call-modal[data-has-text="1"][data-call-state="speaking"] .ai-voice-call-status,
-        .modal.ai-voice-call-modal[data-has-text="1"][data-call-state="speaking"] .ai-voice-call-hint { display: none; }
-        .modal.ai-voice-call-modal[data-call-state="speaking"] .ai-voice-call-hint, .modal.ai-voice-call-modal[data-call-state="listening"] .ai-voice-call-hint { display: none; }
-        .ai-vc-bottom { display: flex; align-items: center; gap: 12px; direction: ltr; flex-shrink: 0; }
-        .ai-vc-end { width: 58px; height: 58px; border-radius: 50%; border: none; background: #fff; color: #000; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; padding: 0; }
-        .ai-vc-end:active { transform: scale(0.93); }
-        .ai-vc-mute { width: 58px; height: 58px; }
-        .ai-vc-mute.muted { background: #fff; color: #000; }
-        .ai-vc-pill { flex: 1; min-width: 0; height: 58px; border-radius: 999px; background: #2f2f2f; display: flex; align-items: center; padding: 0 8px 0 20px; gap: 6px; }
-        .ai-vc-pill input { flex: 1; min-width: 0; width: auto; height: auto; background: transparent !important; border: none !important; box-shadow: none !important; outline: none; border-radius: 0; padding: 0 !important; margin: 0; color: #fff !important; font-size: 1.05rem; font-family: inherit; text-align: start; }
-        .ai-vc-pill input::placeholder { color: #a8a8a8; }
-        .ai-vc-send { display: none; width: 40px; height: 40px; border-radius: 50%; border: none; background: #fff; color: #000; font-size: 1.3rem; font-weight: 900; cursor: pointer; flex-shrink: 0; align-items: center; justify-content: center; }
-        .ai-vc-send.show { display: flex; }
-        .ai-vc-sheet-overlay { display: none; position: absolute; inset: 0; background: rgba(0,0,0,0.62); z-index: 10; align-items: flex-end; }
-        .ai-vc-sheet-overlay.open { display: flex; }
-        .ai-vc-sheet { width: 100%; max-height: 78%; display: flex; flex-direction: column; background: #1c1c1e; border-radius: 26px 26px 0 0; padding: 16px 16px max(16px, env(safe-area-inset-bottom)); }
-        .ai-vc-sheet-head { display: flex; align-items: center; justify-content: space-between; font-weight: 900; font-size: 1.05rem; margin-bottom: 6px; }
-        .ai-vc-sheet-head button { background: #2f2f2f; border: none; color: #fff; width: 34px; height: 34px; border-radius: 50%; cursor: pointer; font-size: 0.95rem; }
-        .ai-vc-sheet-note { font-size: 0.7rem; color: #9a9a9a; margin-bottom: 10px; line-height: 1.5; }
-        .ai-vc-voice-list { overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
-        .ai-vc-voice { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 12px; border-radius: 14px; background: transparent; border: none; color: #fff; cursor: pointer; text-align: start; font-family: inherit; }
-        .ai-vc-voice:active { background: #2a2a2d; }
-        .ai-vc-voice b { font-size: 0.95rem; }
-        .ai-vc-voice small { display: block; font-size: 0.68rem; color: #9a9a9a; margin-top: 2px; }
-        .ai-vc-voice .tick { width: 22px; height: 22px; border-radius: 50%; border: 2px solid #5a5a5e; flex-shrink: 0; }
-        .ai-vc-voice.sel .tick { background: #fff; border-color: #fff; box-shadow: inset 0 0 0 4px #1c1c1e; }
-        .ai-voice-call-minibar-dot { width: 20px; height: 20px; animation: none; background: linear-gradient(165deg, #4a7bec 0%, #4a7bec 40%, #eef1ff 62%, #aebffa 100%); }
-        .ai-vc-mini-btn { background: rgba(255,255,255,0.12); color: #fff; border: none; border-radius: 50%; width: 28px; height: 28px; font-size: 0.8rem; cursor: pointer; flex-shrink: 0; padding: 0; }
-        .ai-vc-mini-btn.end { background: #ff5c5c; }
-        .ai-vc-mini-btn.muted { background: #fff; }
         .ai-sources-box {
             align-self: flex-start;
             max-width: 82%;
@@ -6343,63 +6180,6 @@ html.dev-desktop .quran-list-tab{ font-size:.95rem; padding:12px 6px; }
             </div>
         </div>
 
-        <!-- مودال المكالمة الصوتية الحقيقية مع المساعد (Gemini Live API) — شاشة كاملة سودا زي ChatGPT -->
-        <div class="modal ai-voice-call-modal" id="aiVoiceCallModal" data-call-state="idle" data-has-text="0">
-            <div class="modal-content" id="aiVoiceCallModalContent">
-                <div class="ai-voice-call-drag-handle" id="aiVoiceCallDragHandle"></div>
-                <div class="ai-vc-top">
-                    <button type="button" class="ai-vc-round" onclick="openAIVcVoiceSheet()" title="اختيار صوت المساعد">
-                        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="8" x2="21" y2="8"/><line x1="3" y1="16" x2="21" y2="16"/><circle cx="15" cy="8" r="2.6" fill="#2f2f2f"/><circle cx="9" cy="16" r="2.6" fill="#2f2f2f"/></svg>
-                    </button>
-                    <span class="ai-voice-call-duration" id="aiVoiceCallDuration"></span>
-                    <button type="button" class="ai-vc-round" onclick="minimizeAIVoiceCall()" title="تصغير المكالمة والتنقل في التطبيق">
-                        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="5" y1="9" x2="19" y2="9"/><line x1="5" y1="15" x2="14" y2="15"/></svg>
-                    </button>
-                </div>
-                <div class="ai-vc-msgs" id="aiVcMsgs">
-                    <div class="ai-vc-user" id="aiVcUser" dir="auto"></div>
-                    <div class="ai-vc-bot" id="aiVcBot" dir="auto"></div>
-                    <div class="ai-vc-actions" id="aiVcActions">
-                        <button type="button" onclick="aiVcShare()" title="مشاركة"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="6" r="2.6"/><circle cx="18" cy="18" r="2.6"/><line x1="8.3" y1="10.8" x2="15.7" y2="7.2"/><line x1="8.3" y1="13.2" x2="15.7" y2="16.8"/></svg></button>
-                        <button type="button" onclick="aiVcCopy()" title="نسخ"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="3"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button>
-                    </div>
-                </div>
-                <div class="ai-vc-stage">
-                    <div class="ai-voice-call-orb-wrap" id="aiVcOrbWrap"><span class="vc-rip r1"></span><span class="vc-rip r2"></span><span class="vc-rip r3"></span><div class="ai-voice-call-orb" id="aiVoiceCallOrb"><i class="vb b1"></i><i class="vb b2"></i><i class="vb b3"></i></div></div>
-                    <div class="ai-voice-call-status" id="aiVoiceCallStatus">بيتصل...</div>
-                    <div class="ai-voice-call-hint" id="aiVoiceCallHint">لحظة واحدة وهيبدأ يسمعك</div>
-                    <button type="button" class="vc-hush" id="aiVcHush" onclick="aiLiveHush()">⏹ اسكت</button>
-                </div>
-                <div class="ai-vc-bottom">
-                    <button type="button" class="ai-vc-end" onclick="endAIVoiceCall()" title="إنهاء المكالمة">
-                        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
-                    </button>
-                    <button type="button" class="ai-vc-round ai-vc-mute" id="aiVcMuteBtn" onclick="toggleAIVoiceCallMute()" title="كتم الميكروفون"></button>
-                    <div class="ai-vc-pill">
-                        <input type="text" id="aiVcTextInput" placeholder="اسأل مدرب الإنتاجية" dir="auto" autocomplete="off" onkeydown="if(event.key==='Enter'){sendAIVoiceCallText();}" oninput="document.getElementById('aiVcSendBtn').classList.toggle('show', this.value.trim().length>0)">
-                        <button type="button" id="aiVcSendBtn" class="ai-vc-send" onclick="sendAIVoiceCallText()" title="إرسال">↑</button>
-                    </div>
-                </div>
-                <!-- شيت اختيار صوت المساعد -->
-                <div class="ai-vc-sheet-overlay" id="aiVcVoiceSheetOverlay" onclick="if(event.target===this) closeAIVcVoiceSheet();">
-                    <div class="ai-vc-sheet">
-                        <div class="ai-vc-sheet-head"><span>صوت المساعد</span><button type="button" onclick="closeAIVcVoiceSheet()">✕</button></div>
-                        <div class="ai-vc-sheet-note">لو غيّرت الصوت وإنت في نص المكالمة، بيحصل إعادة اتصال سريعة عشان الصوت الجديد يشتغل.</div>
-                        <div class="ai-vc-voice-list" id="aiVcVoiceList"></div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- شريط عائم بيظهر لما المكالمة تتصغّر — المكالمة فاضلة شغالة وتقدر تتنقل في التطبيق، ومنه تكتم أو تنهي أو ترجع للشاشة الكاملة -->
-        <div class="ai-voice-call-minibar" id="aiVoiceCallMinibar" onclick="restoreAIVoiceCall()" style="display:none;">
-            <span class="ai-voice-call-minibar-dot"></span>
-            <span class="ai-voice-call-minibar-text" id="aiVoiceCallMinibarText">مكالمة شغالة 🎙️</span>
-            <span class="ai-voice-call-minibar-duration" id="aiVoiceCallMinibarDuration"></span>
-            <button type="button" class="ai-vc-mini-btn" id="aiVcMiniMute" onclick="event.stopPropagation(); toggleAIVoiceCallMute();" title="كتم / تشغيل الميكروفون">🎙️</button>
-            <button type="button" class="ai-vc-mini-btn end" onclick="event.stopPropagation(); endAIVoiceCall();" title="إنهاء المكالمة">✕</button>
-        </div>
-
         <!-- شريط تشغيل صوت القرآن — عنصر عام برّه قسم القرآن، عشان يفضل ظاهر وشغال حتى لو المستخدم
              فتح تاب تاني (المهام، المزيد...)، بدل ما يختفي ويوقف الصوت لو خرج من قسم القرآن -->
         <div class="quran-player-bar" id="quranPlayerBar">
@@ -8364,8 +8144,10 @@ let categories = JSON.parse(localStorage.getItem('app_categories')) || ['📚 د
     let aiLiveStallRetryCount = 0;
     // -------- تصغير المكالمة (سحب لتحت) --------
     let aiLiveCallMinimized = false;
-    let aiLiveDragStartY = null;
-    let aiLiveDragCurrentY = 0;
+    let aiLiveCallSerial = 0;           // بيتغيّر مع كل مكالمة، عشان مؤقت من مكالمة قديمة مايأثرش على الجديدة
+    let aiLiveDropCount = 0;            // كام مرة الاتصال وقع ورا بعض (بيتصفّر مع كل دور ناجح)
+    let aiLiveReconnectWhenIdle = '';   // إعادة اتصال مؤجلة لحد ما الدور الحالي يخلص
+    let aiLiveSetupLean = false;        // السيرفر رفض الإعداد الكامل: نبعت إعداد أخف
 // <<AI_LIVE_HELPERS_BEGIN>>
 // ===== تحسينات المكالمة الصوتية ضد تكرار الكلام =====
 // بوابة الصدى: وقت ما صوت المساعد شغّال (+ ذيل قصير) مابنبعتش صوت الميكروفون لجيميني (بنبعت صمت رقمي)،
@@ -19783,6 +19565,7 @@ function renderAIAssistantView() {
     }
     if (messagesEl && messagesEl.childElementCount === 0 && aiChatHistory.length > 0) {
         aiChatHistory.forEach(turn => {
+            if (turn.quiet) return; // كلام مساعدة الاختبار: المدرب فاكره بس مش بيتعرض
             const textPart = (turn.parts || []).find(p => p.text && p.text !== '[🖼️ نتائج بحث صور]');
             // رسالة المستخدم: الصور (صف أفقي) الأول وبعدها النص، زي ما بتظهر وقت الإرسال
             if (textPart && turn.role !== 'user') appendAIBubble('bot', textPart.text, false);
@@ -19946,14 +19729,16 @@ function closeAIMsgActions() {
 function bindAIMsgActions(bubble, role) {
     let longFired = false;
     bubble.addEventListener('click', (e) => {
-        if (e.target.closest && e.target.closest('a')) return;
+        // الضغط على كارت أو زرار جوه الرسالة (اختبار، صور، أزرار) مايفتحش شريط الرسالة ولا يحرّك الشات
+        if (e.target.closest && e.target.closest('a,button,input,select,textarea,label,summary,[role=button],[role=radio],[role=checkbox],.mc,.cq,.ca')) return;
         const sel = window.getSelection && window.getSelection().toString();
         if (sel && sel.length > 0) return;
         if (longFired) { longFired = false; return; }
         if (aiOpenMsgActions && aiOpenMsgActions.bubble === bubble) closeAIMsgActions();
         else openAIMsgActions(bubble, role);
     });
-    bubble.addEventListener('contextmenu', () => {
+    bubble.addEventListener('contextmenu', (e) => {
+        if (e && e.target && e.target.closest && e.target.closest('.cq,.ca,input,textarea')) return;
         longFired = true;
         openAIMsgActions(bubble, role);
         setTimeout(() => { longFired = false; }, 600);
@@ -20059,7 +19844,7 @@ function editAIUserMessage(bubble) {
     let seen = 0, histIdx = -1;
     for (let i = 0; i < aiChatHistory.length; i++) {
         const t = aiChatHistory[i];
-        if (t.role !== 'user') continue;
+        if (t.role !== 'user' || t.quiet) continue;
         const tp = (t.parts || []).find(p => p.text);
         if (tp && tp.text === raw) { if (seen === nth) { histIdx = i; break; } seen++; }
     }
@@ -20105,7 +19890,7 @@ async function regenerateAIAnswer() {
     const messagesEl = document.getElementById('aiChatMessages');
     if (!messagesEl) return;
     let lastUserIdx = -1;
-    for (let i = aiChatHistory.length - 1; i >= 0; i--) { if (aiChatHistory[i].role === 'user') { lastUserIdx = i; break; } }
+    for (let i = aiChatHistory.length - 1; i >= 0; i--) { if (aiChatHistory[i].role === 'user' && !aiChatHistory[i].quiet) { lastUserIdx = i; break; } }
     if (lastUserIdx === -1) return;
     aiChatHistory = aiChatHistory.slice(0, lastUserIdx + 1);
     const userBubbles = messagesEl.querySelectorAll('.ai-msg-user');
@@ -20560,7 +20345,7 @@ async function archiveCurrentAIChatIfNeeded(historySnapshot = aiChatHistory) {
             return refPart;
         })
     }));
-    historySnapshot.forEach((t, i) => { if (t && t.ui && t.ui.length && sanitized[i]) sanitized[i].ui = t.ui; });
+    historySnapshot.forEach((t, i) => { if (t && sanitized[i]) { if (t.ui && t.ui.length) sanitized[i].ui = t.ui; if (t.note) sanitized[i].note = t.note; if (t.voice) sanitized[i].voice = true; if (t.quiet) sanitized[i].quiet = true; } });
 
     // نحفظ الصور أولًا في IndexedDB، ثم نحفظ المحادثة بمراجع خفيفة داخل localStorage.
     for (const item of imagePartsToStore) {
@@ -24852,7 +24637,9 @@ function aiToastThrottled(msg) { const n = Date.now(); if (n - aiToastAt > 4000)
 
 // المرفق "مشغول" = لسه بيتقرا محليًا أو بيترفع أو بيتجهّز عند جوجل أو مستني النت
 function aiAttBusy(att) {
-    return !!att.loading || att.upState === 'uploading' || att.upState === 'processing' || att.upState === 'offline';
+    if (att.loading) return true;
+    try { if (aiLiveCallActive) return false; } catch (e) {} // المكالمة مش محتاجة النسخة المرفوعة
+    return att.upState === 'uploading' || att.upState === 'processing' || att.upState === 'offline';
 }
 function aiAttachmentsBusy() { return Array.isArray(pendingAIImages) && pendingAIImages.some(aiAttBusy); }
 
@@ -24882,7 +24669,7 @@ function aiSetTileProgress(att, pc) {
 function aiMarkOffline(att) {
     att.upState = 'offline';
     att.offlineTries = (att.offlineTries || 0) + 1;
-    aiToastThrottled('لا يوجد اتصال بالإنترنت — سيتم إعادة المحاولة عند عودة الاتصال 📡');
+    if (!aiLiveCallActive) aiToastThrottled('لا يوجد اتصال بالإنترنت — سيتم إعادة المحاولة عند عودة الاتصال 📡');
     if (att.retryTimer) clearTimeout(att.retryTimer);
     att.retryTimer = setTimeout(() => aiRunUpload(att), Math.min(30000, 4000 * Math.pow(2, Math.min(att.offlineTries, 3))));
     renderPendingAIImages();
@@ -26001,11 +25788,8 @@ function aiFastImageSearchQuery(text) {
 // -------- إرسال الرسالة ونداء Gemini API --------
 async function sendAIChatMessage() {
     if (aiLiveCallActive) {
-        const ci = document.getElementById('aiChatInput'), vi = document.getElementById('aiVcTextInput');
-        const t = aiBidiStrip((ci && ci.value) || '').trim();
-        if (!t || !vi) return;
-        vi.value = t; sendAIVoiceCallText();
-        if (!vi.value) { ci.value = ''; if (typeof updateAIChatInputRowState === 'function') updateAIChatInputRowState(); }
+        // أثناء المكالمة: النص والمرفقات بيروحوا للمدرب جوه المكالمة نفسها (coach/live.js)
+        if (window.aiCallSend) window.aiCallSend();
         return;
     }
     if (aiRequestInProgress) return;
@@ -26145,6 +25929,8 @@ function buildBaseInteractionInput(maxTurns = 12) {
     // المرفقات نفسها بتتبعت للرسائل الأخيرة (maxTurns) + أي مرفق مرفوع لجوجل وصالح (بـ URI خفيف).
     const history = Array.isArray(aiChatHistory) ? aiChatHistory.slice(-AI_CONTEXT_MAX_TURNS) : [];
     const mediaFrom = Math.max(0, history.length - Math.max(1, maxTurns));
+    // آخر 4 صور بتتبعت دايمًا حتى لو قديمة، عشان «الصورة اللي بعتهالك» تفضل شايفها
+    const lastImages = new Set(history.flatMap(t => (t.parts || []).filter(p => p && p.inlineData && p.inlineData.data && /^image\//.test(p.inlineData.mimeType || ''))).slice(-4));
     return history.map((turn, ti) => {
         const textPart = (turn.parts || []).find(p => p.text);
         const mediaParts = (turn.parts || []).filter(p => p.inlineData && p.inlineData.data);
@@ -26155,7 +25941,7 @@ function buildBaseInteractionInput(maxTurns = 12) {
         mediaParts.forEach((mp, mi) => {
             if (!aiIsNativeMime(mp.inlineData.mimeType)) { genericNotes.push('[ملف مرفق: ' + (mp.fileName || 'ملف') + ' (' + mp.inlineData.mimeType + ')' + (mp.extract ? ' — المحتوى:\n' + mp.extract : '') + ']'); return; }
             const hasUri = !!(mp.fileRef && aiFileRefValid(mp.fileRef));
-            if (ti < mediaFrom && !hasUri) { omitted++; return; }
+            if (ti < mediaFrom && !hasUri && !lastImages.has(mp)) { omitted++; return; }
             const mt = mp.inlineData.mimeType || '';
             const kind = mt.indexOf('pdf') !== -1 ? 'document' : (mt.indexOf('audio') === 0 ? 'audio' : 'image');
             const item = { type: kind, mime_type: mt, data: mp.inlineData.data };
@@ -26166,6 +25952,7 @@ function buildBaseInteractionInput(maxTurns = 12) {
         let textValue = (textPart && textPart.text) ? textPart.text : (imgPart ? (mediaParts.length > 1 ? '📎 ' + mediaParts.length + ' مرفقات' : '📎 صورة') : ' ');
         if (omitted) textValue += '\n[📎 كان مع الرسالة دي ' + omitted + ' مرفق قديم (صورة/ملف) مش مرفق هنا]';
         if (genericNotes.length) textValue += '\n' + genericNotes.join('\n');
+        if (turn.note) textValue += '\n[' + turn.note + ']';
         content.push({ type: 'text', text: textValue });
         return { type: turn.role === 'user' ? 'user_input' : 'model_output', content };
     });
@@ -26635,7 +26422,7 @@ function aiBuildStoredHistory(allowInlineFallback) {
             return keepInline.has(idx) ? p : { text: '[📎 صورة سابقة]' };
         })
     }));
-    aiChatHistory.forEach((t, i) => { if (t && t.ui && t.ui.length && out[i]) out[i].ui = t.ui; });
+    aiChatHistory.forEach((t, i) => { if (t && out[i]) { if (t.ui && t.ui.length) out[i].ui = t.ui; if (t.note) out[i].note = t.note; if (t.voice) out[i].voice = true; if (t.quiet) out[i].quiet = true; } });
     return { out, unstored };
 }
 
@@ -26715,6 +26502,7 @@ function buildAILiveSystemInstructionText() {
 // -------- بدء المكالمة (زرار 📞 جنب الميكروفون) --------
 function startAIVoiceCall() {
     if (aiLiveCallActive) return; // فيه مكالمة شغالة بالفعل
+    if (!window.CoachCall) { showToast('شاشة المكالمة لسه ما حمّلتش — اقفل التطبيق وافتحه تاني ⚠️'); return; }
 
     // مهم: شاشة المكالمة نفسها المفروض تفتح على طول زي جيميني لايف (حتى من غير نت) —
     // أي مشكلة (مفتاح API ناقص، الجهاز مش بيدعم، أو إذن الميكروفون) بنوريها جوه الشاشة
@@ -26731,7 +26519,13 @@ function startAIVoiceCall() {
         return;
     }
 
-    const proceed = () => connectAILiveSession(0);
+    // قبل الاتصال بنجهّز ذاكرة المحادثة (المرفقات ومحتواها) — coach/live.js
+    const serial = aiLiveCallSerial;
+    const proceed = () => {
+        let ready = null;
+        try { ready = window.aiLivePrepare ? window.aiLivePrepare() : null; } catch (e) {}
+        Promise.resolve(ready).catch(() => {}).then(() => { if (aiLiveCallActive && serial === aiLiveCallSerial) connectAILiveSession(0); });
+    };
 
     // جوه تطبيق الأندرويد لازم إذن الميكروفون الحقيقي من النظام الأول (نفس الإذن المستخدم
     // فعلًا مع التعرف الصوتي القديم) — getUserMedia هيترفض بصمت من غيره
@@ -26740,7 +26534,7 @@ function startAIVoiceCall() {
             setAIVoiceCallState('connecting', 'محتاجين إذن الميكروفون...', 'اسمح للتطبيق يستخدم الميكروفون عشان يبدأ يسمعك');
             window.onAndroidMicPermissionResult = function (granted) {
                 if (granted) proceed();
-                else setAIVoiceCallState('idle', 'محتاجين إذن الميكروفون 🎙️⚠️', 'من غير إذن الميكروفون مش هينفع نبدأ، دوس 📞 تقفل وجرّب تاني');
+                else setAIVoiceCallState('idle', 'محتاجين إذن الميكروفون 🎙️⚠️', 'من غير إذن الميكروفون مش هينفع نبدأ — اسمح بيه وجرّب تاني');
             };
             AndroidNative.requestMicPermission();
             return;
@@ -26749,74 +26543,13 @@ function startAIVoiceCall() {
     proceed();
 }
 
-// ===== الخطوة 3: مكالمة جوه الشات =====
-let aiVcBarRO = null, aiVcOrigCallIcon = null, aiVcSavedMini = false, aiVcDragEndAt = 0;
-function aiVcSyncBig() {
-    const m = document.getElementById('aiVoiceCallModal');
-    document.body.classList.toggle('ai-vc-big', !!(m && aiLiveCallActive && m.style.display !== 'none' && m.classList.contains('vc-inchat') && !m.classList.contains('vc-mini')));
-}
-function aiVcMeasureBar() {
-    const bar = document.getElementById('aiChatBottomBar'), modal = document.getElementById('aiVoiceCallModal');
-    if (!bar || !modal) return;
-    const h = bar.offsetHeight || 0;
-    if (h > 40) modal.style.setProperty('--vc-bar-h', (h + 6) + 'px');
-}
-function aiVcInchatOn(modal) {
-    if (!modal) return;
-    modal.classList.add('vc-inchat');
-    modal.classList.remove('vc-mini');
-    document.body.classList.add('ai-in-call');
-    aiVcSyncBig();
-    try { if (typeof switchTab === 'function') switchTab('ai-assistant'); } catch (e) {}
-    aiVcMeasureBar();
-    const bar = document.getElementById('aiChatBottomBar');
-    if (bar && window.ResizeObserver && !aiVcBarRO) { aiVcBarRO = new ResizeObserver(aiVcMeasureBar); aiVcBarRO.observe(bar); }
-    const cb = document.getElementById('aiVoiceCallBtn');
-    if (cb) {
-        if (aiVcOrigCallIcon == null) aiVcOrigCallIcon = cb.innerHTML;
-        cb.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>';
-        cb.title = 'إنهاء المكالمة';
-    }
-    const mic = document.getElementById('aiMicBtn'); if (mic) mic.title = 'كتم / تشغيل الميكروفون';
-    const inp = document.getElementById('aiChatInput'); if (inp) { inp.dataset.ph = inp.placeholder; inp.placeholder = 'اكتب للمساعد وإنت في المكالمة'; }
-    const handle = document.getElementById('aiVoiceCallDragHandle');
-    if (handle && !handle._vcTap) { handle._vcTap = 1; handle.addEventListener('click', aiVcToggleMini); }
-}
-function aiVcInchatOff() {
-    const modal = document.getElementById('aiVoiceCallModal');
-    if (modal) modal.classList.remove('vc-inchat', 'vc-mini');
-    document.body.classList.remove('ai-in-call', 'ai-vc-big');
-    const cb = document.getElementById('aiVoiceCallBtn');
-    if (cb && aiVcOrigCallIcon != null) { cb.innerHTML = aiVcOrigCallIcon; cb.title = 'اتكلم مع المساعد (مكالمة صوتية حقيقية)'; }
-    const mic = document.getElementById('aiMicBtn'); if (mic) { mic.classList.remove('vc-muted'); mic.textContent = '🎙️'; mic.title = 'تكلم بدل الكتابة'; }
-    const inp = document.getElementById('aiChatInput'); if (inp && inp.dataset.ph) { inp.placeholder = inp.dataset.ph; delete inp.dataset.ph; }
-}
-function aiVcSetMini(on) {
-    const modal = document.getElementById('aiVoiceCallModal');
-    if (!modal || !modal.classList.contains('vc-inchat') || !aiLiveCallActive) return;
-    aiVcSavedMini = !!on;
-    if (on) {
-        if (aiLiveCallMinimized) return;
-        const bar = document.querySelector('.ai-chat-input-row'), msgs = document.getElementById('aiChatMessages');
-        const barTop = bar ? bar.getBoundingClientRect().top : window.innerHeight - 150;
-        const at = { x: window.innerWidth / 2, y: Math.max(170, (110 + barTop) / 2) }; // نص مساحة الشات بالظبط (بين الشريط العلوي وشريط الكتابة)
-        const c = document.getElementById('aiVoiceCallModalContent');
-        if (c) { c.style.transition = 'transform .22s ease, opacity .22s ease'; c.style.transform = 'translateY(70px) scale(.9)'; c.style.opacity = '0'; }
-        setTimeout(function () { minimizeAIVoiceCall(at); }, 200);
-    } else if (aiLiveCallMinimized) {
-        restoreAIVoiceCall();
-    }
-    aiVcSyncBig();
-}
-function aiVcToggleMini() {
-    if (Date.now() - aiVcDragEndAt < 350) return; // الضغطة الناتجة عن السحب مش تبديل
-    aiVcSetMini(!aiLiveCallMinimized);
-}
 function aiVoiceCallBtnTap() { if (aiLiveCallActive) endAIVoiceCall(); else startAIVoiceCall(); }
 
+// شاشة المكالمة والكرة العايمة واختيار الصوت في coach/call.js — هنا بنجهّز حالة المحرك وبس
 function openAIVoiceCallModal(opts) {
     aiLiveCallActive = true;
-    aiVcSavedMini = false; // كل مكالمة جديدة تبدأ بالأورب الكبير
+    aiLiveCallSerial++;
+    aiLiveCallMinimized = false;
     aiLiveInputTranscriptBuf = '';
     aiLiveOutputTranscriptBuf = '';
     aiLiveInputFlushed = false;
@@ -26824,108 +26557,21 @@ function openAIVoiceCallModal(opts) {
     aiLiveNextPlayTime = 0;
     aiLiveActiveSources = [];
     aiLiveGateState = { until: 0, ema: 0, frames: 0, onset: 0, wasPlaying: false };
+    aiLiveDropCount = 0; aiLiveReconnectWhenIdle = ''; aiLiveSetupLean = false; aiLiveStallRetryCount = 0;
     try { ensureAILivePlaybackContext(); } catch (e) {}
-
-    const modal = document.getElementById('aiVoiceCallModal');
-    if (modal) { modal.style.display = 'flex'; aiVcInchatOn(modal); }
     aiLiveMicMuted = false; aiLiveMicLevel = 0; aiLiveAnalyser = null;
     aiLiveUiUserText = ''; aiLiveUiBotText = ''; aiLiveUiTurnDone = false;
-    renderAIVcUI(); renderAIVcMuteBtn(); renderAIVcVoiceList();
-    const vcIn = document.getElementById('aiVcTextInput'); if (vcIn) vcIn.value = '';
-    const vcSend = document.getElementById('aiVcSendBtn'); if (vcSend) vcSend.classList.remove('show');
-    closeAIVcVoiceSheet();
-    if (!aiLiveOrbRaf) aiLiveOrbRaf = requestAnimationFrame(aiVcOrbLoop);
+    window.CoachCall.open();
     setAIVoiceCallState('connecting', 'بيتصل...', 'لحظة واحدة وهيبدأ يسمعك');
 
     if (!opts || opts.startConnection !== false) {
         connectAILiveSession(0);
     }
-
-    setupAIVoiceCallDragHandlers();
-}
-
-// -------- تصغير المكالمة: نسحبها لتحت فتختفي شاشة المكالمة ويبان الشات النصي تحتها،
-// والمكالمة (الميكروفون + الـ WebSocket) فاضلة شغالة عادي في الخلفية --------
-function minimizeAIVoiceCall() {
-    if (!aiLiveCallActive || aiLiveCallMinimized) return;
-    aiLiveCallMinimized = true;
-    const modal = document.getElementById('aiVoiceCallModal');
-    if (modal) modal.style.display = 'none';
-    const content = document.getElementById('aiVoiceCallModalContent');
-    if (content) { content.style.transform = ''; content.classList.remove('ai-voice-call-dragging'); }
-    const minibar = document.getElementById('aiVoiceCallMinibar');
-    if (minibar) minibar.style.display = 'flex';
-    updateAIVoiceCallMinibarDuration();
-    // نفتح شاشة المدرب النصية عشان يبان فيها كلام المكالمة أول بأول
-    if (typeof switchTab === 'function') { try { switchTab('ai-assistant'); } catch (e) {} }
-}
-
-function restoreAIVoiceCall() {
-    if (!aiLiveCallActive || !aiLiveCallMinimized) return;
-    aiLiveCallMinimized = false;
-    const minibar = document.getElementById('aiVoiceCallMinibar');
-    if (minibar) minibar.style.display = 'none';
-    try { if (typeof switchTab === 'function') switchTab('ai-assistant'); } catch (e) {}
-    const modal = document.getElementById('aiVoiceCallModal');
-    if (modal) modal.style.display = 'flex';
-    aiVcMeasureBar();
-}
-
-function updateAIVoiceCallMinibarDuration() {
-    if (!aiLiveCallMinimized) return;
-    const el = document.getElementById('aiVoiceCallMinibarDuration');
-    const srcEl = document.getElementById('aiVoiceCallDuration');
-    if (el && srcEl) el.textContent = srcEl.textContent;
-    const textEl = document.getElementById('aiVoiceCallMinibarText');
-    if (textEl) textEl.textContent = aiLiveCallState === 'speaking' ? 'المساعد بيرد 🗣️' : 'مكالمة شغالة 🎙️';
-    if (aiLiveCallMinimized) setTimeout(updateAIVoiceCallMinibarDuration, 1000);
-}
-
-// -------- سحب الشاشة لتحت بالإصبع (touch) أو بالماوس (للاختبار على الديسكتوب) --------
-let aiVoiceCallDragHandlersAttached = false;
-function setupAIVoiceCallDragHandlers() {
-    if (aiVoiceCallDragHandlersAttached) return;
-    aiVoiceCallDragHandlersAttached = true;
-    const content = document.getElementById('aiVoiceCallModalContent');
-    const modal = document.getElementById('aiVoiceCallModal');
-    if (!content || !modal) return;
-    let pid = null, sy = 0, st = 0, dy = 0, drag = false;
-    content.addEventListener('pointerdown', (e) => {
-        if (!aiLiveCallActive || !modal.classList.contains('vc-inchat')) return;
-        if (e.target.closest('button,input,textarea,a,select,[class*="sheet"]')) return;
-        pid = e.pointerId; sy = e.clientY; st = performance.now(); dy = 0; drag = false;
-    });
-    content.addEventListener('pointermove', (e) => {
-        if (e.pointerId !== pid) return;
-        dy = e.clientY - sy;
-        if (!drag && Math.abs(dy) > 8) { drag = true; try { content.setPointerCapture(pid); } catch (x) {} content.classList.add('ai-voice-call-dragging'); }
-        if (drag) {
-            const mini = modal.classList.contains('vc-mini');
-            content.style.transform = 'translateY(' + Math.max(mini ? -60 : -20, Math.min(160, dy * 0.7)) + 'px)';
-        }
-    });
-    const end = (e) => {
-        if (e.pointerId !== pid) return;
-        pid = null;
-        if (!drag) return;
-        drag = false;
-        content.classList.remove('ai-voice-call-dragging');
-        content.style.transform = '';
-        aiVcDragEndAt = Date.now();
-        if (e.type === 'pointercancel') return;
-        const v = dy / Math.max(1, performance.now() - st); // px/ms
-        const mini = modal.classList.contains('vc-mini');
-        const down = dy > 70 || (dy > 24 && v > 0.6), up = dy < -50 || (dy < -24 && v < -0.6);
-        if (!mini && down) aiVcSetMini(true); // سحبة لتحت: الأورب يبقى دايرة عايمة في النص
-    };
-    content.addEventListener('pointerup', end);
-    content.addEventListener('pointercancel', end);
 }
 
 
 // ============================================================
-// شاشة المكالمة على شكل ChatGPT: اختيار الصوت، كتم الميكروفون، كتابة نص أثناء المكالمة،
-// عرض آخر سؤال ورد، وحركة الكرة مع الصوت
+// أصوات المدرب، كتم الميكروفون، والنص الحي (الشكل نفسه في coach/call.js)
 // ============================================================
 const AI_LIVE_VOICES = [
     { id: '',            name: 'الافتراضي',    hint: 'صوت جوجل الافتراضي' },
@@ -26964,9 +26610,6 @@ let aiLiveVoice = (function () { try { const v = localStorage.getItem('app_ai_li
 let aiLiveMicMuted = false;
 let aiLiveMicLevel = 0;
 let aiLiveAnalyser = null;
-let aiLiveOrbRaf = 0;
-let aiVcLv = 0;
-let aiVcAnaBuf = null;
 let aiLiveUiUserText = '';
 let aiLiveUiBotText = '';
 let aiLiveUiTurnDone = false;
@@ -26990,142 +26633,46 @@ function aiLiveUiOnOutput(chunk) {
     renderAIVcUI();
 }
 function renderAIVcUI() {
-    const modal = document.getElementById('aiVoiceCallModal');
-    const u = document.getElementById('aiVcUser'), b = document.getElementById('aiVcBot'), act = document.getElementById('aiVcActions');
-    const ut = aiLiveUiUserText.trim(), bt = aiLiveUiBotText.trim();
-    if (u) u.textContent = ut;
-    if (b) b.textContent = bt;
-    if (act) act.classList.toggle('hide', !bt);
-    if (modal) modal.setAttribute('data-has-text', (ut || bt) ? '1' : '0');
-    const msgs = document.getElementById('aiVcMsgs');
-    if (msgs) msgs.scrollTop = msgs.scrollHeight;
-}
-function aiVcCopy() {
-    const t = aiLiveUiBotText.trim(); if (!t) return;
-    try { navigator.clipboard.writeText(t).then(() => showToast('اتنسخ ✅'), () => showToast('تعذر النسخ ⚠️')); }
-    catch (e) { showToast('تعذر النسخ ⚠️'); }
-}
-function aiVcShare() {
-    const t = aiLiveUiBotText.trim(); if (!t) return;
-    if (navigator.share) { navigator.share({ text: t }).catch(() => {}); } else { aiVcCopy(); }
+    if (window.CoachCall) window.CoachCall.caps(aiLiveUiUserText, aiLiveUiBotText);
 }
 
 // -------- كتم الميكروفون --------
-function renderAIVcMuteBtn() {
-    const btn = document.getElementById('aiVcMuteBtn');
-    if (btn) {
-        btn.classList.toggle('muted', aiLiveMicMuted);
-        btn.innerHTML = aiLiveMicMuted
-            ? '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 11.5 5.3M19 11a7 7 0 0 1-.6 2.8M12 18v3"/><line x1="4" y1="4" x2="20" y2="20"/></svg>'
-            : '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
-    }
-    const barMic = document.getElementById('aiMicBtn');
-    if (barMic && aiLiveCallActive) { barMic.classList.toggle('vc-muted', aiLiveMicMuted); barMic.textContent = aiLiveMicMuted ? '🔇' : '🎙️'; }
-    const mini = document.getElementById('aiVcMiniMute');
-    if (mini) { mini.classList.toggle('muted', aiLiveMicMuted); mini.textContent = aiLiveMicMuted ? '🔇' : '🎙️'; }
-}
 function toggleAIVoiceCallMute() {
     if (!aiLiveCallActive) return;
     aiLiveMicMuted = !aiLiveMicMuted;
-    renderAIVcMuteBtn();
-    showToast(aiLiveMicMuted ? 'الميكروفون مكتوم 🔇' : 'الميكروفون شغال 🎙️');
+    if (window.CoachCall) window.CoachCall.muted(aiLiveMicMuted);
 }
 
-// -------- كتابة نص أثناء المكالمة --------
-function sendAIVoiceCallText() {
-    const inp = document.getElementById('aiVcTextInput');
-    if (!inp) return;
-    const text = inp.value.trim();
-    if (!text) return;
-    if (!aiLiveCallActive || !aiLiveWs || aiLiveWs.readyState !== WebSocket.OPEN || aiLiveCallState === 'connecting') {
-        showToast('استنى لحظة لحد ما المكالمة تتصل ⏳');
-        return;
-    }
-    try { aiLiveWs.send(JSON.stringify({ realtimeInput: { text } })); }
-    catch (e) { showToast('تعذر إرسال النص ⚠️'); return; }
-    stopAILivePlayback();
-    flushAILiveInputTranscript();
-    inp.value = '';
-    const sb = document.getElementById('aiVcSendBtn'); if (sb) sb.classList.remove('show');
-    appendAIBubble('user', text);
-    aiChatHistory.push({ role: 'user', parts: [{ text }] });
-    aiLiveUiUserText = text; aiLiveUiBotText = ''; aiLiveUiTurnDone = false;
-    renderAIVcUI();
-}
-
-// -------- اختيار صوت المساعد --------
-function renderAIVcVoiceList() {
-    const list = document.getElementById('aiVcVoiceList');
-    if (!list) return;
-    list.textContent = '';
-    AI_LIVE_VOICES.forEach(v => {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'ai-vc-voice' + (v.id === aiLiveVoice ? ' sel' : '');
-        const txt = document.createElement('span');
-        const nm = document.createElement('b'); nm.textContent = v.name;
-        const sm = document.createElement('small'); sm.textContent = v.hint;
-        txt.appendChild(nm); txt.appendChild(sm);
-        const tick = document.createElement('span'); tick.className = 'tick';
-        b.appendChild(txt); b.appendChild(tick);
-        b.onclick = () => selectAIVcVoice(v.id);
-        list.appendChild(b);
-    });
-}
-function openAIVcVoiceSheet() {
-    renderAIVcVoiceList();
-    const o = document.getElementById('aiVcVoiceSheetOverlay');
-    if (o) o.classList.add('open');
-}
-function closeAIVcVoiceSheet() {
-    const o = document.getElementById('aiVcVoiceSheetOverlay');
-    if (o) o.classList.remove('open');
-}
+// -------- اختيار صوت المساعد (الشاشة في coach/call.js) --------
 function selectAIVcVoice(id) {
-    if (id === aiLiveVoice) { closeAIVcVoiceSheet(); return; }
+    if (id === aiLiveVoice) return;
     aiLiveVoice = id;
     try { localStorage.setItem('app_ai_live_voice', id); } catch (e) {}
-    renderAIVcVoiceList();
-    closeAIVcVoiceSheet();
-    if (aiLiveCallActive && (aiLiveCallState === 'listening' || aiLiveCallState === 'speaking')) {
-        showToast('بيغيّر الصوت… إعادة اتصال سريعة 🔄');
-        reconnectAILiveSession('بيغيّر الصوت…');
-    } else {
-        showToast('الصوت اتحفظ ✅');
-    }
-}
-
-// -------- حركة الكرة مع الصوت (صوتك وانت بتتكلم، وصوت المساعد وهو بيرد) --------
-function aiVcOrbLoop() {
-    if (!aiLiveCallActive) { aiLiveOrbRaf = 0; return; }
-    let lv = 0;
-    if (aiLiveCallState === 'speaking' && aiLiveAnalyser) {
-        if (!aiVcAnaBuf || aiVcAnaBuf.length !== aiLiveAnalyser.fftSize) aiVcAnaBuf = new Uint8Array(aiLiveAnalyser.fftSize);
-        aiLiveAnalyser.getByteTimeDomainData(aiVcAnaBuf);
-        let sum = 0;
-        for (let i = 0; i < aiVcAnaBuf.length; i++) { const v = (aiVcAnaBuf[i] - 128) / 128; sum += v * v; }
-        lv = Math.min(1, Math.sqrt(sum / aiVcAnaBuf.length) * 3.2);
-    } else if (aiLiveCallState === 'listening' && !aiLiveMicMuted) {
-        lv = aiLiveMicLevel; aiLiveMicLevel *= 0.8;
-    }
-    aiVcLv += (lv - aiVcLv) * 0.25;
-    const wrap = document.getElementById('aiVcOrbWrap');
-    if (wrap) wrap.style.setProperty('--lv', (1 + aiVcLv * 0.2).toFixed(3));
-    aiLiveOrbRaf = requestAnimationFrame(aiVcOrbLoop);
+    if (!aiLiveCallActive || aiLiveCallState === 'idle') { showToast('الصوت اتحفظ ✅'); return; }
+    if (aiLiveCallState === 'thinking') { aiLiveReconnectWhenIdle = 'بيغيّر الصوت…'; return; }
+    reconnectAILiveSession('بيغيّر الصوت…');
 }
 
 // -------- إدارة حالة واجهة المكالمة --------
 function setAIVoiceCallState(state, statusText, hintText) {
     aiLiveCallState = state;
-    const modal = document.getElementById('aiVoiceCallModal');
-    if (modal) modal.setAttribute('data-call-state', state);
-    const statusEl = document.getElementById('aiVoiceCallStatus');
-    const hintEl = document.getElementById('aiVoiceCallHint');
-    const orbEl = document.getElementById('aiVoiceCallOrb');
-    if (statusEl && statusText !== undefined) statusEl.textContent = statusText;
-    if (hintEl && hintText !== undefined) hintEl.textContent = hintText;
-    // لو المكالمة مصغّرة وحصل خطأ (رجعت idle)، نرجّعها تظهر تلقائي عشان المستخدم يشوف السبب
-    if (state === 'idle' && aiLiveCallMinimized) restoreAIVoiceCall();
+    if (window.CoachCall) window.CoachCall.state(state, statusText, hintText);
+}
+
+// المكالمة وقعت ومش هنقدر نرجّعها لوحدنا: الشاشة بتفضل مفتوحة بزرار «جرّب تاني» بدل ما تقفل فجأة
+function aiLiveCallFail(title, hint) {
+    if (!aiLiveCallActive) return;
+    clearTimeout(aiLiveSetupTimeoutId);
+    stopAILiveCallTimer();
+    stopAILiveStallWatchdog();
+    flushAILiveInputTranscript();
+    flushAILiveOutputTranscript();
+    stopAILivePlayback();
+    stopAILiveMicCapture();
+    const ws = aiLiveWs; aiLiveWs = null;
+    if (ws) { try { ws.close(); } catch (e) {} }
+    setAIVoiceCallState('idle', title, hint);
+    try { persistAIChatState(); } catch (e) {}
 }
 
 // -------- عداد مدة المكالمة (بيبدأ فور نجاح setupComplete) --------
@@ -27138,20 +26685,17 @@ function startAILiveCallTimer() {
 }
 
 function updateAILiveCallDuration() {
-    const el = document.getElementById('aiVoiceCallDuration');
-    if (!el || !aiLiveCallStartedAt) return;
+    if (!aiLiveCallStartedAt) return;
     const totalSecs = Math.floor((Date.now() - aiLiveCallStartedAt) / 1000);
     const m = String(Math.floor(totalSecs / 60)).padStart(2, '0');
     const s = String(totalSecs % 60).padStart(2, '0');
-    el.textContent = m + ':' + s;
+    if (window.CoachCall) window.CoachCall.time(m + ':' + s);
 }
 
 function stopAILiveCallTimer() {
     clearInterval(aiLiveDurationIntervalId);
     aiLiveDurationIntervalId = null;
     aiLiveCallStartedAt = null;
-    const el = document.getElementById('aiVoiceCallDuration');
-    if (el) el.textContent = '';
 }
 
 
@@ -27167,8 +26711,7 @@ function connectAILiveSession(attempt) {
     // أو مفتاح المستخدم الشخصي لو مسجّله) — مفتاح مختلف مع كل محاولة إعادة للمفاتيح الافتراضية
     const ctx = consumeActiveAIKeyContext();
     if (!ctx.key) {
-        setAIVoiceCallState('idle', 'تعذر الاتصال ⚠️', 'كل المفاتيح المتاحة استهلكت حصتها اليومية دلوقتي');
-        setTimeout(endAIVoiceCall, 2400);
+        aiLiveCallFail('تعذر الاتصال', 'كل المفاتيح المتاحة استهلكت حصتها اليومية دلوقتي');
         return;
     }
 
@@ -27191,6 +26734,7 @@ function connectAILiveSession(attempt) {
     clearTimeout(aiLiveSetupTimeoutId);
     aiLiveSetupTimeoutId = setTimeout(() => {
         if (aiLiveWs !== ws || !aiLiveCallActive) return;
+        aiLiveWs = null;
         try { ws.close(); } catch (e) {}
         retryOrFailAILiveConnection(ctx, attempt, 'محدش رد خلال الوقت المتوقع');
     }, AI_LIVE_SETUP_TIMEOUT_MS);
@@ -27207,6 +26751,8 @@ function connectAILiveSession(attempt) {
                 outputAudioTranscription: {}
             }
         };
+        // ضغط السياق التلقائي: المكالمة الطويلة مابتقفش لما الذاكرة تكبر
+        if (!aiLiveSetupLean) setupMsg.setup.contextWindowCompression = { slidingWindow: {} };
         try { ws.send(JSON.stringify(setupMsg)); } catch (e) {}
     };
 
@@ -27222,6 +26768,7 @@ function connectAILiveSession(attempt) {
         // معالجة صريحة لرسائل الخطأ الراجعة من السيرفر (مفتاح مرفوض، حصة خلصت، إلخ)
         if (msg.error) {
             clearTimeout(aiLiveSetupTimeoutId);
+            aiLiveWs = null;
             try { ws.close(); } catch (e) {}
             retryOrFailAILiveConnection(ctx, attempt, msg.error.message || 'السيرفر رجّع خطأ', msg.error);
             return;
@@ -27235,22 +26782,35 @@ function connectAILiveSession(attempt) {
         try { handleAILiveServerMessage(msg); } catch (e) {}
     };
 
-    ws.onerror = () => {
-        // مش بنعرض توست هنا وإحنا لسه بنحاول (عشان مش نكرر نفس الرسالة مع رسالة إعادة المحاولة) —
-        // onclose هو اللي بيقرر فعليًا هل نعيد المحاولة ولا ننهي المكالمة
-        if (aiLiveCallActive && aiLiveCallState !== 'connecting') showToast('حصل خطأ في اتصال المكالمة ⚠️');
-    };
+    // onclose هو اللي بيقرر: نعيد المحاولة ولا نوضّح إن المكالمة وقعت
+    ws.onerror = () => {};
 
     ws.onclose = (event) => {
         if (aiLiveWs !== ws || !aiLiveCallActive) return;
         clearTimeout(aiLiveSetupTimeoutId);
+        aiLiveWs = null;
+        const reason = (event && event.reason) || '';
         // لو الاتصال اتقفل قبل ما يخلص الإعداد (يعني قبل ما نوصل لحالة "بيسمعك دلوقتي")،
-        // دي محاولة فاشلة بوضوح — نجرب المفتاح اللي بعده تلقائيًا بدل ما نقفل المودال بصمت
+        // دي محاولة فاشلة بوضوح — نجرب المفتاح اللي بعده تلقائيًا
         if (aiLiveCallState === 'connecting') {
-            retryOrFailAILiveConnection(ctx, attempt, (event && event.reason) ? event.reason : 'اتقفل الاتصال قبل ما يبدأ يسمعك');
+            // السيرفر رفض رسالة الإعداد نفسها: نجرّب إعداد أخف (من غير ضغط السياق وبذاكرة أقصر)
+            if (!aiLiveSetupLean && event && event.code === 1007 && !/api key/i.test(reason)) {
+                aiLiveSetupLean = true;
+                connectAILiveSession(attempt);
+                return;
+            }
+            retryOrFailAILiveConnection(ctx, attempt, reason || 'اتقفل الاتصال قبل ما يبدأ يسمعك', { message: reason });
             return;
         }
-        endAIVoiceCall();
+        if (aiLiveCallState === 'idle') return;
+        if (ctx.isDefault && ctx.index !== -1 && /quota|resource_exhausted/i.test(reason)) markDefaultKeyExhaustedToday(ctx.index);
+        // الاتصال وقع وسط المكالمة (جوجل بتقفله كل فترة): بنرجّعه لوحدنا والذاكرة بترجع معاه
+        if (aiLiveDropCount < 4) {
+            aiLiveDropCount++;
+            reconnectAILiveSession('بنرجّع الاتصال…');
+            return;
+        }
+        aiLiveCallFail('الاتصال وقع', 'اتأكد من النت وجرّب تاني');
     };
 }
 
@@ -27274,12 +26834,12 @@ function retryOrFailAILiveConnection(ctx, attempt, reasonText, errObj) {
     } else if (!ctx.isDefault && attempt < 2) {
         // مفتاح شخصي — منقدرش نبدّله، ننتظر شوية بسيطة ونجرب تاني بنفس المفتاح
         setAIVoiceCallState('connecting', 'بيحاول الاتصال تاني...', 'ثواني وهيعيد المحاولة 🔄');
-        setTimeout(() => connectAILiveSession(attempt + 1), 1800 * (attempt + 1));
+        const serial = aiLiveCallSerial;
+        setTimeout(() => { if (serial === aiLiveCallSerial && aiLiveCallActive && !aiLiveWs) connectAILiveSession(attempt + 1); }, 1800 * (attempt + 1));
         return;
     }
 
-    setAIVoiceCallState('idle', 'تعذر الاتصال ⚠️', reasonText || 'جرب تاني بعد شوية');
-    setTimeout(endAIVoiceCall, 2600);
+    aiLiveCallFail('تعذر الاتصال', reasonText || 'جرب تاني بعد شوية');
 }
 
 // -------- التعامل مع رسائل السيرفر (صوت، ترانسكريبت، استدعاء دوال، مقاطعة) --------
@@ -27290,7 +26850,16 @@ function handleAILiveServerMessage(msg) {
         startAILiveCallTimer();
         startAILiveMicCapture();
         startAILiveStallWatchdog();
-        setAIVoiceCallState('listening', 'أنا بسمعك دلوقتي 🎧', 'اتكلم عادي، مفيش داعي تدوس أي زرار');
+        aiLiveReconnectWhenIdle = '';
+        setAIVoiceCallState('listening', 'أنا بسمعك دلوقتي', 'اتكلم عادي، أو ابعت صورة أو ملف من تحت');
+        try { if (window.aiLiveAfterSetup) window.aiLiveAfterSetup(); } catch (e) {}
+        return;
+    }
+
+    // جوجل بتبلّغ قبل ما تقفل الاتصال: نجدده في الوقت المناسب من غير ما نقطع كلام
+    if (msg.goAway) {
+        if (aiLiveCallState === 'listening' && !aiLiveOutputTranscriptBuf && !aiLiveInputTranscriptBuf.trim()) reconnectAILiveSession('بنجدّد الاتصال…');
+        else aiLiveReconnectWhenIdle = aiLiveReconnectWhenIdle || 'بنجدّد الاتصال…';
         return;
     }
 
@@ -27308,7 +26877,7 @@ function handleAILiveServerMessage(msg) {
         stopAILivePlayback();
         flushAILiveOutputTranscript();
         aiLiveUiTurnDone = true;
-        setAIVoiceCallState('listening', 'أنا بسمعك دلوقتي 🎧', 'اتكلم عادي، مفيش داعي تدوس أي زرار');
+        setAIVoiceCallState('listening', 'أنا بسمعك دلوقتي', 'اتكلم عادي، أو ابعت صورة أو ملف من تحت');
     }
 
     if (content.inputTranscription && typeof content.inputTranscription.text === 'string') {
@@ -27343,7 +26912,16 @@ function handleAILiveServerMessage(msg) {
         flushAILiveOutputTranscript();
         aiLiveUiTurnDone = true;
         aiLiveStallRetryCount = 0; // دور اتقفل بنجاح، يبقى الاتصال سليم — نصفّر عداد المحاولات
-        setAIVoiceCallState('listening', 'أنا بسمعك دلوقتي 🎧', 'اتكلم عادي، مفيش داعي تدوس أي زرار');
+        aiLiveDropCount = 0;
+        setAIVoiceCallState('listening', 'أنا بسمعك دلوقتي', 'اتكلم عادي، أو ابعت صورة أو ملف من تحت');
+        try { if (window.aiLiveTurnDone) window.aiLiveTurnDone(); } catch (e) {}
+        if (aiLiveReconnectWhenIdle) {
+            const why = aiLiveReconnectWhenIdle, serial = aiLiveCallSerial;
+            aiLiveReconnectWhenIdle = '';
+            // نستنى الصوت اللي لسه بيتقال يخلص الأول
+            const left = aiLivePlaybackContext ? Math.max(0, aiLiveNextPlayTime - aiLivePlaybackContext.currentTime) : 0;
+            setTimeout(() => { if (serial === aiLiveCallSerial && aiLiveCallActive) reconnectAILiveSession(why); }, Math.min(30000, left * 1000 + 150));
+        }
     }
 }
 
@@ -27365,8 +26943,7 @@ function startAILiveStallWatchdog() {
             aiLiveLastInputChangeAt = Date.now();
             aiLiveStallRetryCount++;
             if (aiLiveStallRetryCount > AI_LIVE_MAX_STALL_RETRIES) {
-                setAIVoiceCallState('idle', 'المكالمة الصوتية فيها عطل مؤقت ⚠️', 'جرب تاني بعد شوية، أو اكتب سؤالك في الشات العادي');
-                setTimeout(endAIVoiceCall, 2600);
+                aiLiveCallFail('المكالمة فيها عطل مؤقت', 'جرّب تاني، أو اقفلها واكتب سؤالك في الشات');
                 return;
             }
             reconnectAILiveSession('محدش ردّ عليك... بنصلّح الاتصال 🔄');
@@ -27385,11 +26962,10 @@ function reconnectAILiveSession(reasonText) {
     if (!aiLiveCallActive) return;
     flushAILiveInputTranscript();
     flushAILiveOutputTranscript();
-    if (aiLiveWs) {
-        try { aiLiveWs.close(); } catch (e) {}
-        aiLiveWs = null;
-    }
-    setAIVoiceCallState('connecting', reasonText || 'بيحاول الاتصال تاني...', 'لحظات وهيرجع يسمعك 🔄');
+    clearTimeout(aiLiveSetupTimeoutId);
+    const old = aiLiveWs; aiLiveWs = null;
+    if (old) { try { old.close(); } catch (e) {} }
+    setAIVoiceCallState('connecting', reasonText || 'بيحاول الاتصال تاني...', 'لحظات وهيرجع يسمعك');
     connectAILiveSession(0);
 }
 
@@ -27399,7 +26975,7 @@ function reconnectAILiveSession(reasonText) {
 // حارس: لو الشات اتصفّر أثناء المكالمة (الفقاعة القديمة اتشالت من الصفحة) ما نكتبش عليها ونفتح فقاعة جديدة.
 function aiLiveLiveWrite(kind, buf) {
     const text = String(buf || '').replace(/^\s+/, '');
-    if (!text) return;
+    if (!text || window.__coachQuiet) return;
     let b = kind === 'user' ? aiLiveLiveUserBubble : aiLiveLiveBotBubble;
     if (b && !b.isConnected) b = null;
     if (!b) {
@@ -27441,12 +27017,13 @@ function flushAILiveInputTranscript() {
     aiLiveInputFlushed = true;
     const r = aiLiveLiveClose('user', text);
     if (r.handled) {
-        if (r.keep) aiChatHistory.push({ role: 'user', parts: [{ text }] });
+        if (r.keep) aiChatHistory.push({ role: 'user', parts: [{ text }], voice: true });
         return;
     }
     if (!text) return;
+    if (window.__coachQuiet) { aiChatHistory.push({ role: 'user', parts: [{ text }], voice: true, quiet: true }); return; }
     appendAIBubble('user', text);
-    aiChatHistory.push({ role: 'user', parts: [{ text }] });
+    aiChatHistory.push({ role: 'user', parts: [{ text }], voice: true });
 }
 
 function flushAILiveOutputTranscript() {
@@ -27455,44 +27032,55 @@ function flushAILiveOutputTranscript() {
     aiLiveInputFlushed = false; // استعداد لدور جديد
     const r = aiLiveLiveClose('bot', text);
     if (r.handled) {
-        if (r.keep) aiChatHistory.push({ role: 'model', parts: [{ text }] });
+        if (r.keep) aiChatHistory.push({ role: 'model', parts: [{ text }], voice: true });
         return;
     }
     if (!text) return;
+    if (window.__coachQuiet) { aiChatHistory.push({ role: 'model', parts: [{ text }], voice: true, quiet: true }); return; }
     appendAIBubble('bot', text);
-    aiChatHistory.push({ role: 'model', parts: [{ text }] });
+    aiChatHistory.push({ role: 'model', parts: [{ text }], voice: true });
 }
 
 // -------- تنفيذ استدعاءات الدوال أثناء المكالمة (نفس APP_ACTIONS المستخدمة في الشات الكتابي) --------
 async function handleAILiveToolCalls(functionCalls) {
+    const ws = aiLiveWs, serial = aiLiveCallSerial;
     const responses = [];
     let vcFails = 0;
     for (const fc of functionCalls) {
         let result;
-        setAIVoiceCallState('thinking', 'بينفّذ طلبك…', 'جاري التنفيذ: ' + (fc.name || '').replace(/_/g, ' '));
+        setAIVoiceCallState('thinking', 'بينفّذ طلبك…', (window.aiFnStatusLabel && window.aiFnStatusLabel(fc.name, fc.args || {})) || 'لحظة واحدة');
+        try { if (window.aiLiveBeforeTool) window.aiLiveBeforeTool(fc.name, fc.args || {}); } catch (e) {}
         try {
             result = await executeAIFunctionCall(fc.name, fc.args || {});
         } catch (e) {
             result = { status: 'error', message: 'حصل خطأ أثناء التنفيذ' };
         }
+        if (serial !== aiLiveCallSerial || !aiLiveCallActive) return;
         if (!result || result.status === 'error') vcFails++;
-        // دالة توليد الصور بترجع بيانات صورة خام (__imageInlineData) عشان تتبعت كجزء من
-        // نتيجة الدالة في الشات الكتابي — البروتوكول ده مش مدعوم في toolResponse بتاع
-        // الـ Live API، فبنشيلها ونسيب رسالة نصية بس (الصورة نفسها بتتحفظ في الملاحظة عادي)
-        if (result && result.__imageInlineData) {
+        // الصور الخام (__imageInlineData) مابتتبعتش جوه toolResponse في الـ Live API:
+        // بنبعتها للمدرب كإطارات صورة عشان يشوفها، ونسيب في النتيجة النص بس
+        if (result && (result.__imageInlineData || result.__imageInlineDataList)) {
+            const full = result;
+            result = Object.assign({}, full);
             delete result.__imageInlineData;
-            if (!result.message) result.message = 'تم توليد الصورة وحفظها في ملاحظاتك، هتلاقيها هناك';
+            delete result.__imageInlineDataList;
+            if (!result.message) result.message = 'الصورة اتعرضت للمستخدم';
+            try { if (window.aiLiveToolImages) await window.aiLiveToolImages(full); } catch (e) {}
         }
+        try { if (window.aiLiveAfterTool) window.aiLiveAfterTool(fc.name, fc.args || {}, result); } catch (e) {}
         responses.push({ id: fc.id, name: fc.name, response: result || { status: 'ok' } });
     }
-    if (aiLiveWs && aiLiveWs.readyState === WebSocket.OPEN) {
-        try { aiLiveWs.send(JSON.stringify({ toolResponse: { functionResponses: responses } })); } catch (e) {}
+    if (serial !== aiLiveCallSerial || !aiLiveCallActive) return;
+    if (ws && aiLiveWs === ws && ws.readyState === WebSocket.OPEN) {
+        try { ws.send(JSON.stringify({ toolResponse: { functionResponses: responses } })); } catch (e) {}
+    } else {
+        // الاتصال اتجدد أثناء التنفيذ: النتيجة بتوصل للجلسة الجديدة كنص
+        try { if (window.aiLiveLateToolResult) window.aiLiveLateToolResult(responses); } catch (e) {}
+        return;
     }
-    if (aiLiveCallActive) {
-        const bad = responses.find(r => r.response && r.response.status === 'error');
-        if (vcFails && bad) setAIVoiceCallState('thinking', 'فيه مشكلة في التنفيذ ⚠️', String(bad.response.message || 'تعذر تنفيذ الأمر').slice(0, 120));
-        else setAIVoiceCallState('thinking', 'تم التنفيذ ✓', 'بيجهّز الرد…');
-    }
+    const bad = responses.find(r => r.response && r.response.status === 'error');
+    if (vcFails && bad) setAIVoiceCallState('thinking', 'فيه مشكلة في التنفيذ', String(bad.response.message || 'تعذر تنفيذ الأمر').slice(0, 120));
+    else setAIVoiceCallState('thinking', 'تم التنفيذ', 'بيجهّز الرد…');
 }
 
 // -------- التقاط صوت الميكروفون وتحويله لـ PCM 16kHz وبعته على الـ WebSocket --------
@@ -27505,8 +27093,8 @@ async function startAILiveMicCapture() {
         });
     } catch (e) {
         aiLiveMicStarting = false;
-        showToast('تعذر فتح الميكروفون ⚠️');
-        endAIVoiceCall();
+        if (window.__coachQuiet && aiLiveCallActive) { aiLiveMicMuted = true; if (window.aiLiveNoMic) window.aiLiveNoMic(); return; }
+        aiLiveCallFail('تعذر فتح الميكروفون', 'اسمح للتطبيق يستخدم الميكروفون وجرّب تاني');
         return;
     }
     aiLiveMicStarting = false;
@@ -27660,6 +27248,8 @@ function stopAILivePlayback() {
 function endAIVoiceCall() {
     if (!aiLiveCallActive) return;
     aiLiveCallActive = false;
+    aiLiveCallSerial++;
+    const quietCall = !!window.__coachQuiet; // مكالمة من جوه كارت سؤال: الشاشة تفضل مكانها
 
     clearTimeout(aiLiveSetupTimeoutId);
     stopAILiveCallTimer();
@@ -27682,19 +27272,13 @@ function endAIVoiceCall() {
         aiLivePlaybackContext = null;
     }
 
-    const modal = document.getElementById('aiVoiceCallModal');
-    if (modal) modal.style.display = 'none';
-    const content = document.getElementById('aiVoiceCallModalContent');
-    if (content) { content.style.transform = ''; content.classList.remove('ai-voice-call-dragging'); }
     aiLiveCallMinimized = false;
-    aiVcInchatOff();
-    aiLiveMicMuted = false; aiLiveAnalyser = null;
-    closeAIVcVoiceSheet();
-    const minibar = document.getElementById('aiVoiceCallMinibar');
-    if (minibar) minibar.style.display = 'none';
+    aiLiveMicMuted = false; aiLiveAnalyser = null; aiLiveReconnectWhenIdle = '';
+    if (window.CoachCall) window.CoachCall.close();
+    try { if (window.aiLiveCallEnded) window.aiLiveCallEnded(); } catch (e) {}
 
     persistAIChatState();
-    renderAIAssistantView();
+    if (!quietCall) renderAIAssistantView();
 }
 
 
@@ -38980,83 +38564,8 @@ window.registerAppTile = function (o) {
 <script>window.__socialErrs=[];window.addEventListener('error',function(e){try{if(e&&e.filename&&/social\.js/.test(e.filename))window.__socialErrs.push((e.message||'خطأ')+(e.lineno?' @'+e.lineno:''))}catch(x){}},true);</script>
 <script src="webtools.js?v=8" onerror="window.__webtoolsFailed=1"></script>
 <style id="aiInchatCss">
-/* الخطوة 3: المكالمة جوه الشات — المودال بقى طبقة فوق الشات وشريط الكتابة فوقها وشغال */
-.modal.ai-voice-call-modal.vc-inchat{inset:0 0 auto 0;height:calc(100% - var(--vc-bar-h,130px));z-index:940;background:transparent;backdrop-filter:none;padding:0;pointer-events:none;transition:height .32s cubic-bezier(.2,.8,.2,1)}
-.modal.ai-voice-call-modal.vc-inchat .modal-content{pointer-events:auto;height:100%;background:#000;border-radius:0 0 26px 26px;padding:6px 16px 10px;transition:background .3s ease,border-radius .3s ease}
-.vc-inchat .ai-vc-bottom,.vc-inchat .ai-vc-msgs,.vc-inchat .ai-vc-actions{display:none!important}
-.vc-inchat .ai-voice-call-drag-handle{cursor:pointer;width:54px;height:6px;background:rgba(255,255,255,.3)}
-.vc-inchat .ai-voice-call-drag-handle::after{content:"";position:absolute;inset:-14px -20px}
-.vc-inchat .ai-vc-top{min-height:44px;margin-top:10px}
-.vc-inchat .ai-vc-round{width:42px;height:42px}
-.modal.ai-voice-call-modal.vc-inchat.vc-mini{height:150px;top:auto;bottom:var(--vc-bar-h,130px)}
-.modal.ai-voice-call-modal.vc-inchat.vc-mini .modal-content{background:transparent;border-radius:0}
-
-/* ===== الخطوة 4 (v2): أورب "النواة" الزجاجي + شريط متناسق + كرة عايمة ===== */
-@keyframes vcB1{0%,100%{transform:translate(-18%,-14%) scale(1)}50%{transform:translate(22%,16%) scale(1.25)}}
-@keyframes vcB2{0%,100%{transform:translate(26%,22%) scale(1.1)}50%{transform:translate(-20%,-12%) scale(.85)}}
-@keyframes vcB3{0%,100%{transform:translate(20%,-24%) scale(.9)}50%{transform:translate(-24%,20%) scale(1.2)}}
-@keyframes vcRip{0%{transform:scale(1);opacity:.6}100%{transform:scale(1.75);opacity:0}}
-@keyframes vcCore{0%,100%{opacity:.8;transform:scale(1)}50%{opacity:1;transform:scale(1.1)}}
-.vb{position:absolute;left:8%;top:8%;width:84%;height:84%;border-radius:50%;will-change:transform}
-.vb.b1{background:radial-gradient(circle,rgba(20,184,166,.95) 0%,rgba(20,184,166,0) 66%);animation:vcB1 9s ease-in-out infinite}
-.vb.b2{background:radial-gradient(circle,rgba(56,189,248,.9) 0%,rgba(56,189,248,0) 62%);animation:vcB2 11s ease-in-out infinite}
-.vb.b3{background:radial-gradient(circle,rgba(167,243,208,.85) 0%,rgba(167,243,208,0) 56%);width:60%;height:60%;left:20%;top:20%;animation:vcB3 13s ease-in-out infinite}
-.modal.ai-voice-call-modal .ai-voice-call-orb-wrap{position:relative;overflow:visible}
-.modal.ai-voice-call-modal[data-call-state] .ai-voice-call-orb,body #aiVcFloat .fo{overflow:hidden;animation:none;background:radial-gradient(circle at 50% 40%,#0d5560 0%,#062f38 55%,#021a21 100%);box-shadow:0 0 0 1px rgba(255,255,255,.12),0 26px 80px rgba(20,184,166,.32),inset 0 -22px 44px rgba(0,0,0,.5)}
-.modal.ai-voice-call-modal[data-call-state] .ai-voice-call-orb{position:relative}
-.modal.ai-voice-call-modal[data-call-state] .ai-voice-call-orb::before,body #aiVcFloat .fo::before{content:"";position:absolute;inset:0;border-radius:50%;z-index:2;pointer-events:none;background:radial-gradient(60% 38% at 34% 20%,rgba(255,255,255,.42),rgba(255,255,255,0) 72%),radial-gradient(circle at 50% 56%,rgba(225,255,250,.75) 0,rgba(165,243,252,.28) 12%,rgba(165,243,252,0) 32%);animation:vcCore 3.4s ease-in-out infinite;filter:none;transform:none}
-.modal.ai-voice-call-modal[data-call-state] .ai-voice-call-orb::after,body #aiVcFloat .fo::after{content:"";position:absolute;inset:0;border-radius:50%;z-index:3;pointer-events:none;background:radial-gradient(circle,rgba(0,0,0,0) 56%,rgba(0,0,0,.55) 100%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
-.modal.ai-voice-call-modal .vc-rip{position:absolute;inset:0;border-radius:50%;border:1.5px solid rgba(94,234,212,.6);box-shadow:0 0 26px rgba(20,184,166,.3);opacity:0;pointer-events:none}
-.modal.ai-voice-call-modal[data-call-state="speaking"] .vc-rip{animation:vcRip 2.6s ease-out infinite}
-.modal.ai-voice-call-modal[data-call-state="connecting"] .vc-rip{animation:vcRip 1.5s ease-out infinite}
-.modal.ai-voice-call-modal[data-call-state="thinking"] .vc-rip.r1{animation:vcRip 3s ease-out infinite}
-.modal.ai-voice-call-modal[data-call-state="listening"] .vc-rip.r1{animation:vcRip 5.2s ease-out infinite;border-color:rgba(125,211,252,.5)}
-.modal.ai-voice-call-modal .vc-rip.r2{animation-delay:.85s!important}
-.modal.ai-voice-call-modal .vc-rip.r3{animation-delay:1.7s!important}
-.modal.ai-voice-call-modal[data-call-state="speaking"] .vb.b1{animation-duration:4.2s}
-.modal.ai-voice-call-modal[data-call-state="speaking"] .vb.b2{animation-duration:5s}
-.modal.ai-voice-call-modal[data-call-state="speaking"] .vb.b3{animation-duration:5.6s}
-.modal.ai-voice-call-modal[data-call-state="thinking"] .vb{animation-duration:3s}
-.modal.ai-voice-call-modal[data-call-state="idle"] .ai-voice-call-orb{filter:grayscale(.9) brightness(.6)}
-.modal.ai-voice-call-modal[data-call-state] .ai-voice-call-status{margin-top:54px;letter-spacing:.2px}
-.modal.ai-voice-call-modal[data-has-text="1"] .ai-voice-call-status{margin-top:18px}
-.modal.ai-voice-call-modal.vc-inchat .modal-content{touch-action:none}
-/* الأورب الكبير: خلفية سودا متصلة بالشريط، والشريط بيتحول لزجاج غامق */
-body.ai-vc-big .modal.ai-voice-call-modal.vc-inchat{height:100%}
-body.ai-vc-big .modal.ai-voice-call-modal.vc-inchat .modal-content{border-radius:0;background:radial-gradient(120% 70% at 50% 40%,#06262e 0%,#020d11 58%,#000 100%);padding-bottom:calc(var(--vc-bar-h,130px) + 4px)}
-body.ai-vc-big .ai-chat-input-row{background:rgba(255,255,255,.08)!important;border-color:rgba(255,255,255,.13)!important;box-shadow:none!important;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
-body.ai-vc-big #aiChatInput{color:#fff!important;background:transparent!important}
-body.ai-vc-big #aiChatInput::placeholder{color:rgba(255,255,255,.55)!important;opacity:1}
-body.ai-vc-big .ai-chat-input-row .ai-icon-btn{background:rgba(255,255,255,.11)!important;color:#fff!important;box-shadow:none!important}
-body.ai-vc-big #aiMicBtn.vc-muted,body.ai-vc-big #aiVoiceCallBtn{background:#ef4444!important}
-body.ai-vc-big .ai-chat-footer-note,body.ai-vc-big #aiRequestCounter{color:rgba(255,255,255,.42)!important}
-.ai-chat-input-row,#aiChatInput,.ai-chat-input-row .ai-icon-btn{transition:background .3s,color .3s,border-color .3s}
-/* الكرة العايمة */
-body #aiVcFloat .fo{box-shadow:0 10px 28px rgba(20,184,166,.45),0 0 0 1.5px rgba(255,255,255,.22),inset 0 -10px 20px rgba(0,0,0,.45)}
-body #aiVcFloat .fo .vb{filter:blur(9px)}
-body #aiVcFloat[data-st="speaking"] .fo .vb.b1{animation-duration:4s}
-body #aiVcFloat[data-st="connecting"] .fo,body #aiVcFloat[data-st="thinking"] .fo{animation:vfBlink 1.1s ease-in-out infinite}
-#aiVcFloat::before{border-color:rgba(94,234,212,.6)}
-#aiVcFloat{transition:transform .32s cubic-bezier(.2,.8,.2,1)}
-#aiVcFloat .fo{transition:opacity .25s ease,transform .32s cubic-bezier(.2,.8,.2,1)}
-#aiVcFloat .ar{display:flex;position:absolute;top:calc(50% - 22px);height:44px;width:22px;align-items:center;justify-content:center;color:rgba(255,255,255,.78);font-size:19px;line-height:1;background:rgba(18,28,30,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.16);box-shadow:0 2px 10px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .25s ease}
-#aiVcFloat[data-side="l"] .ar{right:0;border-radius:0 14px 14px 0;border-left:0}
-#aiVcFloat[data-side="r"] .ar{left:0;border-radius:14px 0 0 14px;border-right:0}
-#aiVcFloat[data-side="l"] .ar::before{content:"\203A"}
-#aiVcFloat[data-side="r"] .ar::before{content:"\2039"}
-#aiVcFloat.tucked .fo{opacity:0;transform:scale(.45)}
-#aiVcFloat.tucked::before{opacity:0;animation:none}
-#aiVcFloat .ar{direction:ltr}
-#aiVcFloat.tucked .ar{opacity:.72}
-#aiVcFloat.tucked[data-side="l"]{transform:translateX(-46px)}
-#aiVcFloat.tucked[data-side="r"]{transform:translateX(46px)}
-#aiVcFloatMenu button.pn,#aiVcFloatMenu button.hu{font-size:16px}
-.vc-hush{display:none;align-items:center;gap:6px;margin-top:16px;padding:9px 22px;border-radius:99px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.1);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;font:inherit;font-weight:800;font-size:.85rem;cursor:pointer}
-.modal.ai-voice-call-modal[data-call-state="speaking"] .vc-hush{display:inline-flex}
-.modal.ai-voice-call-modal.vc-mini .vc-hush{display:none}
 #aiJumpLatest{position:fixed;left:50%;transform:translateX(-50%) translateY(10px);bottom:158px;z-index:949;width:40px;height:40px;border-radius:50%;border:1px solid var(--card-border);background:var(--card-bg);color:var(--text-primary);box-shadow:0 4px 16px rgba(0,0,0,.18);font-size:18px;line-height:1;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;display:flex;align-items:center;justify-content:center}
 #aiJumpLatest.on{opacity:1;pointer-events:auto;transform:translateX(-50%)}
-body.ai-vc-big #aiJumpLatest{display:none}
 @keyframes aiMsgIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .ai-msg,.ai-msg-user{animation:aiMsgIn .32s cubic-bezier(.2,.8,.2,1) both}
 @keyframes aiEditGlow{0%{box-shadow:0 0 0 0 rgba(20,184,166,.55)}100%{box-shadow:0 0 0 14px rgba(20,184,166,0)}}
@@ -39076,28 +38585,14 @@ a.wr2 .ai-web-result-title{font-size:.86rem;font-weight:800;line-height:1.6}
 #aiProjChip.on{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
 #aiProjChip b{overflow:hidden;text-overflow:ellipsis;max-width:42vw}
 #aiProjChip .x{cursor:pointer;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(127,127,127,.18)}
-#aiVcFloatMenu button.pn.on{background:#5eead4;color:#042f2e}
-.vc-inchat.vc-mini .ai-vc-top{display:none}
-.vc-inchat.vc-mini .ai-voice-call-drag-handle{background:var(--card-border,rgba(127,127,127,.4));top:2px}
-.vc-inchat.vc-mini .ai-vc-stage{flex:1;justify-content:center}
-.modal.ai-voice-call-modal.vc-inchat.vc-mini .ai-voice-call-orb-wrap{width:78px;height:78px}
-.modal.ai-voice-call-modal.vc-inchat.vc-mini .ai-voice-call-status{color:var(--text-primary);margin:8px 0 0;font-size:.8rem}
-.modal.ai-voice-call-modal.vc-inchat.vc-mini .ai-voice-call-hint{display:none}
-/* شريط الكتابة أثناء المكالمة */
-body.ai-in-call #aiThinkingBtn{display:none}
-body.ai-in-call #aiMicBtn{background:var(--input-bg)}
-body.ai-in-call #aiMicBtn.vc-muted{background:#ef4444;color:#fff}
-body.ai-in-call #aiVoiceCallBtn{background:#ef4444;color:#fff}
-body.ai-in-call #aiChatInput::placeholder{opacity:.75}
 </style>
-<script src="universalsearch.js?v=9" onerror="window.__universalSearchFailed=1"></script>
+<script src="universalsearch.js?v=10" onerror="window.__universalSearchFailed=1"></script>
 <script src="asr/tasmee-core.js"></script>
 <script src="asr/weakspots.js"></script>
 <script src="asr/tasmee.js"></script>
 <script src="filetools.js?v=1" onerror="window.__filetoolsFailed=1"></script>
 <script src="videotools.js?v=2" onerror="window.__videotoolsFailed=1"></script>
 <script src="mcptools.js?v=13"></script>
-<script src="aisteps.js?v=1" onerror="window.__aistepsFailed=1"></script>
 <script src="onboarding.js?v=18" onerror="window.__onbLoadFailed=1;window.__onbCoverOff&&window.__onbCoverOff()"></script>
 <script src="social.js?v=23" onerror="window.__socialLoadFailed=1"></script>
 <script src="appctl.js?v=1" onerror="window.__appctlFailed=1"></script>
@@ -40580,52 +40075,6 @@ html:not(.dev-desktop) body.subpage-no-nav #topClockBar{gap:6px}
 #fsView iframe{flex:1;border:0;background:#fff}
 #fsView .im{flex:1;display:flex;align-items:center;justify-content:center;overflow:auto;background:#000}
 #fsView .im img{max-width:100%;max-height:100%}
-/* الكرة العائمة */
-#aiVcFloat{position:fixed;z-index:100000;width:68px;height:68px;left:0;top:0;display:none;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
-#aiVcFloat.on{display:block;animation:vfPop .28s cubic-bezier(.2,1.2,.3,1)}
-@keyframes vfPop{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
-#aiVcFloat .fo{position:absolute;inset:0;border-radius:50%;background:radial-gradient(120% 90% at 30% 108%,#b4c6fb 0%,rgba(180,198,251,0) 55%),linear-gradient(160deg,#4a7bec 0%,#4a7bec 36%,#e9edff 53%,#f4f6ff 60%,#c4d2fb 80%,#aebffa 100%);background-size:200% 200%;animation:aiVcOrbFlow 9s ease-in-out infinite;transform:scale(var(--lv,1));box-shadow:0 8px 24px rgba(30,60,160,.45),0 0 0 3px rgba(255,255,255,.9);transition:filter .3s}
-#aiVcFloat.dragging .fo{box-shadow:0 14px 34px rgba(30,60,160,.55),0 0 0 3px #fff;transform:scale(1.08)}
-#aiVcFloat::before{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid rgba(74,123,236,.55);opacity:0;pointer-events:none}
-#aiVcFloat[data-st="listening"]::before{animation:vfRing 1.8s ease-out infinite}
-#aiVcFloat[data-st="speaking"]::before{animation:vfRing .9s ease-out infinite}
-#aiVcFloat[data-st="connecting"] .fo{animation:aiVcOrbFlow 9s ease-in-out infinite,vfBlink 1s ease-in-out infinite}
-#aiVcFloat[data-st="thinking"] .fo{animation:aiVcOrbFlow 9s ease-in-out infinite,vfBlink 1.2s ease-in-out infinite}
-#aiVcFloat[data-st="idle"] .fo{filter:grayscale(.85) brightness(.7)}
-@keyframes vfRing{0%{transform:scale(.92);opacity:.9}100%{transform:scale(1.35);opacity:0}}
-@keyframes vfBlink{50%{opacity:.55}}
-#aiVcFloat .mu{position:absolute;bottom:-2px;inset-inline-end:-2px;width:24px;height:24px;border-radius:50%;background:#e5484d;color:#fff;display:none;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.4);border:2px solid #fff;pointer-events:none}
-#aiVcFloat.muted .mu{display:flex}
-#aiVcFloatMenu{position:fixed;z-index:100001;display:none;direction:rtl;align-items:center;gap:8px;padding:8px 10px;border-radius:30px;background:rgba(24,24,28,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 10px 30px rgba(0,0,0,.5);color:#fff;font-family:'Tajawal',sans-serif}
-#aiVcFloatMenu.on{display:flex;animation:vfPop .18s ease-out}
-#aiVcFloatMenu .tm{font-size:.74rem;opacity:.75;min-width:38px;text-align:center;font-variant-numeric:tabular-nums}
-#aiVcFloatMenu button{width:42px;height:42px;border-radius:50%;border:0;background:#3a3a40;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
-#aiVcFloatMenu button:active{transform:scale(.92)}
-#aiVcFloatMenu button.end{background:#e5484d}
-#aiVcFloatMenu button.mt.on{background:#fff;color:#111}
-/* شاشة المكالمة: سحب لتحت + مرفقات */
-.modal.ai-voice-call-modal .ai-vc-stage,.modal.ai-voice-call-modal .ai-vc-top{touch-action:none}
-.modal.ai-voice-call-modal .modal-content.vcshrink{transform-origin:50% 85%}
-#aiVcAttRow{display:none;gap:8px;padding:0 4px 10px;overflow-x:auto;direction:ltr;flex-shrink:0}
-#aiVcAttRow.on{display:flex}
-.vcAt{position:relative;display:flex;align-items:center;gap:8px;flex-shrink:0;max-width:200px;padding:6px 12px 6px 6px;border-radius:16px;background:#2a2a2e;color:#fff;font-size:.74rem;font-family:'Tajawal',sans-serif;transition:opacity .5s}
-.vcAt.fade{opacity:0}
-.vcAt .th{width:38px;height:38px;border-radius:10px;overflow:hidden;background:#3a3a40;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0}
-.vcAt .th img{width:100%;height:100%;object-fit:cover}
-.vcAt .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:110px;direction:auto}
-.vcAt .st{opacity:.7;font-size:.68rem}
-.vcAt.ok .st{color:#6ee7a8;opacity:1}
-.vcAt.bad .st{color:#ff8a8a;opacity:1}
-.ai-vc-plus{width:40px;height:40px;border-radius:50%;border:0;background:#3a3a3e;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;padding:0;margin-inline-end:2px}
-.ai-vc-plus:active{transform:scale(.92)}
-#aiVcAttSheet{position:absolute;inset:0;z-index:30;display:none;align-items:flex-end;background:rgba(0,0,0,.5)}
-#aiVcAttSheet.on{display:flex}
-#aiVcAttSheet .box{width:100%;background:#202024;border-radius:24px 24px 0 0;padding:14px 16px calc(env(safe-area-inset-bottom,0px) + 18px);display:flex;gap:12px;justify-content:space-around;animation:fsUp .22s ease-out}
-#aiVcAttSheet button{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 4px;border:0;border-radius:18px;background:#2f2f34;color:#fff;font-family:'Tajawal',sans-serif;font-weight:700;font-size:.82rem;cursor:pointer}
-#aiVcAttSheet button span{font-size:1.5rem}
-#aiVoiceCallModalContent{position:relative}
-.ai-vc-bottom .ai-vc-pill{padding-left:6px!important}
-
 </style>
 <script id="v7Script">
 /* ================= v7 ================= */
@@ -40803,316 +40252,23 @@ function wrapArtifacts(){
  }catch(e){}
 }
 
-/* ---------- 3) الكرة العائمة ---------- */
-let fl=null,flm=null,flRaf=0,menuT=0,tuckT=0,tapT=0,lastTap=0;
-const FSZ=68;
-function vw(){return (window.visualViewport&&window.visualViewport.width)||window.innerWidth}
-function vh(){return (window.visualViewport&&window.visualViewport.height)||window.innerHeight}
-function clampPos(x,y){return{x:Math.max(6,Math.min(x,vw()-FSZ-6)),y:Math.max(12,Math.min(y,vh()-FSZ-10))}}
-function placeFloat(x,y,save){
- const p=clampPos(x,y);fl.style.left=p.x+'px';fl.style.top=p.y+'px';
- if(save){try{LS.setItem('app_ai_vc_float',JSON.stringify({fx:p.x/vw(),fy:p.y/vh()}))}catch(e){}}
- return p;
-}
-function defaultPos(){
- const s=J('app_ai_vc_float',null);
- if(s&&typeof s.fx==='number')return{x:s.fx*vw(),y:s.fy*vh()};
- return{x:vw()-FSZ-14,y:vh()-FSZ-190};
-}
-function ensureFloat(){
- if(fl)return;
- fl=document.createElement('div');fl.id='aiVcFloat';fl.setAttribute('role','button');fl.setAttribute('aria-label','المكالمة الصوتية');
- fl.innerHTML='<div class="fo"><i class="vb b1"></i><i class="vb b2"></i><i class="vb b3"></i></div><div class="ar"></div><div class="mu">'+IC('<line x1="4" y1="4" x2="20" y2="20"/><rect x="9" y="3" width="6" height="11" rx="3"/>',13)+'</div>';
- flm=document.createElement('div');flm.id='aiVcFloatMenu';
- flm.innerHTML='<button type="button" class="end" aria-label="إنهاء المكالمة">'+IC('<path d="M6 6l12 12M18 6L6 18"/>',20)+'</button>'
-  +'<button type="button" class="mt" aria-label="كتم الميكروفون">'+IC('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',20)+'</button>'
-  +'<span class="tm"></span>'
-  +'<button type="button" class="hu" aria-label="اسكت">⏹</button>'
-  +'<button type="button" class="pn" aria-label="تثبيت الدايرة (من غير تركين تلقائي)">📌</button>'
-  +'<button type="button" class="ex" aria-label="تكبير">'+IC('<path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/>',20)+'</button>';
- document.body.append(fl,flm);
- let sx=0,sy=0,ox=0,oy=0,moved=false,pid=null;
- fl.addEventListener('pointerdown',e=>{
-  e.preventDefault();pid=e.pointerId;try{fl.setPointerCapture(pid)}catch(x){}
-  const r=fl.getBoundingClientRect();sx=e.clientX;sy=e.clientY;ox=r.left;oy=r.top;moved=false;closeMenu();
- });
- fl.addEventListener('pointermove',e=>{
-  if(e.pointerId!==pid)return;
-  const dx=e.clientX-sx,dy=e.clientY-sy;
-  if(!moved&&Math.hypot(dx,dy)>6){moved=true;fl.classList.add('dragging');untuck()}
-  if(moved)placeFloat(ox+dx,oy+dy,false);
- });
- const up=e=>{
-  if(e.pointerId!==pid)return;pid=null;fl.classList.remove('dragging');
-  if(e.type==='pointercancel'){return}
-  if(moved){const r=fl.getBoundingClientRect();snapEdge(r.left,r.top)}
-  else{
-   const now=Date.now();
-   if(now-lastTap<320){clearTimeout(tapT);lastTap=0;closeMenu();untuck();try{switchTab('ai-assistant')}catch(x){}restoreAIVoiceCall()}
-   else{lastTap=now;clearTimeout(tapT);tapT=setTimeout(()=>{lastTap=0;if(fl.classList.contains('tucked')){const l=fl.dataset.side==='l',rt=fl.getBoundingClientRect();try{navigator.vibrate&&navigator.vibrate(12)}catch(x){}placeFloat(l?12:vw()-FSZ-12,rt.top,true);untuck();scheduleTuck(5000)}else toggleMenu()},320)}
-  }
- };
- fl.addEventListener('pointerup',up);fl.addEventListener('pointercancel',up);
- fl.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
- fl.addEventListener('mousedown',e=>e.preventDefault());
- flm.addEventListener('mousedown',e=>e.preventDefault());
- flm.addEventListener('touchstart',e=>{if(e.target.closest('button'))e.preventDefault()},{passive:false});
- flm.addEventListener('pointerup',e=>{
-  const b=e.target.closest('button');if(!b)return;
-  if(b.classList.contains('end')){closeMenu();endAIVoiceCall()}
-  else if(b.classList.contains('mt')){toggleAIVoiceCallMute();paintMenu()}
-  else if(b.classList.contains('hu')){aiLiveHush();closeMenu()}
-  else if(b.classList.contains('pn')){try{LS.setItem('app_ai_vc_pin',LS.getItem('app_ai_vc_pin')==='1'?'0':'1')}catch(x){}untuck();paintMenu()}
-  else if(b.classList.contains('ex')){closeMenu();restoreAIVoiceCall()}
-  clearTimeout(menuT);menuT=setTimeout(closeMenu,4500);
- });
- document.addEventListener('pointerdown',e=>{if(flm.classList.contains('on')&&!e.target.closest('#aiVcFloat,#aiVcFloatMenu'))closeMenu()},true);
- window.addEventListener('resize',()=>{if(fl.classList.contains('on')){const r=fl.getBoundingClientRect();placeFloat(r.left,r.top,false);closeMenu();dodge(false)}});
-  if(window.visualViewport)window.visualViewport.addEventListener('resize',()=>{if(fl.classList.contains('on')){const r=fl.getBoundingClientRect();placeFloat(r.left,r.top,false);dodge(false)}});
-  document.addEventListener('focusin',()=>setTimeout(()=>dodge(false),320));
-}
-function untuck(){clearTimeout(tuckT);if(fl)fl.classList.remove('tucked')}
-function scheduleTuck(ms){
- clearTimeout(tuckT);
- try{if(LS.getItem('app_ai_vc_pin')==='1')return}catch(x){}
- tuckT=setTimeout(()=>{
-  if(!fl||!fl.classList.contains('on')||fl.classList.contains('dragging')||(flm&&flm.classList.contains('on')))return;
-  const r=fl.getBoundingClientRect(),left=(r.left+FSZ/2)<vw()/2;fl.dataset.side=left?'l':'r';fl.style.transition='left .22s ease,top .22s ease,transform .32s cubic-bezier(.2,.8,.2,1)';placeFloat(left?0:vw()-FSZ,r.top,true);fl.classList.add('tucked');setTimeout(()=>{if(fl)fl.style.transition=''},400);
- },ms||2500);
-}
-function snapEdge(x,y){
- const left=(x+FSZ/2)<vw()/2,nx=left?8:vw()-FSZ-8;
- fl.style.transition='left .22s ease,top .22s ease';
- placeFloat(nx,y,true);dodge(true);
- setTimeout(()=>{if(fl)fl.style.transition=''},260);scheduleTuck(2200);
-}
-/* تفادي حقل الكتابة اللي عليه التركيز (وقت ظهور الكيبورد) */
-function dodge(save){
- if(!fl||!fl.classList.contains('on'))return;
- const a=document.activeElement;
- if(!a||!/^(INPUT|TEXTAREA)$/.test(a.tagName)&&!a.isContentEditable)return;
- if(a.closest&&a.closest('#aiVoiceCallModal'))return;
- const f=fl.getBoundingClientRect(),r=a.getBoundingClientRect();
- if(f.right<r.left-6||f.left>r.right+6||f.bottom<r.top-6||f.top>r.bottom+6)return;
- let y=r.top-FSZ-10;if(y<12)y=r.bottom+10;
- placeFloat(f.left,y,!!save);
-}
-function paintMenu(){
- if(!flm)return;
- const mt=flm.querySelector('.mt');if(mt)mt.classList.toggle('on',!!aiLiveMicMuted);
- const pn=flm.querySelector('.pn');if(pn){let v='0';try{v=LS.getItem('app_ai_vc_pin')}catch(x){}pn.classList.toggle('on',v==='1')}
- const src=$('aiVoiceCallDuration'),tm=flm.querySelector('.tm');if(tm&&src)tm.textContent=src.textContent||'';
-}
-function toggleMenu(){
- if(flm.classList.contains('on')){closeMenu();return}
- paintMenu();flm.classList.add('on');
- const r=fl.getBoundingClientRect(),w=flm.offsetWidth,h=flm.offsetHeight;
- let x=r.left+r.width/2-w/2;x=Math.max(8,Math.min(x,vw()-w-8));
- let y=r.top-h-10;if(y<8)y=r.bottom+10;
- flm.style.left=x+'px';flm.style.top=y+'px';
- clearTimeout(menuT);menuT=setTimeout(closeMenu,4500);
-}
-function closeMenu(){if(flm)flm.classList.remove('on');clearTimeout(menuT);if(fl&&fl.classList.contains('on')&&!fl.classList.contains('dragging'))scheduleTuck(2500)}
-function flLoop(){
- if(!fl||!fl.classList.contains('on')){flRaf=0;return}
- try{
-  fl.style.setProperty('--lv',(1+(aiVcLv||0)*0.35).toFixed(3));
-  fl.dataset.st=aiLiveCallState;fl.classList.toggle('muted',!!aiLiveMicMuted);
-  if(flm.classList.contains('on'))paintMenu();
- }catch(e){}
- flRaf=requestAnimationFrame(flLoop);
-}
-function showFloat(at){
- ensureFloat();
- const d=at&&typeof at.x==='number'?{x:at.x-FSZ/2,y:at.y-FSZ/2}:defaultPos();
- fl.classList.remove('on');void fl.offsetWidth;
- placeFloat(d.x,d.y,!!at);
- fl.classList.add('on');untuck();scheduleTuck(3500);
- if(!flRaf)flRaf=requestAnimationFrame(flLoop);
-}
-function hideFloat(){clearTimeout(tuckT);clearTimeout(tapT);if(fl)fl.classList.remove('on','tucked');closeMenu()}
-
 /* بيقفل أي مشروع/مخرج شغّال (الـ iframe بيتمسح، فالسكربتات والصوت والمؤقتات بتقف فعلًا) */
 window.aiCloseProjects=function(){let n=0;try{['amView','fsView'].forEach(id=>{const v=document.getElementById(id);if(!v)return;if(v.querySelector('iframe'))n++;v.classList.remove('on');v.innerHTML='';v._a=null})}catch(e){}return n};
-window.minimizeAIVoiceCall=function(at){
- if(!aiLiveCallActive||aiLiveCallMinimized)return;
- aiLiveCallMinimized=true;
- const modal=$('aiVoiceCallModal');if(modal)modal.style.display='none';
- const c=$('aiVoiceCallModalContent');
- if(c){c.style.transform='';c.style.opacity='';c.classList.remove('ai-voice-call-dragging')}
- const mb=$('aiVoiceCallMinibar');if(mb)mb.style.display='none';
- closeAttSheet();
- document.body.classList.remove('ai-vc-big');
- showFloat(at&&typeof at==='object'&&typeof at.x==='number'?at:null);
-};
-window.restoreAIVoiceCall=function(){
- if(!aiLiveCallActive||!aiLiveCallMinimized)return;
- aiLiveCallMinimized=false;hideFloat();
- const mb=$('aiVoiceCallMinibar');if(mb)mb.style.display='none';
- const modal=$('aiVoiceCallModal');if(modal)modal.style.display='flex';
- try{aiVcSyncBig()}catch(e){}
- const c=$('aiVoiceCallModalContent');
- if(c){c.style.transition='none';c.style.transform='translateY(60px) scale(.94)';c.style.opacity='0';
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{c.style.transition='';c.style.transform='';c.style.opacity=''}))}
-};
-const _end=window.endAIVoiceCall;
-if(typeof _end==='function'){window.endAIVoiceCall=function(){hideFloat();closeAttSheet();const row=$('aiVcAttRow');if(row){row.innerHTML='';row.classList.remove('on')}return _end.apply(this,arguments)}}
-
-/* سحب شاشة المكالمة لتحت من أي مكان (الكرة نفسها أو الخلفية) فتتحول لكرة عايمة */
-function attachPull(){
- return; /* اتلغى: السحب بقى في setupAIVoiceCallDragHandlers (مسار واحد) */
- const c=$('aiVoiceCallModalContent');if(!c||c.__v7)return;c.__v7=1;
- let s=null;
- const ok=t=>!(t.closest&&t.closest('button,input,textarea,select,.ai-vc-msgs,.ai-vc-sheet-overlay,#aiVcAttSheet,#aiVcAttRow,.ai-vc-bottom,.ai-voice-call-drag-handle'));
- c.addEventListener('touchstart',e=>{
-  if(e.touches.length!==1||!ok(e.target)){s=null;return}
-  const t=e.touches[0];s={y:t.clientY,cy:t.clientY,cx:t.clientX,dy:0,ly:t.clientY,lt:Date.now(),v:0};
- },{passive:true});
- c.addEventListener('touchmove',e=>{
-  if(!s)return;const t=e.touches[0],now=Date.now();
-  const dy=Math.max(0,t.clientY-s.y);
-  s.v=(t.clientY-s.ly)/Math.max(1,now-s.lt);s.ly=t.clientY;s.lt=now;s.dy=dy;s.cy=t.clientY;s.cx=t.clientX;
-  c.classList.add('ai-voice-call-dragging');
-  const k=Math.min(1,dy/420);
-  c.style.transform='translateY('+dy+'px) scale('+(1-k*.18).toFixed(3)+')';c.style.opacity=String(1-k*.5);
-  if(dy>4&&e.cancelable)e.preventDefault();
- },{passive:false});
- const end=()=>{
-  if(!s)return;const g=s;s=null;c.classList.remove('ai-voice-call-dragging');
-  if(g.dy>110||(g.dy>50&&g.v>0.9))window.minimizeAIVoiceCall({x:g.cx,y:g.cy});
-  else{c.style.transform='';c.style.opacity=''}
- };
- c.addEventListener('touchend',end);c.addEventListener('touchcancel',end);
-}
-
-/* ---------- 4) مرفقات المكالمة الصوتية ---------- */
-function closeAttSheet(){const s=$('aiVcAttSheet');if(s)s.classList.remove('on')}
-function mountVoiceUI(){
- const c=$('aiVoiceCallModalContent');if(!c||$('aiVcAttSheet'))return;
- attachPull();
- const bottom=c.querySelector('.ai-vc-bottom'),pill=c.querySelector('.ai-vc-pill');if(!bottom||!pill)return;
- const row=document.createElement('div');row.id='aiVcAttRow';c.insertBefore(row,bottom);
- const plus=document.createElement('button');plus.type='button';plus.className='ai-vc-plus';plus.id='aiVcPlus';plus.setAttribute('aria-label','إضافة صورة أو ملف');
- plus.innerHTML=IC('<path d="M12 5v14M5 12h14"/>',22);pill.insertBefore(plus,pill.firstChild);
- const sh=document.createElement('div');sh.id='aiVcAttSheet';
- sh.innerHTML='<div class="box"><button type="button" data-k="cam"><span>📷</span>الكاميرا</button><button type="button" data-k="img"><span>🖼️</span>الصور</button><button type="button" data-k="any"><span>📁</span>ملفات</button></div>'
-  +'<input type="file" id="aiVcFCam" accept="image/*" capture="environment" style="display:none">'
-  +'<input type="file" id="aiVcFImg" accept="image/*" multiple style="display:none">'
-  +'<input type="file" id="aiVcFAny" accept="*/*" multiple style="display:none">';
- c.appendChild(sh);
- plus.addEventListener('click',()=>sh.classList.add('on'));
- sh.addEventListener('click',e=>{
-  if(e.target===sh){closeAttSheet();return}
-  const b=e.target.closest('button[data-k]');if(!b)return;closeAttSheet();
-  if(b.dataset.k==='cam')openCam();else if(b.dataset.k==='img')$('aiVcFImg').click();else $('aiVcFAny').click();
- });
- ['aiVcFCam','aiVcFImg','aiVcFAny'].forEach(id=>$(id).addEventListener('change',e=>{const f=Array.from(e.target.files||[]);e.target.value='';if(f.length)sendFiles(f)}));
-}
-function openCam(){
- const go=()=>$('aiVcFCam').click();
- if(window.AndroidNative&&typeof AndroidNative.hasCameraPermission==='function'&&!AndroidNative.hasCameraPermission()){
-  window.onAndroidCameraPermissionResult=g=>{g?go():toast('محتاجين إذن الكاميرا عشان تقدر تصور 📷⚠️')};
-  AndroidNative.requestCameraPermission();return;
- }
- go();
-}
-const rd=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result));r.onerror=()=>no(new Error('تعذر قراءة الملف'));r.readAsDataURL(f)});
-function shrink(dataUrl){
- return new Promise((ok,no)=>{
-  const im=new Image();
-  im.onload=()=>{
-   const M=1280;let w=im.naturalWidth,h=im.naturalHeight;const k=Math.min(1,M/Math.max(w,h));w=Math.max(1,Math.round(w*k));h=Math.max(1,Math.round(h*k));
-   const cv=document.createElement('canvas');cv.width=w;cv.height=h;const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(im,0,0,w,h);
-   const u=cv.toDataURL('image/jpeg',.85);ok({url:u,b64:u.split(',')[1]});
-  };
-  im.onerror=()=>no(new Error('الصورة دي مش مدعومة'));im.src=dataUrl;
- });
-}
-async function pdfText(u8){
- const lib=await aiPdfJs(),doc=await lib.getDocument({data:u8}).promise;let out='';
- for(let p=1;p<=Math.min(doc.numPages,40)&&out.length<30000;p++){
-  const pg=await doc.getPage(p),tc=await pg.getTextContent();out+=tc.items.map(i=>i.str).join(' ')+'\n';
- }
- return out.trim();
-}
-function liveSend(obj){
- const ws=aiLiveWs;
- if(!aiLiveCallActive||!ws||ws.readyState!==1||aiLiveCallState==='connecting')throw new Error('المكالمة لسه بتتصل — استنى لحظة');
- ws.send(JSON.stringify(obj));
-}
-async function sendFiles(files){
- if(!aiLiveCallActive){toast('ابدأ المكالمة الأول');return}
- for(const f of files.slice(0,6))await sendOne(f);
-}
-async function sendOne(file){
- const row=$('aiVcAttRow');
- const name=file.name||'صورة',isImg=(file.type||'').indexOf('image/')===0;
- const chip=document.createElement('div');chip.className='vcAt';
- chip.innerHTML='<div class="th">'+(isImg?'🖼️':'📄')+'</div><div><div class="nm">'+esc(name)+'</div><div class="st">بيتحضّر…</div></div>';
- if(row){row.appendChild(chip);row.classList.add('on')}
- const st=(t,c)=>{const e=chip.querySelector('.st');if(e)e.textContent=t;if(c)chip.classList.add(c)};
- const fade=()=>setTimeout(()=>{chip.classList.add('fade');setTimeout(()=>{chip.remove();if(row&&!row.children.length)row.classList.remove('on')},550)},7000);
- try{
-  if(file.size>20*1024*1024)throw new Error('الملف أكبر من 20MB');
-  const dataUrl=await rd(file),b64=dataUrl.split(',')[1]||'';
-  const mime=file.type||(typeof aiMimeFor==='function'?aiMimeFor(name,'application/octet-stream'):'application/octet-stream');
-  let part,bubble;
-  if(isImg){
-   const s=await shrink(dataUrl);
-   const th=chip.querySelector('.th');if(th)th.innerHTML='<img alt="" src="'+s.url+'">';
-   liveSend({realtimeInput:{video:{data:s.b64,mimeType:'image/jpeg'}}});
-   liveSend({realtimeInput:{text:'المستخدم لسه رافع صورة اسمها "'+name+'" في المكالمة. بصّ عليها، وقوله في جملة واحدة قصيرة إنك شفتها وفيها إيه، وبعدين استنى طلبه.'}});
-   part={inlineData:{mimeType:'image/jpeg',data:s.b64},fileName:name};
-   bubble=()=>appendAIUserImageBubble(s.url);
-  }else{
-   const u8=aiB64ToBytes(b64);let ex='';
-   if(mime==='application/pdf'||/\.pdf$/i.test(name)){try{ex=await pdfText(u8)}catch(e){ex=''}}
-   else ex=await aiExtractBytes(u8,name,mime,30000);
-   if(!ex||/^\(ملف ثنائي/.test(ex))throw new Error('مقدرتش أقرا محتوى الملف ده في المكالمة');
-   liveSend({realtimeInput:{text:'المستخدم لسه رافع ملف اسمه "'+name+'" في المكالمة. ده محتواه:\n'+ex.slice(0,30000)+'\n\nقوله في جملة واحدة قصيرة إنك قريته وفيه إيه، وبعدين استنى طلبه.'}});
-   part={inlineData:{mimeType:mime,data:b64},fileName:name};if(!/pdf/.test(mime))part.extract=ex;
-   bubble=()=>(mime==='application/pdf'?appendAIUserPdfBubble(name,dataUrl):aiAppendFileBubble(name,dataUrl));
-  }
-  try{bubble()}catch(e){}
-  aiChatHistory.push({role:'user',parts:[part,{text:'📎 بعت '+(isImg?'صورة':'ملف')+' "'+name+'" أثناء المكالمة'}]});
-  try{persistAIChatState()}catch(e){}
-  st('المساعد شافه ✓','ok');fade();
- }catch(e){st((e&&e.message)||'تعذر الإرسال','bad');setTimeout(()=>{chip.classList.add('fade');setTimeout(()=>chip.remove(),550)},5000)}
-}
-
-/* ---------- 5) ربط المكالمة بسياق الشات ---------- */
-function vcContext(){
- const h=Array.isArray(aiChatHistory)?aiChatHistory.slice(-14):[],ln=[];
- h.forEach(t=>{
-  const tx=(t.parts||[]).filter(p=>p&&p.text).map(p=>p.text).join(' ').replace(/\s+/g,' ').trim();
-  const fs=(t.parts||[]).filter(p=>p&&p.fileName).map(p=>p.fileName);
-  if(!tx&&!fs.length)return;
-  ln.push((t.role==='user'?'المستخدم: ':'المساعد: ')+tx.slice(0,350)+(fs.length?' [مرفق: '+fs.join('، ')+']':''));
- });
- let s=ln.join('\n');if(s.length>3800)s=s.slice(-3800);return s;
-}
-const _bl=window.buildAILiveSystemInstructionText;
-if(typeof _bl==='function'){window.buildAILiveSystemInstructionText=function(){
- let t=_bl.apply(this,arguments);
- try{const x=vcContext();if(x)t+='\n\nسياق المحادثة النصية الحالية (كمّل منه كأنك فاكره، ومتقراهوش بصوت عالي):\n'+x}catch(e){}
- return t;
-}}
 
 /* ---------- تشغيل ---------- */
 function boot(){
  try{mountClock();syncTitle()}catch(e){}
  try{wrapArtifacts()}catch(e){}
- try{mountVoiceUI()}catch(e){}
  try{mountFilesBtn()}catch(e){}
 }
 boot();
 setInterval(boot,900);
 /* انقطاع النت وقت المكالمة: نوضّح الحالة ونعيد الاتصال تلقائي أول ما يرجع */
 window.addEventListener('offline',()=>{
- try{if(aiLiveCallActive)setAIVoiceCallState('connecting','النت قطع ⚠️','المكالمة هتكمّل أول ما النت يرجع')}catch(e){}
+ try{if(aiLiveCallActive&&aiLiveCallState!=='idle')setAIVoiceCallState('connecting','النت قطع','المكالمة هتكمّل أول ما النت يرجع')}catch(e){}
 });
 window.addEventListener('online',()=>{
- try{if(aiLiveCallActive&&(!aiLiveWs||aiLiveWs.readyState!==1)&&typeof reconnectAILiveSession==='function')reconnectAILiveSession('النت رجع… بنكمّل المكالمة 🔄')}catch(e){}
+ try{if(aiLiveCallActive&&(!aiLiveWs||aiLiveWs.readyState!==1)&&typeof reconnectAILiveSession==='function'&&aiLiveCallState!=='idle')reconnectAILiveSession('النت رجع… بنكمّل المكالمة')}catch(e){}
 });
 })();
 
@@ -41355,274 +40511,7 @@ window.AI_DICT = {
     }
 };
 </script>
-<style id="aiVcLayoutFix">
-/* زرار + على اليمين (RTL) والإرسال ↑ على الشمال، والنص بينهم */
-.ai-vc-bottom .ai-vc-pill{flex-direction:row-reverse;padding:0 6px!important}
-.ai-vc-bottom .ai-vc-pill input{margin:0 10px!important;text-align:start}
-.ai-voice-call-modal #aiVoiceCallModalContent{cursor:default}
-html.dev-desktop .ai-voice-call-modal .ai-vc-stage{cursor:pointer}
-</style>
-<script id="aiVcDeskScript">
-/* تصغير المكالمة على الديسكتوب: ضغطة على أي مكان فاضي أو سحب بالماوس لتحت. على التليفون السحب باللمس (v7) زي ما هو. */
-(function(){
-'use strict';
-const $=id=>document.getElementById(id);
-const isDesk=()=>!!(window.__isDesk&&window.__isDesk());
-const SKIP='button,input,textarea,select,a,.ai-vc-msgs,.ai-vc-sheet-overlay,#aiVcAttSheet,#aiVcAttRow,.ai-vc-bottom,.ai-voice-call-drag-handle';
-function minimize(at){try{if(typeof aiLiveCallActive!=='undefined'&&aiLiveCallActive)window.minimizeAIVoiceCall(at)}catch(e){}}
-function bind(){
- const c=$('aiVoiceCallModalContent');if(!c||c.__deskPull)return;c.__deskPull=1;
- let s=null,lastTouch=0;
- c.addEventListener('touchstart',function(){lastTouch=Date.now()},{passive:true}); // الموبايل بيبعت mouse وهمي بعد اللمس — نتجاهله
- c.addEventListener('mousedown',function(e){
-  if(e.button!==0||Date.now()-lastTouch<800)return;
-  if(e.target.closest&&e.target.closest(SKIP))return;
-  s={x:e.clientX,y:e.clientY,dy:0,cx:e.clientX,cy:e.clientY,moved:false};
- });
- window.addEventListener('mousemove',function(e){
-  if(!s)return;
-  if(!s.moved&&Math.hypot(e.clientX-s.x,e.clientY-s.y)>6){s.moved=true;c.classList.add('ai-voice-call-dragging')}
-  if(!s.moved)return;
-  s.dy=Math.max(0,e.clientY-s.y);s.cx=e.clientX;s.cy=e.clientY;
- e.preventDefault(); /* الحركة والتصغير في setupAIVoiceCallDragHandlers */
- });
- window.addEventListener('mouseup',function(e){
-  if(!s)return;const g=s;s=null;c.classList.remove('ai-voice-call-dragging');
-  if(g.moved)return;
-   if(isDesk()&&typeof aiVcSetMini==='function')aiVcSetMini(true); // ضغطة على فاضي = دايرة عايمة في النص (ديسكتوب)
- });
-}
-bind();setInterval(bind,900);
-})();
-</script>
-<style id="aiVcVoicePickCss">
-.ai-vc-sheet-overlay.vpx{background:#000;align-items:center;justify-content:center;padding:0}
-#aiVcVp{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:max(18px,env(safe-area-inset-top)) 12px max(22px,env(safe-area-inset-bottom));box-sizing:border-box;color:#fff;direction:ltr;text-align:center;font-family:inherit}
-#aiVcVp .vp-title{font-size:1.65rem;font-weight:800;letter-spacing:.2px}
-#aiVcVp .vp-stage{width:100%;max-width:560px;display:flex;align-items:center;justify-content:center;gap:4px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
-#aiVcVp .vp-side{flex:1 1 0;min-width:0;background:none;border:0;color:#fff;opacity:.34;cursor:pointer;font-family:inherit;padding:6px 2px;transition:opacity .2s}
-#aiVcVp .vp-side:hover{opacity:.6}
-#aiVcVp .vp-side b{display:block;font-size:.88rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#aiVcVp .vp-side small{display:block;font-size:.66rem;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#aiVcVp .vp-arrow{flex:0 0 auto;width:34px;height:44px;background:none;border:0;color:#b8b8bd;font-size:1.9rem;line-height:1;cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent}
-#aiVcVp .vp-arrow:active{transform:scale(.88);color:#fff}
-#aiVcVp .vp-center{flex:0 0 auto;width:min(46vw,190px);display:flex;flex-direction:column;align-items:center;gap:6px}
-#aiVcVp .vp-orb{width:min(40vw,156px);height:min(40vw,156px);border-radius:50%;cursor:pointer;margin-bottom:12px;transform:scale(var(--vl,1));transition:transform .09s linear,filter .3s;
- background:radial-gradient(120% 90% at 30% 108%,#b4c6fb 0%,rgba(180,198,251,0) 55%),linear-gradient(160deg,#4a7bec 0%,#4a7bec 36%,#e9edff 53%,#f4f6ff 60%,#c4d2fb 80%,#aebffa 100%);background-size:200% 200%;animation:aiVcOrbFlow 9s ease-in-out infinite;box-shadow:0 14px 34px rgba(74,123,236,.28)}
-#aiVcVp[data-st="loading"] .vp-orb{animation:aiVcOrbFlow 9s ease-in-out infinite,aiVcVpBreath 1.1s ease-in-out infinite;filter:saturate(.8) brightness(.9)}
-#aiVcVp[data-st="error"] .vp-orb{filter:grayscale(.7) brightness(.75)}
-@keyframes aiVcVpBreath{0%,100%{box-shadow:0 14px 34px rgba(74,123,236,.2)}50%{box-shadow:0 14px 44px rgba(74,123,236,.55)}}
-#aiVcVp .vp-center b{font-size:1.18rem;font-weight:800}
-#aiVcVp .vp-center small{font-size:.8rem;color:#c9c9ce}
-#aiVcVp .vp-fade{animation:aiVcVpIn .22s ease}
-@keyframes aiVcVpIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
-#aiVcVp .vp-note{min-height:1.2em;font-size:.72rem;color:#9a9aa0;max-width:92%}
-#aiVcVp .vp-cur{font-size:.7rem;color:#8fb0ff;min-height:1em}
-#aiVcVp .vp-count{font-size:.72rem;color:#77777d;font-variant-numeric:tabular-nums}
-#aiVcVp .vp-use{width:min(290px,82%);height:54px;border-radius:30px;border:0;background:#fff;color:#000;font-family:inherit;font-weight:800;font-size:1rem;cursor:pointer;transition:transform .12s}
-#aiVcVp .vp-use:active{transform:scale(.97)}
-#aiVcVp .vp-cancel{background:none;border:0;color:#d6d6da;font-family:inherit;font-weight:700;font-size:.95rem;cursor:pointer;padding:6px 18px}
-@media (max-width:420px){#aiVcVp .vp-side small{display:none}}
-@media (prefers-reduced-motion:reduce){#aiVcVp .vp-orb{animation:none!important}#aiVcVp .vp-fade{animation:none}}
-</style>
-<script id="aiVcVoicePickScript">
-/* ===== اختيار صوت المساعد: كرة زرقاء في النص، تنقّل بالأسهم أو السحب، وكل صوت بيقول جملة ترحيب ثابتة ===== */
-(function () {
-'use strict';
-const $ = function (id) { return document.getElementById(id); };
-const VOICES = AI_LIVE_VOICES.filter(function (v) { return v.id; });
-const GREETING = 'أهلاً بيك! أنا مدرب الإنتاجية، وجاهز أساعدك في أي وقت.';
-const MODELS = ['gemini-2.5-flash-preview-tts', 'gemini-2.5-pro-preview-tts'];
-let idx = 0, token = 0, actx = null, src = null, an = null, raf = 0, savedMute = null, timer = 0, buf8 = null;
-const cache = new Map();
-
-function mount() {
-    const o = $('aiVcVoiceSheetOverlay');
-    if (!o || o.getAttribute('data-vp')) return;
-    o.setAttribute('data-vp', '1'); o.removeAttribute('onclick'); o.classList.add('vpx');
-    o.innerHTML =
-        '<div id="aiVcVp" data-st="idle">' +
-        '<div class="vp-title">اختار صوت</div>' +
-        '<div class="vp-stage" id="aiVcVpStage">' +
-          '<button type="button" class="vp-side" id="aiVcVpPrevTxt" aria-label="الصوت السابق"><b></b><small></small></button>' +
-          '<button type="button" class="vp-arrow" id="aiVcVpPrev" aria-label="الصوت السابق">‹</button>' +
-          '<div class="vp-center">' +
-            '<div class="vp-orb" id="aiVcVpOrb" role="button" tabindex="0" aria-label="سمّعني الصوت ده"></div>' +
-            '<b id="aiVcVpName"></b><small id="aiVcVpHint"></small>' +
-            '<span class="vp-cur" id="aiVcVpCur"></span>' +
-          '</div>' +
-          '<button type="button" class="vp-arrow" id="aiVcVpNext" aria-label="الصوت التالي">›</button>' +
-          '<button type="button" class="vp-side" id="aiVcVpNextTxt" aria-label="الصوت التالي"><b></b><small></small></button>' +
-        '</div>' +
-        '<span class="vp-note" id="aiVcVpNote" aria-live="polite"></span>' +
-        '<span class="vp-count" id="aiVcVpCount"></span>' +
-        '<button type="button" class="vp-use" id="aiVcVpUse">استخدم الصوت ده</button>' +
-        '<button type="button" class="vp-cancel" id="aiVcVpCancel">إلغاء</button>' +
-        '</div>';
-    $('aiVcVpPrev').onclick = $('aiVcVpPrevTxt').onclick = function () { go(-1); };
-    $('aiVcVpNext').onclick = $('aiVcVpNextTxt').onclick = function () { go(1); };
-    $('aiVcVpOrb').onclick = function () { clearTimeout(timer); preview(); };
-    $('aiVcVpOrb').onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); preview(); } };
-    $('aiVcVpUse').onclick = function () { const id = VOICES[idx].id; stopAudio(); window.closeAIVcVoiceSheet(); selectAIVcVoice(id); };
-    $('aiVcVpCancel').onclick = function () { window.closeAIVcVoiceSheet(); };
-    // سحب يمين/شمال
-    const st = $('aiVcVpStage'); let sx = null;
-    st.addEventListener('pointerdown', function (e) { sx = e.clientX; });
-    st.addEventListener('pointerup', function (e) { if (sx === null) return; const dx = e.clientX - sx; sx = null; if (Math.abs(dx) > 44) go(dx > 0 ? -1 : 1); });
-    st.addEventListener('pointercancel', function () { sx = null; });
-    document.addEventListener('keydown', function (e) {
-        if (!isOpen()) return;
-        if (e.key === 'ArrowLeft') go(-1); else if (e.key === 'ArrowRight') go(1); else if (e.key === 'Escape') window.closeAIVcVoiceSheet();
-    });
-}
-function isOpen() { const o = $('aiVcVoiceSheetOverlay'); return !!(o && o.classList.contains('open')); }
-function at(i) { return VOICES[(i + VOICES.length) % VOICES.length]; }
-function setSide(id, v) { const b = $(id); if (!b) return; const n = b.querySelector('b'), h = b.querySelector('small'); if (n) n.textContent = v.name; if (h) h.textContent = v.hint; }
-function render() {
-    const v = at(idx);
-    $('aiVcVpName').textContent = v.name; $('aiVcVpHint').textContent = v.hint;
-    $('aiVcVpCur').textContent = (v.id === aiLiveVoice) ? '✓ الصوت الحالي' : '';
-    setSide('aiVcVpPrevTxt', at(idx - 1)); setSide('aiVcVpNextTxt', at(idx + 1));
-    $('aiVcVpCount').textContent = (idx + 1) + ' / ' + VOICES.length;
-    ['aiVcVpName', 'aiVcVpHint'].forEach(function (id) { const e = $(id); e.classList.remove('vp-fade'); void e.offsetWidth; e.classList.add('vp-fade'); });
-}
-function setState(s) { const r = $('aiVcVp'); if (r) r.setAttribute('data-st', s); }
-function note(m) { const n = $('aiVcVpNote'); if (n) n.textContent = m || ''; }
-
-/* ---- توليد العيّنة: نفس محرك الـ TTS الموجود في التطبيق، وبديل مستقل لو مش متاح ---- */
-function pcmToWav(pcm, rate) {
-    const b = new ArrayBuffer(44 + pcm.length), v = new DataView(b);
-    const w = function (o, s) { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
-    w(0, 'RIFF'); v.setUint32(4, 36 + pcm.length, true); w(8, 'WAVE'); w(12, 'fmt ');
-    v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
-    v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
-    w(36, 'data'); v.setUint32(40, pcm.length, true); new Uint8Array(b, 44).set(pcm);
-    return b;
-}
-async function fallbackGen(voice, text) {
-    if (navigator.onLine === false) throw { code: 'offline' };
-    let last = { code: 'network' };
-    for (let attempt = 0; attempt < 3; attempt++) {
-        const ctx = consumeActiveAIKeyContext();
-        if (!ctx || !ctx.key) break;
-        for (const model of MODELS) {
-            let res;
-            try {
-                res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent?key=' + encodeURIComponent(ctx.key), {
-                    method: 'POST', headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ contents: [{ parts: [{ text: text || GREETING }] }], generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voice } } } } })
-                });
-            } catch (e) { last = { code: 'network' }; break; }
-            if (res.ok) {
-                let j = null; try { j = await res.json(); } catch (e) {}
-                const parts = j && j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts;
-                const inl = Array.isArray(parts) ? parts.map(function (p) { return p.inlineData || p.inline_data; }).find(function (d) { return d && d.data; }) : null;
-                if (inl) {
-                    const m = /rate=(\d+)/.exec(inl.mimeType || inl.mime_type || '');
-                    const bin = atob(inl.data), u = new Uint8Array(bin.length);
-                    for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
-                    return pcmToWav(u, m ? parseInt(m[1], 10) : 24000);
-                }
-                last = { code: 'empty' }; break;
-            }
-            const txt = (await res.text().catch(function () { return ''; })).toLowerCase();
-            if (res.status === 429 || res.status === 401 || res.status === 403) {
-                try { if (ctx.isDefault && ctx.index !== -1 && /resource_exhausted|quota|429|permission_denied|api key not valid/.test(txt)) markDefaultKeyExhaustedToday(ctx.index); } catch (e) {}
-                last = { code: 'quota' }; break;
-            }
-            if (res.status === 404) continue;
-            last = { code: 'http' }; break;
-        }
-    }
-    throw last;
-}
-async function genWav(voice) {
-    if (cache.has(voice)) return cache.get(voice).slice(0);
-    let wav = null;
-    if (typeof quranTtsGenerate === 'function') { try { wav = await quranTtsGenerate(GREETING, voice); } catch (e) { wav = null; } }
-    if (!wav) wav = await fallbackGen(voice);
-    cache.set(voice, wav);
-    return wav.slice(0);
-}
-
-/* ---- التشغيل وحركة الكرة مع مستوى الصوت ---- */
-function stopLoop() { if (raf) cancelAnimationFrame(raf); raf = 0; const o = $('aiVcVpOrb'); if (o) o.style.removeProperty('--vl'); }
-function stopAudio() {
-    token++; clearTimeout(timer);
-    if (src) { try { src.onended = null; src.stop(); } catch (e) {} try { src.disconnect(); } catch (e) {} src = null; }
-    stopLoop(); setState('idle');
-}
-function loop() {
-    if (!an) { raf = 0; return; }
-    if (!buf8 || buf8.length !== an.fftSize) buf8 = new Uint8Array(an.fftSize);
-    an.getByteTimeDomainData(buf8);
-    let s = 0; for (let i = 0; i < buf8.length; i++) { const x = (buf8[i] - 128) / 128; s += x * x; }
-    const lv = Math.min(1, Math.sqrt(s / buf8.length) * 3.2);
-    const o = $('aiVcVpOrb'); if (o) o.style.setProperty('--vl', (1 + lv * 0.2).toFixed(3));
-    raf = requestAnimationFrame(loop);
-}
-async function playWav(wav, my) {
-    const AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) throw { code: 'noaudio' };
-    actx = actx || new AC();
-    if (actx.state === 'suspended') { try { await actx.resume(); } catch (e) {} }
-    const ab = await new Promise(function (ok, no) { actx.decodeAudioData(wav, ok, no); });
-    if (my !== token) return;
-    src = actx.createBufferSource(); src.buffer = ab;
-    an = actx.createAnalyser(); an.fftSize = 512;
-    src.connect(an); an.connect(actx.destination);
-    src.onended = function () { if (my === token) { stopLoop(); setState('idle'); } };
-    src.start(); setState('speaking');
-    if (!raf) raf = requestAnimationFrame(loop);
-}
-function errMsg(e) {
-    const c = e && e.code;
-    if (c === 'offline') return 'مفيش نت — مش هقدر أسمّعك العيّنة، بس تقدر تختار الصوت عادي';
-    if (c === 'quota') return 'العيّنة مش متاحة دلوقتي (الحصة خلصت) — تقدر تختار الصوت عادي';
-    return 'تعذر تشغيل العيّنة — تقدر تختار الصوت عادي';
-}
-function preview() {
-    const v = at(idx), my = ++token;
-    if (src) { try { src.onended = null; src.stop(); } catch (e) {} src = null; }
-    stopLoop(); setState('loading'); note('');
-    genWav(v.id).then(function (w) { if (my !== token) return; return playWav(w, my); })
-        .catch(function (e) { if (my !== token) return; setState('error'); note(errMsg(e)); });
-}
-function go(d) {
-    idx = (idx + d + VOICES.length) % VOICES.length;
-    stopAudio(); note(''); render();
-    timer = setTimeout(preview, 320); // استنى لحظة عشان التنقل السريع ماينطقش كل الأصوات
-}
-
-/* ---- فتح/قفل الشيت: الميكروفون بيتكتم مؤقتًا عشان المساعد ماسمعش العيّنة ---- */
-window.openAIVcVoiceSheet = function () {
-    mount();
-    const o = $('aiVcVoiceSheetOverlay'); if (!o) return;
-    const cur = VOICES.findIndex(function (v) { return v.id === aiLiveVoice; });
-    idx = cur >= 0 ? cur : 0;
-    render(); note(''); setState('idle');
-    if (savedMute === null) { savedMute = aiLiveMicMuted; aiLiveMicMuted = true; }
-    try { stopAILivePlayback(); } catch (e) {}
-    o.classList.add('open');
-    clearTimeout(timer); timer = setTimeout(preview, 380);
-};
-window.closeAIVcVoiceSheet = function () {
-    const o = $('aiVcVoiceSheetOverlay');
-    stopAudio();
-    if (o) o.classList.remove('open');
-    if (savedMute !== null) { if (aiLiveCallActive) aiLiveMicMuted = savedMute; savedMute = null; }
-};
-window.aiTtsGenerate = async function (text, voice) {
-    if (typeof quranTtsGenerate === 'function') { try { return await quranTtsGenerate(text, voice); } catch (e) {} }
-    return fallbackGen(voice, text);
-};
-mount();
-})();
-</script>
 <style id="aiBatchFixCss">
-/* شاشة المكالمة نظيفة: السحب لتحت هو التصغير، فنشيل زرار التصغير ومقبض السحب (الزرار مخفي مش محذوف عشان التخطيط يفضل متوازن) */
-.ai-voice-call-drag-handle{display:none!important}
-.ai-vc-top .ai-vc-round:last-child{visibility:hidden!important;pointer-events:none!important}
 /* العناصر المضافة للشات ماتتضغطش لما الرسايل تكتر (كانت صور البحث بتتحول لسطر) */
 #aiChatMessages>*{flex-shrink:0}
 .ai-image-search-gallery{flex-shrink:0!important;min-height:min(58vw,370px)}
@@ -42257,7 +41146,11 @@ function aixRender(text) {
   var stash = [], keep = function (h) { stash.push(h); return '\u0000' + (stash.length - 1) + '\u0000'; };
   var s = String(text == null ? '' : text).replace(/\r\n?/g, '\n').replace(/\u0000/g, '');
   s = s.replace(/(^|\n)[ \t]*```([\w+#.-]*)[^\n]*\n([\s\S]*?)\n?[ \t]*```[ \t]*(?=\n|$)/g, function (m, pre, lang, code) { return pre + keep(aixBlock(lang.toLowerCase(), code)); });
-  s = s.replace(/(^|\n)[ \t]*```([\w+#.-]*)[^\n]*\n([\s\S]*)$/, function (m, pre, lang, code) { return pre + keep(aixCode(lang.toLowerCase(), code)); });
+  s = s.replace(/(^|\n)[ \t]*```([\w+#.-]*)[^\n]*\n([\s\S]*)$/, function (m, pre, lang, code) {
+    var l = lang.toLowerCase();
+    if (window.__aixStreaming && window.MASSR_CARDS && window.MASSR_CARDS.has(l)) return pre + keep('<p class="aix-note">' + (l === 'quiz' ? 'بجهّز الاختبار…' : 'بجهّز الكارت…') + '</p>');
+    return pre + keep(aixCode(l, code));
+  });
   s = s.replace(/(`+)([^`\n]+?)\1/g, function (m, b, c) { return keep('<code>' + aixEsc(c.trim()) + '</code>'); });
   s = s.replace(/\$\$([\s\S]+?)\$\$/g, function (m, t) { return keep(aixMath(t, true)); });
   s = s.replace(/\\\[([\s\S]+?)\\\]/g, function (m, t) { return keep(aixMath(t, true)); });
@@ -42270,6 +41163,7 @@ function aixRender(text) {
 }
 function aixPost(root) {
   if (!root || !root.querySelectorAll) return;
+  if (window.CoachQuiz) window.CoachQuiz.hydrate(root);
   var todo = [];
   Array.prototype.forEach.call(root.querySelectorAll('.aix-math:not([data-done])'), function (el) {
     var key = (el.classList.contains('aix-disp') ? 'D' : 'I') + el.getAttribute('data-tex');
@@ -42292,7 +41186,7 @@ function aixPost(root) {
 function aixSet(bubble, text) { bubble.classList.add('aix'); try { bubble.innerHTML = aixRender(text); aixPost(bubble); } catch (e) { bubble.innerHTML = linkifyAI(escapeHtmlAI(String(text))); } }
 function aixStream(bubble, text) {
   bubble._aixText = text; if (bubble._aixRaf) return;
-  bubble._aixRaf = requestAnimationFrame(function () { bubble._aixRaf = 0; aixSet(bubble, bubble._aixText); var m = document.getElementById('aiChatMessages'); if (m) m.scrollTop = m.scrollHeight; });
+  bubble._aixRaf = requestAnimationFrame(function () { bubble._aixRaf = 0; window.__aixStreaming = 1; try { aixSet(bubble, bubble._aixText); } finally { window.__aixStreaming = 0; } var m = document.getElementById('aiChatMessages'); if (m) m.scrollTop = m.scrollHeight; });
 }
 function aixFinal(bubble, text) { if (bubble._aixRaf) { cancelAnimationFrame(bubble._aixRaf); bubble._aixRaf = 0; } bubble._rawText = text; aixSet(bubble, text); }
 function aixCopy(text, btn) {
@@ -42358,7 +41252,6 @@ AIX_RULE += (window.MASSR_CARD_RULES || '');
 
   // نشاط الأدوات الحي: بيتسجّل اللي بيتنفّذ فعلًا (مش بس طلب المساعد)
   var _ex = window.executeAIFunctionCall;
-  var SKIP = /^(show_card|rename_chat|stop_speaking|voice_mic_mute|end_voice_call|start_voice_call|request_tools|get_current_datetime|calculate|undo_manage|copy_to_clipboard|text_stats|date_math|unit_convert|random_pick|project_switch)$/;
   function guardShort(name, args, res) {
     try {
       if (!res || typeof res !== 'object' || res.status === 'error') return res;
@@ -42371,11 +41264,7 @@ AIX_RULE += (window.MASSR_CARD_RULES || '');
     return res;
   }
   if (typeof _ex === 'function') window.executeAIFunctionCall = async function (name) {
-    var A = window.massrAct;
-    if (!A || SKIP.test(name)) { var r0 = await _ex.apply(this, arguments); return guardShort(name, arguments[1], r0); }
-    var h = null; try { h = A.toolStart(name, arguments[1]); } catch (e) { }
-    try { var res = await _ex.apply(this, arguments); try { A.toolEnd(h, res); } catch (e) { } return guardShort(name, arguments[1], res); }
-    catch (e) { try { A.toolEnd(h, { status: 'error', message: String((e && e.message) || e) }); } catch (x) { } throw e; }
+    var res = await _ex.apply(this, arguments); return guardShort(name, arguments[1], res);
   };
 })();
 /* AIX-RICH-END */
@@ -42416,27 +41305,16 @@ function aiLiveHush() {
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape') return;
     try {
-      if (typeof aiLiveCallActive !== 'undefined' && aiLiveCallActive) { if (aiLiveCallState === 'speaking') aiLiveHush(); return; }
+      if (typeof aiLiveCallActive !== 'undefined' && aiLiveCallActive) return; // coach/call.js
       var sb = document.getElementById('aiStopBtn'); if (sb && sb.offsetParent !== null) stopAIResponse();
     } catch (x) { }
   });
 })();
-/* الخطوة 4: أول ما تخرج من قسم المدرب والمكالمة شغالة، الأورب يبقى دايرة عايمة؛ ولما ترجع للمدرب تتفتح المكالمة تاني */
-(function(){
-  const _s=window.switchTab; if(typeof _s!=='function')return;
-  let autoMin=false;
-  window.switchTab=function(t){
-    const r=_s.apply(this,arguments);
-    try{
-      if(!aiLiveCallActive){autoMin=false;return r}
-      const onAI=(t==='ai-assistant');
-      if(!onAI&&!aiLiveCallMinimized){autoMin=true;minimizeAIVoiceCall()}
-      else if(onAI&&autoMin&&aiLiveCallMinimized){autoMin=false;restoreAIVoiceCall()}
-    }catch(e){}
-    return r;
-  };
-})();
-
 </script>
+<link rel="stylesheet" href="coach/call.css?v=1">
+<script src="coach/call.js?v=1" onerror="window.__coachCallFailed=1"></script>
+<script src="coach/live.js?v=1" onerror="window.__coachLiveFailed=1"></script>
+<script src="coach/activity.js?v=1" onerror="window.__coachActivityFailed=1"></script>
+<script src="coach/quiz.js?v=1" onerror="window.__coachQuizFailed=1"></script>
 </body>
 </html>

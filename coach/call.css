@@ -1,0 +1,147 @@
+/* coach/call.css — شكل المكالمة الصوتية مع «مدرب الإنتاجية»: الشاشة الكاملة، الكرة، الكرة العايمة، واختيار الصوت.
+   كل الحركة بـ transform و opacity بس (من غير blur ولا تغيير مقاسات) عشان تفضل ناعمة على الموبايل. */
+
+/* ===================== الكرة (نفسها في الشاشة الكبيرة والعايمة واختيار الصوت) ===================== */
+.co-orb{--vo1:#2dd4bf;--vo2:#0ea5e9;--vo3:#a5f3fc;--vod:#06323c;position:relative;width:100%;height:100%;border-radius:50%;display:block}
+.co-orb>span{position:absolute;inset:0;border-radius:50%;pointer-events:none;display:block}
+.co-orb>.co-halo{inset:-18%;opacity:.4;will-change:transform,opacity;background:radial-gradient(closest-side,transparent 58%,var(--vo1) 73%,transparent 100%)}
+.co-orb>.co-halo.b{opacity:.18;background:radial-gradient(closest-side,transparent 56%,var(--vo2) 75%,transparent 100%)}
+.co-orb>.co-core{overflow:hidden;isolation:isolate;will-change:transform;background:radial-gradient(circle at 50% 72%,var(--vo2) 0%,var(--vod) 76%);-webkit-mask-image:-webkit-radial-gradient(#fff,#000)}
+.co-core>span{position:absolute;inset:-18%;display:block;will-change:transform}
+.co-core>.co-sw::before{content:"";position:absolute;left:3%;top:20%;width:64%;height:64%;border-radius:50%;background:radial-gradient(closest-side,var(--vo1) 20%,transparent)}
+.co-core>.co-sw.s2::before{left:38%;top:4%;width:54%;height:54%;background:radial-gradient(closest-side,var(--vo3),transparent);opacity:.9}
+.co-core>.co-sw.s3::before{left:26%;top:44%;width:66%;height:66%;background:radial-gradient(closest-side,var(--vo2) 25%,transparent)}
+.co-core>.co-gloss{inset:0;border-radius:50%;will-change:auto;background:
+  radial-gradient(58% 40% at 36% 20%,rgba(255,255,255,.55),rgba(255,255,255,0) 70%),
+  radial-gradient(circle at 50% 50%,rgba(255,255,255,0) 52%,rgba(0,0,0,.34) 88%,rgba(255,255,255,.24) 99%,rgba(255,255,255,0) 100%)}
+.co-orb>.co-arc{inset:-9%;opacity:0;transition:opacity .25s;background:conic-gradient(from 0deg,transparent 0 62%,var(--vo3) 93%,transparent 100%);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px))}
+[data-state="connecting"] .co-arc,[data-state="thinking"] .co-arc,.co-orb.loading>.co-arc{opacity:1;animation:coSpin 1.05s linear infinite}
+.co-orb>.co-moff{inset:auto;left:50%;bottom:-4%;width:30%;height:30%;max-width:54px;max-height:54px;transform:translateX(-50%) scale(.6);opacity:0;display:flex;align-items:center;justify-content:center;background:#ef4444;color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.35);transition:opacity .2s,transform .25s cubic-bezier(.3,1.5,.6,1)}
+.co-orb>.co-moff svg{width:58%;height:58%}
+.co-muted .co-moff{opacity:1;transform:translateX(-50%) scale(1)}
+.co-muted .co-core,[data-state="idle"] .co-core{filter:saturate(.3) brightness(.72)}
+[data-state="idle"] .co-halo{visibility:hidden}
+@keyframes coSpin{to{transform:rotate(360deg)}}
+
+/* ===================== الشاشة الكاملة ===================== */
+.co-call{--s:min(56vw,32vh,250px);--co-bar:118px;position:fixed;inset:0;z-index:2000;display:none;direction:rtl;color:#fff;overflow:hidden;font-family:inherit;opacity:0;transition:opacity .26s ease;-webkit-tap-highlight-color:transparent}
+.co-call.on{display:block}
+.co-call.shown{opacity:1}
+.co-call,.co-voices{--vod:#06323c}
+.co-bg{position:absolute;inset:0;background:#060a12;background:radial-gradient(130% 78% at 50% 36%,color-mix(in srgb,var(--vod) 92%,#000) 0%,#070b14 58%,#04060b 100%)}
+.co-shell{position:absolute;inset:0;display:flex;flex-direction:column;padding:max(10px,env(safe-area-inset-top)) 0 var(--co-bar) 0;touch-action:none;transform:translateY(22px) scale(.975);transition:transform .38s cubic-bezier(.22,1,.36,1),opacity .24s}
+.co-call.shown .co-shell{transform:none}
+.co-call.morph .co-shell{transform:none;transition:none}
+.co-call.dragging .co-shell,.co-call.dragging .co-bg{transition:none}
+.co-call.morph .co-bigorb{visibility:hidden}
+.co-top{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;gap:8px;padding:0 14px;min-height:54px;flex-shrink:0}
+.co-ib{width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.07);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;transition:transform .15s,background .2s;font:inherit}
+.co-ib:active{transform:scale(.9);background:rgba(255,255,255,.16)}
+.co-title{text-align:center;min-width:0;line-height:1.35}
+.co-title b{display:block;font-size:1rem;font-weight:900;letter-spacing:.1px}
+.co-sub{display:inline-flex;align-items:center;gap:7px;font-size:.74rem;color:rgba(255,255,255,.62)}
+.co-sub bdi{font-variant-numeric:tabular-nums}
+.co-dot{width:7px;height:7px;border-radius:50%;background:#34d399;flex-shrink:0;animation:coBlink 1.8s ease-in-out infinite}
+[data-state="connecting"] .co-dot,[data-state="thinking"] .co-dot{background:#fbbf24;animation-duration:.9s}
+[data-state="idle"] .co-dot{background:#f87171;animation:none}
+.co-muted .co-dot{background:#f87171}
+@keyframes coBlink{50%{opacity:.35}}
+.co-stage{flex:1;position:relative;min-height:0}
+.co-bigorb{position:absolute;left:50%;top:38%;width:var(--s);height:var(--s);margin:calc(var(--s) / -2) 0 0 calc(var(--s) / -2);transition:transform .5s cubic-bezier(.22,1,.36,1)}
+.co-call.has-caps .co-bigorb{transform:translateY(calc(var(--s) * -.28)) scale(.66)}
+.co-below{position:absolute;left:0;right:0;bottom:4px;top:calc(38% + var(--s) * .5 + 22px);display:flex;flex-direction:column;align-items:center;gap:6px;padding:0 22px;text-align:center;transition:top .5s cubic-bezier(.22,1,.36,1)}
+.co-call.has-caps .co-below{top:calc(38% + var(--s) * .07 + 10px)}
+.co-status{font-size:1.06rem;font-weight:900;line-height:1.5;flex-shrink:0}
+.co-hint{font-size:.78rem;color:rgba(255,255,255,.55);line-height:1.6;flex-shrink:0;max-width:34ch}
+.co-hint:empty{display:none}
+.co-call.has-caps .co-status{font-size:.82rem;color:rgba(255,255,255,.6);font-weight:800}
+.co-call.has-caps[data-state="listening"] .co-hint,.co-call.has-caps[data-state="speaking"] .co-hint{display:none}
+.co-caps{flex:1;min-height:0;width:100%;max-width:520px;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;display:none;flex-direction:column;gap:10px;padding:14px 2px 6px;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 22px);mask-image:linear-gradient(180deg,transparent 0,#000 22px);scrollbar-width:none}
+.co-caps::-webkit-scrollbar{display:none}
+.co-call.has-caps .co-caps{display:flex}
+.co-caps>:first-child{margin-top:auto}
+.co-cap-user{margin:0;color:rgba(255,255,255,.56);font-size:.9rem;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere}
+.co-cap-bot{margin:0;color:#fff;font-size:1.1rem;line-height:1.9;font-weight:600;white-space:pre-wrap;overflow-wrap:anywhere}
+.co-cap-user:empty,.co-cap-bot:empty{display:none}
+.co-sent{display:none;flex-shrink:0;align-items:center;gap:8px;max-width:100%;padding:7px 12px 7px 8px;border-radius:14px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.14);font-size:.76rem;line-height:1.4;animation:coRise .35s cubic-bezier(.22,1,.36,1)}
+.co-sent.on{display:flex}
+.co-sent img{width:34px;height:34px;border-radius:9px;object-fit:cover;flex-shrink:0}
+.co-sent i{width:34px;height:34px;border-radius:9px;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:.62rem;font-weight:900;flex-shrink:0}
+.co-sent span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right}
+@keyframes coRise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.co-chip{flex-shrink:0;display:none;align-items:center;gap:8px;padding:10px 20px;border-radius:99px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.1);color:#fff;font:inherit;font-size:.84rem;font-weight:800;cursor:pointer;transition:transform .15s,background .2s;animation:coRise .3s cubic-bezier(.22,1,.36,1)}
+.co-chip:active{transform:scale(.94);background:rgba(255,255,255,.2)}
+.co-call[data-state="speaking"] .co-hush{display:inline-flex}
+.co-call[data-state="idle"] .co-retry{display:inline-flex}
+
+/* ===================== شريط الكتابة أثناء المكالمة ===================== */
+html body.ai-in-call #aiThinkingBtn,html body.ai-in-call #aiRequestCounter,html body.ai-in-call .ai-chat-footer-note{display:none!important}
+html body.ai-in-call .ai-chat-input-row #aiMicBtn,html body.ai-in-call .ai-chat-input-row #aiVoiceCallBtn{display:flex!important;align-items:center;justify-content:center;width:44px;height:44px;min-width:44px;border-radius:50%;border:0;padding:0;transition:transform .15s,background .25s}
+html body.ai-in-call .ai-chat-input-row #aiMicBtn{background:var(--input-bg)!important;color:var(--text-primary)}
+html body.ai-in-call .ai-chat-input-row #aiMicBtn.vc-muted{background:#ef4444!important;color:#fff}
+html body.ai-in-call .ai-chat-input-row #aiVoiceCallBtn{background:#ef4444!important;color:#fff!important;box-shadow:0 6px 18px rgba(239,68,68,.4)!important}
+html body.ai-in-call .ai-chat-input-row.has-text #aiChatSendBtn{display:flex!important}
+html body.ai-vc-big #aiChatBottomBar{z-index:2001}
+html body.ai-vc-big .ai-chat-input-row{background:rgba(255,255,255,.075)!important;border:1px solid rgba(255,255,255,.13)!important;box-shadow:none!important;border-radius:28px}
+html body.ai-vc-big .ai-chat-input-row input#aiChatInput{color:#fff!important;background:transparent!important;caret-color:#fff}
+html body.ai-vc-big .ai-chat-input-row input#aiChatInput::placeholder{color:rgba(255,255,255,.48)!important;opacity:1}
+html body.ai-vc-big .ai-chat-input-row .ai-chat-attach-btn{color:#fff!important;background:rgba(255,255,255,.1)!important;border-radius:50%}
+html body.ai-vc-big .ai-chat-input-row #aiMicBtn{background:rgba(255,255,255,.12)!important;color:#fff}
+html body.ai-vc-big .ai-chat-input-row #aiMicBtn.vc-muted{background:#fff!important;color:#111}
+html body.ai-vc-big #aiJumpLatest,html body.ai-vc-big #aiProjChip,html body.ai-vc-big #aiEditBar{display:none!important}
+
+/* ===================== الكرة العايمة ===================== */
+.co-float{position:fixed;left:0;top:0;z-index:100000;width:68px;height:68px;display:none;touch-action:none;cursor:grab;will-change:transform;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;outline:none}
+.co-float.on{display:block}
+.co-float::before{content:"";position:absolute;inset:6px;border-radius:50%;box-shadow:0 12px 30px rgba(0,0,0,.34)}
+.co-float:focus-visible .co-core{outline:3px solid #fff;outline-offset:2px}
+.co-float .co-orb{transition:opacity .35s}
+.co-float.tucked .co-orb{opacity:.78}
+.co-float.solid{z-index:100000;pointer-events:none}
+.co-chev{position:absolute;top:50%;width:18px;height:34px;margin-top:-17px;display:flex;align-items:center;justify-content:center;border-radius:12px;background:rgba(10,16,24,.62);color:#fff;opacity:0;pointer-events:none;transition:opacity .3s;direction:ltr}
+.co-chev svg{width:14px;height:14px}
+.co-float[data-side="l"] .co-chev{right:5px}
+.co-float[data-side="r"] .co-chev{left:5px;transform:scaleX(-1)}
+.co-float.tucked .co-chev{opacity:1}
+
+.co-pill{position:fixed;left:0;top:0;z-index:100001;width:min(312px,calc(100vw - 16px));direction:rtl;color:#fff;background:#111723;background:color-mix(in srgb,#111723 96%,transparent);border:1px solid rgba(255,255,255,.12);border-radius:22px;box-shadow:0 18px 50px rgba(0,0,0,.45);padding:10px 8px 8px;opacity:0;visibility:hidden;transform:scale(.82);transition:opacity .18s,transform .26s cubic-bezier(.25,1.35,.5,1),visibility 0s .2s}
+.co-pill.on{opacity:1;visibility:visible;transform:none;transition:opacity .18s,transform .26s cubic-bezier(.25,1.35,.5,1)}
+.co-pill-h{display:flex;align-items:center;gap:8px;padding:0 8px 8px;font-size:.78rem;color:rgba(255,255,255,.72)}
+.co-pill-h span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.co-pill-h bdi{font-variant-numeric:tabular-nums;font-weight:800;color:#fff}
+.co-pill-b{display:grid;grid-template-columns:repeat(5,1fr);gap:2px}
+.co-pill button{display:flex;flex-direction:column;align-items:center;gap:5px;padding:4px 0;border:0;background:none;color:#fff;font:inherit;font-size:.64rem;font-weight:700;cursor:pointer}
+.co-pill button i{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.1);font-style:normal;transition:transform .15s,background .2s}
+.co-pill button:active i{transform:scale(.88)}
+.co-pill button:disabled{opacity:.36;cursor:default}
+.co-pill button.active i{background:#fff;color:#111723}
+.co-pill button.end i{background:#ef4444}
+
+/* ===================== اختيار صوت المدرب ===================== */
+.co-voices{--s:min(40vw,22vh,168px);position:fixed;inset:0;z-index:100002;display:none;flex-direction:column;align-items:center;direction:rtl;color:#fff;padding:max(10px,env(safe-area-inset-top)) 0 max(16px,env(safe-area-inset-bottom));opacity:0;transform:translateY(30px);transition:opacity .24s,transform .34s cubic-bezier(.22,1,.36,1);overflow:hidden;font-family:inherit;-webkit-tap-highlight-color:transparent}
+.co-voices.on{display:flex}
+.co-voices.shown{opacity:1;transform:none}
+.co-voices .co-bg{z-index:-1;transition:background .3s}
+.co-vtop{width:100%;max-width:520px;display:grid;grid-template-columns:48px 1fr 48px;align-items:center;padding:0 14px;min-height:54px}
+.co-vtop b{text-align:center;font-size:1.05rem;font-weight:900}
+.co-vsub{margin:2px 20px 0;font-size:.76rem;color:rgba(255,255,255,.55);text-align:center}
+.co-vstage{position:relative;width:100%;flex:1;min-height:calc(var(--s) * 1.35);touch-action:pan-y;cursor:grab;direction:ltr}
+.co-vitem{position:absolute;left:50%;top:50%;width:var(--s);height:var(--s);margin:calc(var(--s) / -2) 0 0 calc(var(--s) / -2);will-change:transform,opacity;border:0;background:none;padding:0;cursor:pointer;border-radius:50%}
+.co-vname{text-align:center;min-height:62px}
+.co-vname b{display:block;font-size:1.45rem;font-weight:900;line-height:1.5}
+.co-vname small{display:block;font-size:.82rem;color:rgba(255,255,255,.6)}
+.co-vname.swap{animation:coRise .3s cubic-bezier(.22,1,.36,1)}
+.co-vnote{min-height:22px;margin:4px 24px 0;font-size:.74rem;color:#fcd34d;text-align:center}
+.co-vprog{display:flex;align-items:center;gap:10px;width:min(300px,78vw);margin:6px 0 16px;font-size:.72rem;color:rgba(255,255,255,.55);direction:rtl}
+.co-vprog div{flex:1;height:4px;border-radius:4px;background:rgba(255,255,255,.13);position:relative;overflow:hidden}
+.co-vprog div i{position:absolute;top:0;right:0;bottom:0;width:100%;border-radius:4px;background:#fff;transform-origin:right center}
+.co-vprog bdi{font-variant-numeric:tabular-nums}
+.co-vactions{display:flex;gap:10px;width:min(360px,calc(100% - 32px))}
+.co-vplay{width:56px;height:56px;flex-shrink:0;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.09);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.co-vuse{flex:1;height:56px;border-radius:99px;border:0;background:#fff;color:#0b1220;font:inherit;font-size:1rem;font-weight:900;cursor:pointer;transition:transform .15s}
+.co-vuse:active,.co-vplay:active{transform:scale(.95)}
+.co-vuse.current{background:rgba(255,255,255,.14);color:#fff}
+
+html.dev-desktop .co-call{--s:min(26vw,34vh,280px)}
+@media (max-height:620px){.co-call{--s:min(44vw,26vh,180px)}.co-bigorb{top:34%}.co-below{top:calc(34% + var(--s) * .5 + 14px)}.co-call.has-caps .co-below{top:calc(34% + var(--s) * .05 + 6px)}}
+@media (prefers-reduced-motion:reduce){.co-call,.co-shell,.co-bigorb,.co-below,.co-voices,.co-pill{transition-duration:.01s!important}.co-dot,.co-arc{animation-duration:3s!important}}
