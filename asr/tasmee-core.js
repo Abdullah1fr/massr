@@ -115,26 +115,30 @@
   // ---------------- اللي اتسمع ----------------
   // أوفلاين: كل تحليل بيستبدل الجزء الأحدث من الكلام (النوافذ متداخلة فمفيش تكرار)
   class PhStream {
-    constructor() { this.ch = []; this.cut = -1; }
-    feed(script, times, winStart, first) {
+    constructor() { this.ch = []; this.cut = -1; this.rev = 0; }
+    // probs: احتمال النموذج لكل رمز (0..1). rev بيزيد مع كل تحليل جديد، عشان المراجعة تعرف إن النظرة التانية على تحليل تاني فعلًا
+    feed(script, times, winStart, first, probs) {
+      this.rev++;
       const from = first ? -1 : winStart + 0.45;
       while (this.ch.length && this.ch[this.ch.length - 1].t >= from) this.ch.pop();
-      for (let i = 0; i < script.length; i++) { const t = winStart + times[i]; if (t >= from) this.ch.push({ c: script[i], t }); }
+      for (let i = 0; i < script.length; i++) { const t = winStart + times[i]; if (t >= from) this.ch.push({ c: script[i], t, p: probs && typeof probs[i] === 'number' ? probs[i] : NaN }); }
       const old = winStart - 30; let k = 0; while (k < this.ch.length && this.ch[k].t < old) k++; if (k) this.ch.splice(0, k);
     }
     // all=true: آخر كلام كله (للبحث)، وإلا اللي لسه ما اتحسبش بس
     heard(now, all, sec) {
-      let sk = '', raw = '', last = ''; const key = [], ri = [];
+      let sk = '', raw = '', last = ''; const key = [], ri = [], pk = [], rp = [];
       const from = Math.max(now - (sec || 9), 0);
       for (const x of this.ch) {
         if (x.t < from || (!all && x.t <= this.cut)) continue;
-        raw += x.c;
+        raw += x.c; rp.push(x.p);
         const m = phMap(x.c);
         if (!m) continue;
-        if (m === last) { key[key.length - 1] = x.t; continue; }
-        sk += m; key.push(x.t); ri.push(raw.length - 1); last = m;
+        if (m === last) { key[key.length - 1] = x.t; pk[pk.length - 1] = Math.min(pk[pk.length - 1], x.p); continue; }
+        sk += m; key.push(x.t); ri.push(raw.length - 1); pk.push(x.p); last = m;
       }
-      return { sk, raw, key, ri };
+      // pk: ثقة كل حرف في sk (الأقل لو اتكرر). rp: ثقة كل رمز في raw (بالحركات). null لو النموذج ما بعتش احتمالات
+      const known = rp.every(p => p === p);
+      return { sk, raw, key, ri, pk: known ? pk : null, rp: known ? rp : null, rev: this.rev };
     }
     consume(k) { this.cut = Math.max(this.cut, k + 0.04); }
     between(a, b) { let s = ''; for (const x of this.ch) if (x.t >= a && x.t <= b) s += x.c; return s; }
@@ -143,17 +147,23 @@
   }
   // أونلاين: قايمة كلمات (النهائية ثابتة، والمؤقتة بتتغير)
   class ArStream {
-    constructor() { this.done = []; this.live = []; this.cut = -1; }
-    set(finals, interim) { if (finals && finals.length) for (const t of finals) this.done.push(t); this.live = interim || []; }
+    constructor() { this.done = []; this.dconf = []; this.live = []; this.cut = -1; this.rev = 0; }
+    // confs: ثقة المتعرّف على الكلام في كل كلمة نهائية (لو بيقولها). من غيرها مفيش حكم دقيق
+    set(finals, interim, confs) {
+      this.rev++;
+      if (finals && finals.length) finals.forEach((t, k) => { this.done.push(t); const c = confs && confs[k]; this.dconf.push(typeof c === 'number' && c > 0 ? c : NaN); });
+      this.live = interim || [];
+    }
     // finalOnly: الكلمات النهائية بس (المؤقتة بتتغير فمينفعش نحكم عليها حكم دقيق)
     heard(_now, all, _sec, finalOnly) {
       const toks = finalOnly ? this.done : this.done.concat(this.live);
-      let sk = '', last = ''; const key = [], ri = [];
+      let sk = '', last = ''; const key = [], ri = [], pk = [];
       for (let i = Math.max(0, toks.length - 24); i < toks.length; i++) {
         if (!all && i <= this.cut) continue;
-        for (const c of arToken(toks[i])) { if (c === last) { key[key.length - 1] = i; continue; } sk += c; key.push(i); ri.push(sk.length - 1); last = c; }
+        const cf = i < this.done.length ? this.dconf[i] : NaN;
+        for (const c of arToken(toks[i])) { if (c === last) { key[key.length - 1] = i; pk[pk.length - 1] = Math.min(pk[pk.length - 1], cf); continue; } sk += c; key.push(i); ri.push(sk.length - 1); pk.push(cf); last = c; }
       }
-      return { sk, raw: sk, key, ri };
+      return { sk, raw: sk, key, ri, pk: pk.every(p => p === p) ? pk : null, rp: null, rev: this.rev };
     }
     consume(k) { this.cut = Math.max(this.cut, k); }
     between(a, b) { const t = this.done.concat(this.live); let s = ''; for (let i = Math.max(0, Math.ceil(a)); i <= Math.min(t.length - 1, Math.floor(b)); i++) s += arToken(t[i]); return s; }
@@ -163,7 +173,7 @@
   function cap(h, n) {
     if (h.sk.length <= n) return h;
     const d = h.sk.length - n;
-    return { sk: h.sk.slice(d), raw: h.raw, key: h.key.slice(d), ri: h.ri.slice(d) };
+    return Object.assign({}, h, { sk: h.sk.slice(d), key: h.key.slice(d), ri: h.ri.slice(d), pk: h.pk && h.pk.slice(d) });
   }
 
   // ---------------- المحاذاة ----------------
@@ -285,12 +295,21 @@
     }
     return cut;
   }
-  function dropHead(h, n) { return n <= 0 ? h : { sk: h.sk.slice(n), raw: h.raw, key: h.key.slice(n), ri: h.ri.slice(n) }; }
+  function dropHead(h, n) { return n <= 0 ? h : Object.assign({}, h, { sk: h.sk.slice(n), key: h.key.slice(n), ri: h.ri.slice(n), pk: h.pk && h.pk.slice(n) }); }
 
   // ---------------- المتتبّع ----------------
   // حالة الكلمة
   const NONE = 0, OK = 1, RED = 2, FIXED = 3, HINT = 4;
   const TH = { ph: { ok: 0.62, red: 0.5 }, ar: { ok: 0.72, red: 0.66 } };
+  // الحكم الدقيق (المراجعة) ما بيحكمش بغلط غير لما السمع واثق من اللي سمعه.
+  // أوفلاين = احتمالات النموذج لكل رمز. أونلاين = ثقة المتعرّف على الكلام (ساعات مش بيقولها، وساعتها مفيش حكم دقيق).
+  // dev: الحرف/الحركة المختلفة نفسها (دليل الغلطة)، word: متوسط الكلمة وأقل رمز فيها
+  const CONF = { ph: { dev: 0.85, word: 0.85, min: 0.55 }, ar: { dev: 0.85, word: 0.85, min: 0.85 } };
+  function confOf(arr, lo, hi) {
+    let s = 0, m = 1, n = 0;
+    for (let k = Math.max(0, lo); k <= hi && k < arr.length; k++) { s += arr[k]; n++; if (arr[k] < m) m = arr[k]; }
+    return { mean: n ? s / n : 0, min: n ? m : 0, n };
+  }
   class Tracker {
     constructor(ref, opt) {
       this.ref = ref; this.mode = (opt && opt.mode) || 'train';
@@ -298,6 +317,7 @@
       const sv = opt && opt.strict; this.strict = sv === false || sv === 0 ? 0 : sv === 1 ? 1 : 2;
       this.why = new Map(); // كلمة ← نوع الغلطة: letter / vowel / extra / end / skip / wrong
       this.fin = new Set(); // كلمات اتفحصت بالحكم الدقيق خلاص (مرة واحدة لكل كلمة)
+      this.susp = new Map(); // كلمة ← { kind, rev }: اتشكّ فيها مرة، لسه مستنية نظرة تانية على تحليل تاني تأكّد
       this.anch = new Map(); // كلمة ← وقت/رقم آخر حرف مسموع اتحسبت عليه (علشان المراجعة تفحص نفس الصوت مش آية شبيهة)
       this.st = new Uint8Array(ref.words.length); this.ever = new Set(); this.hinted = new Set();
       this.ayS = new Map(); this.ayE = new Map();
@@ -310,7 +330,7 @@
       this.pend = null; this.ign = 0; this.progress = -99; this.tick = this.tick || 0;
     }
     // إعادة من آية: اللي بعدها يتنسي
-    restart(i) { for (let k = i; k < this.n; k++) { this.st[k] = NONE; this.ever.delete(k); this.hinted.delete(k); this.why.delete(k); this.fin.delete(k); this.anch.delete(k); } this.jump(i, true); }
+    restart(i) { for (let k = i; k < this.n; k++) { this.st[k] = NONE; this.ever.delete(k); this.hinted.delete(k); this.why.delete(k); this.fin.delete(k); this.susp.delete(k); this.anch.delete(k); } this.jump(i, true); }
     len(i) { const w = this.ref.words[i]; return w.sb - w.sa; }
     set(i, v, changed, kind) {
       const o = this.st[i];
@@ -346,27 +366,38 @@
       const sp = this.span(i, r, h);
       if (!sp) return null;
       const { matched, lo, hi, subs } = sp;
+      const T = CONF[ref.kind], dev = s => !!h.pk && h.pk[s.hc] >= T.dev; // النموذج واثق إنه سمع الحرف المختلف ده
       const one = subs.length === 1 ? subs[0] : null;
       // 1) أول حرف مبدّل بحرف تاني من حروف الالتصاق (فاصبر/واصبر، تستعجلون/يستعجلون)
-      if (one && one.p === w.sa && matched >= len - 1 && (len >= 3 || ph) && PFX.indexOf(ref.sk[one.p]) >= 0 && PFX.indexOf(h.sk[one.hc]) >= 0) return { kind: 'letter' };
+      if (one && one.p === w.sa && matched >= len - 1 && (len >= 3 || ph) && PFX.indexOf(ref.sk[one.p]) >= 0 && PFX.indexOf(h.sk[one.hc]) >= 0 && dev(one)) return { kind: 'letter' };
       // 2) حرفين متقاربين في المخرج (س/ص، ت/ط...). الأوفلاين بس: التعرف الأونلاين بيكتب بالإملاء المعتاد مش بالنطق
-      if (ph && one && len >= 3 && matched >= len - 1 && PAIRS.has(ref.sk[one.p] + h.sk[one.hc])) return { kind: 'letter' };
+      if (ph && one && len >= 3 && matched >= len - 1 && PAIRS.has(ref.sk[one.p] + h.sk[one.hc]) && dev(one)) return { kind: 'letter' };
       // 3) حركة غير الحركة (ذَنوب/ذُنوب، إدبار/أدبار): الأوفلاين بس لأن النموذج بيسمع الحركات
-      if (ph && this.strict >= 2 && !subs.length && w.full && this.vowelDiff(w, h, lo, hi)) return { kind: 'vowel' };
+      if (ph && this.strict >= 2 && !subs.length && w.full && this.vowelDiff(w, h, lo, hi, T)) return { kind: 'vowel' };
       // 4) آخر كلمة في الآية: أي حرف مبدّل فيها يتحسب (حكيم/حليم، عليم/عظيم)
       // (الأونلاين: س/ص وأمثالها مبتتحسبش لأن التعرف بيكتب الكلمة بإملائها المعتاد مش بنطقها)
       const hard = ph ? subs : subs.filter(s => !PAIRS.has(ref.sk[s.p] + h.sk[s.hc]));
-      if (this.ayE.get(w.ay) === i && len >= 4 && hard.length >= 1 && matched >= len - 2) return { kind: 'end' };
+      if (this.ayE.get(w.ay) === i && len >= 4 && hard.some(dev) && matched >= len - 2) return { kind: 'end' };
       // 5) أوفلاين: حروف المد بتقوّي التطابق فنفحص الحروف من غيرها (للموقنين/للسائلين)
       if (ph && len >= 4) {
         const rc = noAlef(ref.sk.slice(w.sa, w.sb)), hc = noAlef(h.sk.slice(lo, hi + 1));
-        if (rc.length >= 3 && 1 - editDist(rc, hc) / Math.max(rc.length, hc.length) < 0.67) return { kind: 'wrong' };
+        if (rc.length >= 3 && 1 - editDist(rc, hc) / Math.max(rc.length, hc.length) < 0.67 && this.sure(h, lo, hi)) return { kind: 'wrong' };
       }
       return null;
     }
-    vowelDiff(w, h, lo, hi) {
+    // هل السمع واثق من حروف h.sk من lo لـhi؟ (ثقة مش معروفة = لأ)
+    sure(h, lo, hi) {
+      if (!h.pk) return false;
+      const c = confOf(h.pk, lo, hi), T = CONF[this.ref.kind];
+      return c.n > 0 && c.mean >= T.word && c.min >= T.min;
+    }
+    vowelDiff(w, h, lo, hi, T) {
       const a = h.ri[lo], b = hi + 1 < h.ri.length ? h.ri[hi + 1] : h.raw.length;
-      if (a === undefined) return false;
+      if (a === undefined || !h.rp) return false;
+      // كل الحركات المسموعة في الكلمة لازم النموذج يكون واثق منها (هو أكتر حاجة بتتلخبط)
+      let nv = 0;
+      for (let k = a; k < b; k++) if (SHORT_V[h.raw.charCodeAt(k)]) { nv++; if (h.rp[k] < T.dev) return false; }
+      if (!nv) return false;
       const A = consVowels(w.full), B = consVowels(phFull(h.raw.slice(a, b)));
       if (A.length !== B.length || A.length < 2) return false;
       for (let k = 0; k < A.length; k++) if (A[k].c !== B[k].c) return false;
@@ -380,6 +411,7 @@
       if (!a || !b || !this.good(a) || !this.good(b)) return false;
       const ref = this.ref, k = ref.words[i].sa - r.base;
       if (k <= r.start - r.base || k >= r.end - r.base || r.ins[k] < EXTRA_MIN[ref.kind]) return false;
+      if (!this.sure(h, r.insLo[k], r.insHi[k])) return false;
       const x = h.sk.slice(r.insLo[k], r.insHi[k] + 1);
       const f = fit(x, ref.sk, ref.words[Math.max(0, i - 2)].sa, ref.words[Math.min(this.n - 1, i + 1)].sb);
       return f.q < 0.8;
@@ -411,11 +443,15 @@
         // الدليل مكتمل؟ فيه كلام اتسمع بعد الكلمة (وثبت)، أو القارئ سكت
         const after = sp.hi < h.sk.length - 1 && (!ph || lastT === undefined || h.key[sp.hi] <= lastT - 0.45);
         if (!after && !settled) continue;
-        this.fin.add(i);
         let kind = null;
         if (this.extraBefore(i, r, h, byI)) kind = 'extra';
         else { const vd = this.verdict(i, r, h); if (vd) kind = vd.kind; }
-        if (kind) { this.st[i] = RED; this.ever.add(i); this.why.set(i, kind); out.changed.push(i); }
+        if (!kind) { this.fin.add(i); this.susp.delete(i); continue; }
+        // غلطة محتملة: ما نعلّمهاش من أول نظرة. لازم تتكرر على تحليل تاني للصوت (غير لو القارئ سكت، فمفيش تحليل تاني جاي)
+        const sus = this.susp.get(i);
+        if (!settled && !(sus && sus.kind === kind && sus.rev < h.rev)) { if (!sus || sus.kind !== kind) this.susp.set(i, { kind, rev: h.rev }); continue; }
+        this.fin.add(i); this.susp.delete(i);
+        this.st[i] = RED; this.ever.add(i); this.why.set(i, kind); out.changed.push(i);
       }
       return out;
     }

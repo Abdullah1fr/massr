@@ -4,7 +4,7 @@
    - طلبات الذكاء الاصطناعي ويوتيوب وفايربيز والسيرفرات التانية مابنلمسهاش، ما عدا مكتبات Firebase نفسها (ملفات JS ثابتة النسخة في الرابط) فبتتخزّن عشان الحساب يفتح أوفلاين.
    - إشعارات وهو مقفول: Web Push (سيرفر صغير بيصحّي الـ worker) + الجدول متخزّن في IndexedDB.
    لو رفعت نسخة جديدة وعايزها فورًا: غيّر رقم VERSION. */
-const VERSION = 'v80';
+const VERSION = 'v81';
 const CACHE = 'prod-platform-' + VERSION;
 /* حزمة التسميع الأوفلاين: بتحمّلها الصفحة لما المستخدم يطلبها. اسمها ثابت عشان ماتتحمّلش تاني مع تحديثات التطبيق */
 const ASR_PACK = 'tasmee-pack-v1';
@@ -64,6 +64,8 @@ self.addEventListener('fetch', e => {
     })());
     return;
   }
+  /* صفحة اختبار جودة التسميع (asr/eval/): أداة منفصلة، من النت دايمًا (مش بنرجّع لها index.html ولا نخزّنها) */
+  if (sameOrigin && /\/asr\/eval\//.test(url.pathname)) return;
   if (req.mode === 'navigate') {
     e.respondWith((async () => {
       const cache = await caches.open(CACHE);

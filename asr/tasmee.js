@@ -130,9 +130,9 @@
     let alive = false, rec = null, timer = 0, quiet = 0, dog = 0, errors = 0, netErrors = 0, lastEvent = 0, interim = [];
     const stream = new C.ArStream();
     const split = s => String(s || '').trim().split(/\s+/).filter(Boolean);
-    function push(finals, live) {
+    function push(finals, live, confs) {
       interim = live;
-      stream.set(finals, live);
+      stream.set(finals, live, confs);
       h.heard(!live.length);
       clearTimeout(quiet);
       if (live.length) quiet = setTimeout(() => { if (alive) h.heard(true); }, 1500); // سكت
@@ -163,7 +163,7 @@
       r.onresult = ev => {
         if (!mine()) return;
         lastEvent = Date.now(); errors = netErrors = 0; h.voice(true);
-        const finals = [], live = [];
+        const finals = [], live = [], confs = []; // confs: ثقة المتعرّف في كل كلمة نهائية (الحكم الدقيق بيحتاجها)
         for (let i = 0; i < ev.results.length; i++) {
           if (done[i]) continue;
           const res = ev.results[i];
@@ -171,9 +171,9 @@
           // كروم أندرويد ساعات بيرجّع النتيجة تراكمية (فيها اللي قبلها)
           const prev = i ? ((ev.results[i - 1][0] && ev.results[i - 1][0].transcript) || '').trim() : '';
           if (prev && (text + ' ').indexOf(prev + ' ') === 0) text = text.slice(prev.length).trim();
-          if (res.isFinal) { done[i] = true; finals.push.apply(finals, split(text)); } else live.push.apply(live, split(text));
+          if (res.isFinal) { done[i] = true; const toks = split(text), cf = res[0] && res[0].confidence; finals.push.apply(finals, toks); toks.forEach(() => confs.push(cf)); } else live.push.apply(live, split(text));
         }
-        push(finals, live);
+        push(finals, live, confs);
       };
       r.onerror = ev => {
         if (!mine()) return;
@@ -344,7 +344,7 @@
           const r = await ask({ type: 'run', audio }, [audio.buffer]);
           if (!alive) return;
           fails = 0;
-          stream.feed(r.script, r.times, a / SR, first); first = false;
+          stream.feed(r.script, r.times, a / SR, first, r.probs); first = false;
           h.heard(settled(), sec);
         }
       } catch (e) {

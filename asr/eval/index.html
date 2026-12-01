@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>اختبار جودة التسميع</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&family=Amiri+Quran&display=swap" rel="stylesheet">
+<style>
+:root{--bg-main:#060911;--card-bg:#0f1626;--card-border:rgba(255,176,32,.14);--text-primary:#f5f7fb;--text-secondary:#7c88a8;--accent:#ffb020;--accent-dark:#d99000;--danger:#ff5c5c;--warning:#ffb020;--success:#2fd18b;--input-bg:#0a0f1c;--btn-text:#17110a;--shadow-sm:0 4px 12px rgba(0,0,0,.32);--radius-lg:22px;--radius-md:14px;--radius-sm:10px}
+[data-theme="light"]{--bg-main:#e4d9ae;--card-bg:#f8f1d9;--card-border:rgba(90,74,30,.14);--text-primary:#3a3220;--text-secondary:#7a7052;--accent:#2f8f78;--accent-dark:#1f6e5c;--input-bg:#eee1b8;--btn-text:#fff;--danger:#d1423a;--warning:#d99000;--success:#2f8f78;--shadow-sm:0 4px 10px rgba(60,48,10,.10)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg-main);color:var(--text-primary);font-family:'Tajawal',system-ui,sans-serif;font-size:16px;line-height:1.6}
+.wrap{max-width:640px;margin:0 auto;padding:16px 16px calc(40px + env(safe-area-inset-bottom))}
+h1{font-size:20px;margin:6px 0 4px;font-weight:800}
+h2{font-size:17px;margin:0 0 6px;font-weight:800}
+.sub{color:var(--text-secondary);font-size:14px;margin:0 0 12px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+a.back,.lnk{color:var(--accent);text-decoration:none;font-weight:700;font-size:14px;background:none;border:0;padding:6px 0;cursor:pointer;font-family:inherit}
+.card{background:var(--card-bg);border:1px solid var(--card-border);border-radius:var(--radius-lg);box-shadow:var(--shadow-sm);padding:16px;margin:12px 0}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:4px 12px;font-size:13px;font-weight:700;background:var(--input-bg);border:1px solid var(--card-border);color:var(--text-secondary)}
+.chip.ok{color:var(--success)}.chip.bad{color:var(--danger)}.chip.wait{color:var(--warning)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.opt{border:1px solid var(--card-border);background:var(--input-bg);color:var(--text-primary);border-radius:99px;padding:6px 14px;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.opt.on{background:var(--accent);color:var(--btn-text);border-color:transparent}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:var(--radius-md);padding:12px 18px;font:inherit;font-weight:800;font-size:15px;background:var(--accent);color:var(--btn-text);cursor:pointer}
+.btn.sec{background:var(--input-bg);color:var(--text-primary);border:1px solid var(--card-border)}
+.btn.dng{background:transparent;color:var(--danger);border:1px solid var(--danger)}
+.btn[disabled]{opacity:.5;cursor:default}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.bar{height:8px;border-radius:99px;background:var(--input-bg);overflow:hidden;margin:8px 0}
+.bar>i{display:block;height:100%;background:var(--accent);width:0;transition:width .3s}
+.grp{margin:18px 0 6px;font-weight:800;font-size:15px}
+.grp small{display:block;color:var(--text-secondary);font-weight:400;font-size:13px}
+.item{display:flex;align-items:center;gap:10px;width:100%;text-align:right;background:var(--card-bg);border:1px solid var(--card-border);border-radius:var(--radius-md);padding:10px 12px;margin:6px 0;color:inherit;font:inherit;cursor:pointer}
+.item b{flex:1;font-weight:700;font-size:15px}
+.item small{display:block;color:var(--text-secondary);font-weight:400;font-size:12px}
+.item .st{font-size:18px;min-width:24px;text-align:center}
+.ayah{font-family:'Amiri Quran','KFGQPC HAFS Uthmanic Script','Traditional Arabic',serif;font-size:28px;line-height:2.1;text-align:center;margin:8px 0}
+.ayah span{padding:0 3px;border-radius:8px}
+.ayah span.hit{background:var(--accent);color:var(--btn-text)}
+.say{background:var(--input-bg);border-radius:var(--radius-md);padding:12px 14px;font-weight:700;margin:10px 0}
+.say.bad{border-right:4px solid var(--danger)}.say.ok{border-right:4px solid var(--success)}
+.rec{width:100%;padding:18px;font-size:18px;border-radius:var(--radius-lg)}
+.rec.live{background:var(--danger);color:#fff}
+.meter{height:10px;border-radius:99px;background:var(--input-bg);overflow:hidden;margin:10px 0 2px}
+.meter>i{display:block;height:100%;width:0;background:var(--success);transition:width .08s}
+.timer{text-align:center;color:var(--text-secondary);font-size:14px;min-height:22px}
+.verdict{border-radius:var(--radius-md);padding:12px 14px;font-weight:800;margin:12px 0 8px}
+.verdict.ok{background:color-mix(in srgb,var(--success) 18%,transparent);color:var(--success)}
+.verdict.no{background:color-mix(in srgb,var(--warning) 20%,transparent);color:var(--warning)}
+.verdict small{display:block;font-weight:500;color:var(--text-primary);font-size:13px;margin-top:2px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:6px 4px;border-bottom:1px solid var(--card-border);text-align:right;vertical-align:top}
+th{color:var(--text-secondary);font-weight:500;font-size:12px}
+.ph{font-family:'Amiri Quran','Traditional Arabic',serif;font-size:20px;direction:rtl;unicode-bidi:isolate;white-space:nowrap}
+.yes{color:var(--success)}.nay{color:var(--danger)}
+details{margin:10px 0}summary{cursor:pointer;color:var(--accent);font-weight:700;font-size:14px}
+.diff{display:flex;flex-wrap:wrap;gap:2px;direction:rtl;margin:8px 0}
+.diff .c{display:inline-flex;flex-direction:column;align-items:center;min-width:20px;padding:0 1px;border-radius:6px;font-family:'Amiri Quran','Traditional Arabic',serif;font-size:19px;line-height:1.5}
+.diff .c.x{background:color-mix(in srgb,var(--danger) 22%,transparent)}
+.diff .c i{font-style:normal;border-top:1px dashed var(--card-border);width:100%;text-align:center}
+.legend{color:var(--text-secondary);font-size:12px}
+.msg{color:var(--warning);font-weight:700;font-size:14px;margin:8px 0}
+audio{width:100%;margin-top:8px}
+.nav{display:flex;gap:8px;margin-top:14px}.nav .btn{flex:1}
+.meta{color:var(--text-secondary);font-size:12px;margin-top:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="home">
+    <div class="top"><a class="back" href="../../">← رجوع للتطبيق</a><span id="modelChip" class="chip wait">النموذج بيتحمّل…</span></div>
+    <h1>🧪 اختبار جودة نموذج التسميع</h1>
+    <p class="sub">بنقيس النموذج الأوفلاين على صوتك إنت: قراءة صحيحة وغلط متعمد في المدود والغنة والقلقلة وغيرها. التحليل كله على جهازك، والصوت مش بيتبعت لأي حد غير لما تضغط تصدير.</p>
+    <div id="msgModel" class="msg" hidden></div>
+
+    <div class="card">
+      <h2>إعداداتك</h2>
+      <div class="sub" style="margin-bottom:6px">المنفصل والمتصل بتمدّهم كام حركة؟</div>
+      <div class="row" id="optM"></div>
+      <div class="sub" style="margin:12px 0 6px">سرعة قراءتك دلوقتي</div>
+      <div class="row" id="optTempo"></div>
+    </div>
+
+    <div class="card">
+      <b id="progTxt">٠ من ٠</b>
+      <div class="bar"><i id="progBar"></i></div>
+      <button class="btn" id="goBtn" style="width:100%">ابدأ</button>
+    </div>
+
+    <div id="sumCard" class="card" hidden></div>
+    <div id="list"></div>
+
+    <div class="card">
+      <h2>📤 تصدير النتائج</h2>
+      <p class="sub">ابعت الملف ده في الشات عشان أحسب نسب الدقة الفعلية على صوتك.</p>
+      <div class="grid2">
+        <button class="btn" id="zipShare">📦 زيب (نتايج + صوت) — مشاركة</button>
+        <button class="btn sec" id="zipDown">⬇️ زيب — تنزيل</button>
+        <button class="btn sec" id="jsonShare">📄 النتايج بس — مشاركة</button>
+        <button class="btn sec" id="jsonCopy">📋 نسخ النتايج كنص</button>
+      </div>
+      <div class="meta" id="expMeta"></div>
+      <div class="msg" id="expMsg" hidden></div>
+    </div>
+    <div class="card"><button class="btn dng" id="wipe">🗑️ مسح كل التسجيلات</button></div>
+  </div>
+
+  <div id="clip" hidden>
+    <div class="top"><button class="lnk" id="toHome">← القائمة</button><span id="clipNo" class="chip"></span></div>
+    <div class="card">
+      <h2 id="clipLab"></h2>
+      <div class="sub" id="clipWhere"></div>
+      <div class="ayah" id="clipAyah"></div>
+      <div class="say" id="clipSay"></div>
+      <div class="row" id="clipTempo" style="margin-bottom:10px"></div>
+      <button class="btn rec" id="recBtn">🎙️ سجّل</button>
+      <div class="meter"><i id="lvl"></i></div>
+      <div class="timer" id="timer"></div>
+      <div class="meta" style="text-align:center">استنّى ثانية بعد ما تخلّص قبل ما تضغط ⏹ عشان خبطة الزرار ماتتسجّلش.</div>
+      <div class="msg" id="clipMsg" hidden></div>
+    </div>
+    <div class="card" id="resCard" hidden></div>
+    <div class="nav"><button class="btn sec" id="prevBtn">▶ اللي قبله</button><button class="btn" id="nextBtn">اللي بعده ◀</button></div>
+  </div>
+</div>
+<script src="eval-core.js"></script>
+<script src="eval.js"></script>
+</body>
+</html>

@@ -71,7 +71,7 @@ async function hear(audio) {
   });
   const lp = out.logprobs;
   const d = self.TajweedCTC.decode(lp.data, lp.dims[1], lp.dims[2], cfg.phonemes, x.length / 16000, LEAD / 16000);
-  return { script: d.script, times: d.times };
+  return { script: d.script, times: d.times, probs: d.probs };
 }
 
 self.onmessage = async ev => {
