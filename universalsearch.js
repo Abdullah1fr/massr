@@ -1052,6 +1052,7 @@
       if (document.getElementById('massrCardsCss')) return;
       const st = document.createElement('style'); st.id = 'massrCardsCss';
       st.textContent = `
+.mc.mct-figure{padding:6px;background:#f8fafc;border-radius:16px;max-width:520px}.mc.mct-figure .mc-figimg{display:block;width:100%;height:auto;max-height:360px;object-fit:contain;cursor:zoom-in}.mc.mct-figure .mc-figcap{color:#475569;font-size:.72rem;font-weight:700;text-align:center;padding:4px}
 .mc{width:100%;max-width:430px;direction:rtl;text-align:right;background:var(--card-bg);border:1px solid var(--card-border);border-radius:18px;box-shadow:var(--shadow-sm);color:var(--text-primary);overflow:hidden;font-family:inherit;line-height:1.5;white-space:normal;animation:mcIn .28s ease both}
 .aix .mc{max-width:100%;margin:.7em 0;box-shadow:none}
 @keyframes mcIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
@@ -1290,6 +1291,12 @@
         c.setAttribute('data-quiz', JSON.stringify(x));
         c.append(el('div', 'mc-line', '🧠 ' + (x.title || 'اختبار') + ' — ' + x.questions.length + ' سؤال'));
       },
+      // رسمة دقيقة جوه الشرح (محرك coach/figure.js) — الضغطة عليها بتكبّرها
+      figure(c, x) {
+        const r = window.CoachFigure.render(x.spec), i = el('img', 'mc-figimg');
+        i.src = r.url; i.alt = x.caption || 'رسمة توضيحية'; c.append(i);
+        if (x.caption) c.append(el('div', 'mc-figcap', x.caption));
+      },
       match(c, x) {
         const st = x.status;
         const top = el('div', 'mc-top');
@@ -1463,6 +1470,23 @@
 
     // ---------------- تنضيف البيانات (بتتخزّن مع المحادثة) ----------------
     const arr = v => Array.isArray(v) ? v : [];
+    // وصف رسمة يرسمها التطبيق (coach/figure.js)
+    function figureSpec(v) {
+      try {
+        if (typeof v === 'string') v = JSON.parse(v);
+        if (!v || typeof v !== 'object' || !Array.isArray(v.items || v.elements || v.shapes) || JSON.stringify(v).length > 9000) return null;
+        return v;
+      } catch (e) { return null; }
+    }
+    // رسمة من الكتاب المرفق (coach/bookfig.js بيقصّها من الصفحة)
+    function bookSpec(v) {
+      if (!v || typeof v !== 'object') return null;
+      const page = parseInt(v.page, 10), about = String(v.about || v.description || '').slice(0, 260);
+      let box = v.box || v.box_2d; box = Array.isArray(box) && box.length === 4 && box.every(n => n !== '' && isFinite(Number(n))) ? box.map(Number) : null;
+      if (!(page > 0) || (!about && !box)) return null;
+      return { file: String(v.file || '').slice(0, 120), page, about, box };
+    }
+
     function normalize(type, a, opt) {
       a = a || {};
       const x = { at: opt && opt.fence ? 0 : Date.now(), source: str(a.source, 60), source_url: httpUrl(a.source_url) };
@@ -1517,6 +1541,9 @@
         x.title = str(a.title, 80);
         x.events = arr(a.events).slice(0, 10).map(e => ({ when: str(e && e.when, 30), title: str(e && e.title, 80), text: str(e && e.text, 200) })).filter(e => e.title);
         if (!x.events.length) return null;
+      } else if (type === 'figure') {
+        x.spec = figureSpec(a.figure || a.spec || { points: a.points, items: a.items || a.elements || a.shapes, space: a.space, labels: a.labels, equal: a.equal }); x.caption = str(a.caption, 90);
+        if (!x.spec || !window.CoachFigure || !window.CoachFigure.render(x.spec)) return null;
       } else if (type === 'quiz') {
         const normAns = (v, opts) => {
           if (v == null || v === '') return null;
@@ -1529,7 +1556,11 @@
           const options = arr(q && (q.options || q.choices)).map(o => str(o, 160)).filter(Boolean).slice(0, 6);
           const answer = normAns(q && (q.answer != null ? q.answer : q.correct), options);
           const svg = String((q && q.svg) || '').trim();
-          return { q: str(q && (q.q || q.question), 320), options, answer, multi: Array.isArray(answer) && answer.length > 1, explain: str(q && (q.explain || q.explanation), 420), hint: str(q && q.hint, 220), image: httpUrl(q && q.image), image_query: str(q && (q.image_query || q.image_search), 90), svg: /^<svg[\s>]/i.test(svg) && svg.length <= 14000 ? svg : '' };
+          const out = { q: str(q && (q.q || q.question), 320), options, answer, multi: Array.isArray(answer) && answer.length > 1, explain: str(q && (q.explain || q.explanation), 420), hint: str(q && q.hint, 220), image: httpUrl(q && q.image), image_query: str(q && (q.image_query || q.image_search), 90), svg: /^<svg[\s>]/i.test(svg) && svg.length <= 14000 ? svg : '' };
+          const figure = figureSpec(q && (q.figure || q.diagram)), book = bookSpec(q && (q.book || q.book_figure));
+          if (figure) out.figure = figure;
+          if (book) out.book = book;
+          return out;
         }).filter(q => q.q && q.options.length >= 2);
         if (!x.questions.length) return null;
       } else if (type === 'chips') {
@@ -1563,12 +1594,19 @@
     window.aiExtraReplay.card = function (dd) { if (dd && dd.t && dd.x) renderCard(dd.t, dd.x, true); };
 
     // بلوكات الشات: ```flow ... ``` وغيرها (aixBlock بينادي على fence)
-    const FENCES = { match: 'match', info: 'info', flow: 'flow', diagram: 'flow', items: 'items', callout: 'callout', stats: 'stats', timeline: 'timeline', gallery: 'images', quiz: 'quiz', shop: 'product', chips: 'chips', suggest: 'chips', sources: 'sources', ui: 'ui' };
+    const FENCES = { match: 'match', info: 'info', flow: 'flow', diagram: 'flow', items: 'items', callout: 'callout', stats: 'stats', timeline: 'timeline', gallery: 'images', quiz: 'quiz', figure: 'figure', shop: 'product', chips: 'chips', suggest: 'chips', sources: 'sources', ui: 'ui' };
+    // أخطاء JSON المعتادة من النموذج: فاصلة زيادة، أو شرطة مايلة لوحدها في المعادلات
+    function looseJson(code) {
+      // «\frac» و«\theta» بشرطة واحدة JSON بيقراهم كحروف تحكم والمعادلة تبوظ
+      code = String(code).replace(/(^|[^\\])\\(?=(?:frac|beta|bar|begin|binom|boxed|because|forall|nabla|neq|neg|notin|nu|right|rightarrow|rho|rm|rangle|theta|times|tan|text|tfrac|to|triangle)(?![a-zA-Z]))/g, '$1\\\\');
+      try { return JSON.parse(code); }
+      catch (e) { return JSON.parse(String(code).replace(/,(\s*[}\]])/g, '$1').replace(/(\\\\)|\\(?!["\\\/bfnrtu])/g, (m, pair) => (pair ? pair : '\\\\'))); }
+    }
     window.MASSR_CARDS = {
       has: l => Object.prototype.hasOwnProperty.call(FENCES, l),
       fence(lang, code) {
         const type = FENCES[lang];
-        const x = normalize(type, type === 'ui' ? { html: code } : JSON.parse(code), { fence: true });
+        const x = normalize(type, type === 'ui' ? { html: code } : looseJson(code), { fence: true });
         if (!x) throw new Error('bad card');
         return build(type, x).outerHTML;
       },
@@ -1577,14 +1615,14 @@
 
     // ---------------- الأداة (للمكالمة الصوتية أو عرض كارت من غير نص) ----------------
     const W = window.__massrWT;
-    const JSON_TYPES = ['flow', 'items', 'callout', 'stats', 'timeline', 'quiz'];
+    const JSON_TYPES = ['flow', 'items', 'callout', 'stats', 'timeline', 'quiz', 'figure'];
     if (W && typeof APP_ACTIONS !== 'undefined') {
       const OBJ = props => ({ type: 'array', items: { type: 'object', properties: props } });
       W.reg('show_card', '🃏 كارت في الشات',
-        'بتعرض كارت شيك في الشات بدل سرد النص (مفيدة خصوصًا وإنت بتتكلم صوت): match نتيجة/مباراة بأعلام الفرق، product منتج بصورته وسعره، images معرض صور، lib مكتبة جافاسكربت برابط CDN، info معلومة منظمة (سعر عملة، طقس، ترتيب)، flow مخطط خطوات بأسهم وألوان، items قايمة بصور ولينكات، callout تنبيه أو نصيحة، stats أرقام كبيرة، timeline خط زمني، ui تصميم حر بـ HTML. الكارت لقطة وقت الطلب ومش بيتحدّث لوحده. استخدمها بعد ما تجيب بيانات حقيقية، وماتألفش أي رقم أو سعر أو رابط صورة: الحقل اللي مش معاك سيبه فاضي.',
+        'بتعرض كارت شيك في الشات بدل سرد النص (مفيدة خصوصًا وإنت بتتكلم صوت): match نتيجة/مباراة بأعلام الفرق، product منتج بصورته وسعره، images معرض صور، lib مكتبة جافاسكربت برابط CDN، info معلومة منظمة (سعر عملة، طقس، ترتيب)، flow مخطط خطوات بأسهم وألوان، items قايمة بصور ولينكات، callout تنبيه أو نصيحة، stats أرقام كبيرة، timeline خط زمني، figure رسمة هندسية أو فيزيائية دقيقة (نفس صيغة بلوك figure)، ui تصميم حر بـ HTML. الكارت لقطة وقت الطلب ومش بيتحدّث لوحده. استخدمها بعد ما تجيب بيانات حقيقية، وماتألفش أي رقم أو سعر أو رابط صورة: الحقل اللي مش معاك سيبه فاضي.',
         {
-          type: { type: 'string', enum: ['match', 'product', 'images', 'lib', 'info', 'flow', 'items', 'callout', 'stats', 'timeline', 'quiz', 'ui'], description: 'نوع الكارت.' },
-          data: d(S, 'للأنواع flow وitems وcallout وstats وtimeline وquiz: JSON كنص بنفس صيغة بلوك الشات بالظبط (مثلًا {"steps":[{"title":"..","color":"green"}]}). لنوع ui: كود HTML فقط.'),
+          type: { type: 'string', enum: ['match', 'product', 'images', 'lib', 'info', 'flow', 'items', 'callout', 'stats', 'timeline', 'quiz', 'figure', 'ui'], description: 'نوع الكارت.' },
+          data: d(S, 'للأنواع flow وitems وcallout وstats وtimeline وquiz وfigure: JSON كنص بنفس صيغة بلوك الشات بالظبط (مثلًا {"steps":[{"title":"..","color":"green"}]}). لنوع ui: كود HTML فقط.'),
           home: d(S, 'match: اسم الفريق الأول.'), away: d(S, 'match: اسم الفريق التاني.'),
           home_code: d(S, 'match: كود دولة الفريق الأول بحروف صغيرة ISO زي eg أو sa أو gb-eng (للمنتخبات). للأندية سيبه فاضي.'), away_code: d(S, 'match: كود دولة الفريق التاني.'),
           home_logo: d(S, 'match: اختياري، رابط شعار النادي من نتيجة حقيقية.'), away_logo: d(S, 'match: اختياري، رابط شعار الفريق التاني.'),
@@ -1637,7 +1675,15 @@
       '```info معلومة منظمة (سعر عملة، طقس، ترتيب): {"emoji":"💵","title":"..","subtitle":"..","rows":[{"label":"..","value":".."}],"note":"..","source":".."}. ' +
       '```gallery معرض صور: {"title":"..","images":[{"url":"https://..","caption":".."}]}. ' +
       '```ui تصميم حر بـ HTML وCSS (وJS خفيف لو محتاج تفاعل) جوه إطار معزول: اكتب الكود بس من غير html/body. فيه متغيرات الألوان var(--fg) var(--muted) var(--card) var(--border) var(--accent) var(--soft) وكلاسات جاهزة: card وrow وcol وgrid2 وgrid3 وpill وbtn وmuted وh وbig، وألوان g وb وa وr وp مع tint (مثال: class="pill tint g"). الاتجاه RTL تلقائي. ممنوع fetch أو أي اتصال نت أو وحدات vh أو ملفات خارجية، والصور https بس، وخلّي التصميم أنيق وبسيط ومتجاوب مع الموبايل. استخدمه لما الكتل الجاهزة مش كفاية (لوحة، بطاقة تعريف، مقارنة مصممة، شرح بصري، أداة تفاعلية صغيرة). ' +
-      '```quiz اختبار تفاعلي (كل سؤال بيظهر في كارت لوحده، وفوقه زرار يقرا السؤال بصوت وزرار يكلّمك تساعده فيه): {"title":"..","questions":[{"q":"نص السؤال","options":["..","..","..",".."],"answer":1,"explain":"شرح الإجابة الصح","hint":"تلميح من غير ما يكشف الحل","image_query":"..","svg":"<svg ..>..</svg>"}]} (answer رقم الخيار الصح ابتداءً من 0، أو مصفوفة أرقام لو أكتر من إجابة صح). الصور اختيارية وبتتحط لسؤال محتاجها بس: لو السؤال عن حاجة حقيقية ليها صورة (مَعلَم، حيوان، شخصية تاريخية، عضو، جهاز، خريطة) اكتب image_query بعبارة بحث إنجليزي قصيرة ودقيقة والتطبيق بيدوّر على الصورة ويحطها، ولو معاك رابط صورة حقيقي من أداة استخدم image. ولو السؤال محتاج رسم (هندسة، دايرة كهربا، رسم بياني، مخطط، كسور، ترتيب أشكال) ارسمه إنت في svg: ‏viewBox=\'0 0 320 200\'، علامات تنصيص مفردة جوه الكود، خطوط وألوان واضحة على خلفية شفافة (currentColor للخطوط والكتابة)، تصميم نضيف ومرتّب من غير ما يكشف الإجابة. ماتحطش image_query أو svg لو الصورة هتفضح الحل. المستخدم بيحل جوه الكروت والتصحيح بيظهر في مكانه، ولو طلب تصحيح هيبعتلك إجاباته فعلّق على أخطائه واشرح. ' +
+      '```quiz اختبار تفاعلي (كل سؤال بيظهر في كارت لوحده، وفوقه زرار يقرا السؤال بصوت وزرار يكلّمك تساعده فيه): {"title":"..","questions":[{"q":"نص السؤال","options":["..","..","..",".."],"answer":1,"explain":"شرح الإجابة الصح","hint":"تلميح من غير ما يكشف الحل","book":{..},"figure":{..},"image_query":"..","svg":".."}]} (answer رقم الخيار الصح ابتداءً من 0، أو مصفوفة أرقام لو أكتر من إجابة صح). المستخدم بيحل جوه الكروت والتصحيح بيظهر في مكانه، ولو طلب تصحيح هيبعتلك إجاباته فعلّق على أخطائه واشرح. ' +
+      'رسمة السؤال: أي سؤال معتمد على شكل (هندسة مستوية أو فراغية، استاتيكا وميكانيكا، فيزياء، دايرة كهربا، دالة، أحياء..) لازم ييجي معاه رسمته، وماتقولش «في الشكل المقابل» من غير رسمة. الأولوية: ' +
+      '(1) من كتابه: لو فيه كتاب أو ملزمة أو صورة مرفقة في المحادثة والسؤال على رسمة موجودة فيها، حط "book":{"file":"اسم الملف بالظبط","page":رقم الصفحة بترتيبها في ملف الـPDF (أول صفحة 1، مش الرقم المطبوع),"about":"وصف إنجليزي دقيق يميز الرسمة دي: نوعها وحروفها وأرقامها ورقم التمرين"} والتطبيق بيقصّها من الصفحة نفسها. ولو الرسمة هندسية أو فيزيائية حط معاها figure احتياطي. ' +
+      '(2) رسم دقيق: لأي هندسة أو ميكانيكا أو كهربا أو دالة أو عدسات مش هتتاخد من الكتاب اكتب "figure" (مش svg) والتطبيق هو اللي بيرسمه. (3) لو مش شكل هندسي (عضو، خلية، نبات، جهاز، مَعلَم، خريطة): image_query بحث إنجليزي دقيق (زي "human heart diagram unlabeled")، أو image لو معاك رابط حقيقي من أداة، أو svg لرسمة توضيحية بسيطة (viewBox=\'0 0 320 200\'، تنصيص مفرد، currentColor). ماتحطش رسمة بتكشف الإجابة، والمطلوب في الرسمة اكتبه س أو ؟. ' +
+      'صيغة figure: {"points":{"A":[0,0],..},"items":[..]}. y لفوق. أسماء النقط هي اللي بتتكتب على الرسمة (أ ب جـ أو A B)، واللي اسمها بيبدأ بـ _ مابتظهرش. في الفراغية [x,y,z]: x ناحية المشاهد وy يمين وz فوق. احسب الإحداثيات مطابقة لمعطيات السؤال، أو سيب التطبيق يحسب: {"mid":["A","B"]} {"foot":["A","B","C"]} (مسقط A على BC) {"intersect":["A","C","B","D"]} {"along":["A","B",0.3]} {"on":"M","r":3,"deg":40} {"from":"A","deg":30,"dist":4} {"tangent":["P","M",3,1]} (نقطة التماس، و-1 للمماس التاني) {"circumcenter":[..]} {"incenter":[..]} {"centroid":[..]}. ' +
+      'items (كل عنصر مفتاحه نوعه): {"polygon":["A","B","C"],"fill":true} {"segment":["A","B"],"label":"5 سم","dashed":true,"ticks":1,"parallel":1} {"line":[..]} {"ray":[..]} {"circle":"M","r":3} {"arc":"M","r":3,"from":0,"to":180} {"sector":..} {"ellipse":"M","rx":3,"ry":2} {"angle":["B","A","C"],"label":"60°"} {"right":["B","A","C"]} (رأس الزاوية في النص) {"dim":["A","B"],"label":"4 م"} {"vector":["A","B"],"label":"F"} {"text":"..","at":"A"}. ' +
+      'فراغية (الأحرف المخفية بتتقطع لوحدها فماتعملش segment للأحرف، والأقطار والارتفاع segment ومعاه dashed): {"box":[عمق,عرض,ارتفاع],"names":[8 أسماء: القاعدة أمام-شمال، أمام-يمين، خلف-يمين، خلف-شمال، وبعدين العلوية بنفس الترتيب]} {"pyramid":{"base":[..],"apex":"M"}} {"prism":{"base":[..],"top":[..]}} {"solid":[[نقط وش],..]} {"cylinder":"M","r":2,"h":5} {"cone":"M","r":2,"h":5} {"sphere":"M","r":3} {"plane":[..],"label":"س"} {"axes3d":[5,5,5]}. ' +
+      'ميكانيكا: {"force":"A","deg":-90,"label":"و"} (deg صفر يمين و90 فوق) {"hinge":"A"} {"roller":"B"} {"wall":[..]} {"ground":[..]} {"block":"P","w":2,"h":1,"deg":30} (P منتصف قاعدته) {"pulley":"M","r":1} {"rope":[..]} {"spring":[..]}. كهربا: {"wire":["_a","_b","_c"]} والمكونات بين نقطتين على مسار السلك من غير سلك تحتها: resistor, rheostat, battery, cell, switch ("open":false للمقفول), lamp, ammeter, voltmeter, galvanometer, capacitor, inductor, ac, diode, fuse مثال {"resistor":["_a","_b"],"label":"4Ω"}. دوال: {"axes":true,"x":[-5,5],"y":[-4,6]} {"plot":"x^2-4","label":".."}. بصريات: {"lens":[..],"kind":"convex|concave"} {"mirror":[..]} {"path":["A","B","C"],"arrows":"mid"}. ' +
+      'وفي أي شرح عادي محتاج رسمة دقيقة اكتب كتلة ```figure بنفس الصيغة (JSON فيه points وitems، وcaption اختياري). ' +
       '```shop كارت منتج كامل: {"name":"..","brand":"..","price":"..","currency":"جنيه","old_price":"..","rating":"4.5","reviews":"120","availability":"..","description":"..","image":"https://..","images":["https://..",".."],"specs":["..",".."],"url":"https://..","offers":[{"store":"..","price":"..","url":"https://.."}]} من نتايج الأدوات الفعلية بس، والحقل اللي ملقتوش سيبه، وoffers هي المواقع اللي بيتباع فيها بسعرها ورابطها. ' +
       '```chips اقتراحات متابعة قصيرة في آخر الرد لما تفيد (مش في كل رد): ["سؤال تاني قريب",".."] (2 لـ 3 بس، كل واحد أقل من 8 كلمات ومن نفس سياق الكلام). ```sources مصادر الرد بعد أي بحث ويب: [{"title":"..","url":"https://.."}] من نتايج الأدوات الفعلية بس. ' +
       'قواعد الكتل دي: JSON صحيح (تنصيص مزدوج ومن غير فواصل زيادة)، ماتشرحش صيغة الكتلة ولا تكتب نفس البيانات تاني كنص، حط جملة تمهيد قصيرة قبلها وجملة بعدها، ماتألفش أرقام ولا روابط ولا صور (البيانات الحقيقية من أدوات الويب بس، والحقل اللي ملقتوش سيبه)، واستخدمها لما بتفيد القارئ فعلًا (خطوات، مقارنة، أرقام، نتيجة، مصادر) مش في كل رد. الكارت لقطة وقت السؤال مش بيتحدّث: لو سأل تاني عن تحديث ابحث تاني واعرض كتلة جديدة.';

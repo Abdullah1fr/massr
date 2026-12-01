@@ -24,7 +24,7 @@ function liveSend(obj) {
 
 /* ===================== أدوات الصور والملفات ===================== */
 function loadImg(src) {
-    return new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => no(new Error('الصورة دي مش مدعومة')); im.src = src; });
+    return new Promise((ok, no) => { const im = new Image(); if (/^https?:/i.test(src)) { im.crossOrigin = 'anonymous'; im.referrerPolicy = 'no-referrer'; } im.onload = () => ok(im); im.onerror = () => no(new Error('الصورة دي مش مدعومة')); im.src = src; });
 }
 // نسخة JPEG للمكالمة بس (الأصل بيفضل كامل في المحادثة)
 async function toFrame(dataUrl, max) {
@@ -290,6 +290,12 @@ function attachNotes() {
 window.aiLiveTurnDone = function () {
     attachNotes();
     try { persistAIChatState(); } catch (e) {}
+};
+// صورة واحدة للمكالمة (رسمة سؤال الاختبار مثلًا)
+window.aiLiveSendPicture = async function (src) {
+    if (!aiLiveCallActive) return false;
+    await sendFrame(await toFrame(src, 1024));
+    return true;
 };
 window.aiLiveToolImages = async function (result) {
     const list = [].concat(result.__imageInlineDataList || [], result.__imageInlineData || []).filter(x => x && x.data).slice(0, 4);

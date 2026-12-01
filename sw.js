@@ -4,7 +4,7 @@
    - طلبات الذكاء الاصطناعي ويوتيوب وفايربيز والسيرفرات التانية مابنلمسهاش، ما عدا مكتبات Firebase نفسها (ملفات JS ثابتة النسخة في الرابط) فبتتخزّن عشان الحساب يفتح أوفلاين.
    - إشعارات وهو مقفول: Web Push (سيرفر صغير بيصحّي الـ worker) + الجدول متخزّن في IndexedDB.
    لو رفعت نسخة جديدة وعايزها فورًا: غيّر رقم VERSION. */
-const VERSION = 'v81';
+const VERSION = 'v82';
 const CACHE = 'prod-platform-' + VERSION;
 /* حزمة التسميع الأوفلاين: بتحمّلها الصفحة لما المستخدم يطلبها. اسمها ثابت عشان ماتتحمّلش تاني مع تحديثات التطبيق */
 const ASR_PACK = 'tasmee-pack-v1';
@@ -15,7 +15,7 @@ const CDN_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com', 'cdnjs.cloudflar
 /* كود التسميع (صغير): بيتخزّن مع التطبيق عشان يشتغل من غير نت */
 const ASR_CODE = ['asr/tasmee-core.js', 'asr/weakspots.js', 'asr/tasmee.js', 'asr/tasmee-worker.js', 'asr/tajweed-mel.js', 'asr/tajweed-ctc.js'];
 /* شاشة المكالمة وكارت التنفيذ والاختبار التفاعلي: بتتخزّن مع التطبيق (بنفس الروابط اللي في index.html) */
-const COACH_CODE = ['coach/call.css?v=1', 'coach/call.js?v=1', 'coach/live.js?v=1', 'coach/activity.js?v=1', 'coach/quiz.js?v=1', 'universalsearch.js?v=10'];
+const COACH_CODE = ['coach/call.css?v=1', 'coach/call.js?v=1', 'coach/live.js?v=2', 'coach/activity.js?v=1', 'coach/figure.js?v=1', 'coach/bookfig.js?v=1', 'coach/quiz.js?v=2', 'universalsearch.js?v=11'];
 /* الكاشات القديمة للتسميع: بننقل منها ملفات الأوفلاين اللي لسه مستخدمة (لو متحمّلة) ونمسحها بالباقي */
 async function migrateAsr() {
   for (const name of ['asr-models-v1', 'tajweed-model-v1']) {

@@ -82,6 +82,13 @@ const IC = {
 .cq-fig.wait::after{content:attr(data-wait);position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:700;color:var(--text-secondary,#8b96b3);background:linear-gradient(100deg,transparent 30%,color-mix(in srgb,var(--accent,#14b8a6) 13%,transparent) 50%,transparent 70%);background-size:250% 100%;animation:cqShine 1.5s linear infinite}
 .cq-cap{position:absolute;left:8px;bottom:7px;max-width:80%;padding:2px 9px;border-radius:99px;font-size:.58rem;font-weight:700;color:#fff;background:rgba(0,0,0,.55);text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:ltr}
 .cq-fig.draw .cq-cap{position:static;display:block;max-width:100%;text-align:center;background:none;color:var(--text-secondary,#8b96b3);direction:rtl;white-space:normal}
+.cq-fig.draw.paper{background:#f8fafc;border-color:rgba(100,116,139,.22);padding:6px;animation:cqFade .3s ease}
+.cq-fig.draw.paper img{max-height:340px}
+.cq-fig.draw.paper .cq-cap{color:#64748b;font-size:.66rem;padding:3px 0 0}
+.cq-fig.miss{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 10px;padding:14px 12px;text-align:center;border-style:dashed}
+.cq-fig.miss b{width:100%;font-size:.78rem;color:var(--text-primary,#e8eefc)}
+.cq-fig.miss span{font-size:.7rem;color:var(--text-secondary,#8b96b3)}
+.cq-fig.miss .cq-figretry{border:1px solid var(--accent,#14b8a6);background:transparent;color:var(--accent,#14b8a6);border-radius:999px;padding:4px 14px;font-weight:800;font-size:.72rem;font-family:inherit;cursor:pointer}
 .cq-opts{display:flex;flex-direction:column;gap:8px}
 .cq-opt{display:flex;align-items:center;gap:11px;width:100%;min-height:48px;padding:9px 11px;border-radius:14px;border:1.5px solid var(--card-border,rgba(127,127,127,.25));background:var(--input-bg,rgba(127,127,127,.1));color:var(--text-primary,#fff);text-align:right;font-size:.83rem;font-weight:600;cursor:pointer;transition:border-color .2s,background .2s,opacity .25s,transform .12s}
 .cq-opt i{flex:0 0 28px;height:28px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:.74rem;font-weight:900;background:var(--card-border,rgba(127,127,127,.22));transition:background .2s,color .2s}
@@ -145,6 +152,7 @@ const IC = {
 .cq-lb{position:fixed;inset:0;z-index:100001;background:rgba(2,6,14,.92);display:flex;align-items:center;justify-content:center;padding:16px;cursor:zoom-out;animation:cqFade .2s ease}
 .cq-lb img{max-width:100%;max-height:86vh;border-radius:14px;object-fit:contain}
 .cq-lb.draw img{width:min(94vw,820px);background:var(--card-bg,#101a2b);padding:14px}
+.cq-lb.paper img{width:min(96vw,900px);max-height:90vh;background:#f8fafc;padding:6px}
 @keyframes cqSpin{to{transform:rotate(360deg)}}
 @keyframes cqBeat{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--accent,#14b8a6) 22%,transparent)}}
 @keyframes cqShine{from{background-position:140% 0}to{background-position:-140% 0}}
@@ -184,8 +192,8 @@ function rich(node, text) {
 }
 
 /* ---------- الصور والرسومات ---------- */
-function lightbox(src, draw) {
-    const lb = el('div', 'cq-lb' + (draw ? ' draw' : '')), i = el('img'); i.referrerPolicy = 'no-referrer'; i.src = src; i.alt = ''; lb.append(i);
+function lightbox(src, kind) {
+    const lb = el('div', 'cq-lb' + (kind ? ' ' + kind : '')), i = el('img'); i.referrerPolicy = 'no-referrer'; i.src = src; i.alt = ''; lb.append(i);
     const close = () => { lb.remove(); document.removeEventListener('keydown', onKey, true); };
     const onKey = e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
     lb.addEventListener('click', close); document.addEventListener('keydown', onKey, true);
@@ -208,12 +216,26 @@ function svgUrl(code) {
         return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(s));
     } catch (e) { return ''; }
 }
+// كل ما رسمة الكارت تتغير، أي تحميل قديم لسه شغال ماينفعش يغطي على الجديدة
+let figSeq = 0;
+function claim(fig) { fig.__load = null; fig.removeAttribute('data-wait'); return (fig.__v = ++figSeq); }
 function showDrawing(fig, code, caption) {
     const u = svgUrl(code); if (!u) return false;
-    fig.className = 'cq-fig draw'; fig.textContent = '';
-    const i = el('img'); i.alt = caption || 'رسم توضيحي للسؤال'; i.src = u; i.addEventListener('click', () => lightbox(u, true));
+    claim(fig); fig.className = 'cq-fig draw'; fig.textContent = '';
+    const i = el('img'); i.alt = caption || 'رسم توضيحي للسؤال'; i.src = u; i.addEventListener('click', () => lightbox(u, 'draw'));
     fig.append(i); if (caption) fig.append(el('span', 'cq-cap', caption));
     return true;
+}
+// الرسمة الدقيقة أو المقصوصة من الكتاب: على «ورقة» فاتحة زي الكتاب في الوضعين
+function showPaper(fig, url, caption) {
+    claim(fig); fig.className = 'cq-fig draw paper'; fig.textContent = '';
+    const i = el('img'); i.alt = caption || 'رسمة السؤال'; i.src = url; i.addEventListener('click', () => lightbox(url, 'paper'));
+    fig.append(i); if (caption) fig.append(el('span', 'cq-cap', caption));
+}
+function showEngine(fig, spec, caption) {
+    const r = spec && window.CoachFigure ? window.CoachFigure.render(spec) : null;
+    if (!r) return false;
+    showPaper(fig, r.url, caption); return true;
 }
 function tryImage(url) {
     return new Promise(ok => {
@@ -244,7 +266,7 @@ function searchImage(query) {
     return job.catch(() => null);
 }
 function showPhoto(fig, info, caption) {
-    fig.className = 'cq-fig photo'; fig.textContent = '';
+    claim(fig); fig.className = 'cq-fig photo'; fig.textContent = '';
     const i = el('img'); i.alt = caption || info.title || 'صورة السؤال'; i.referrerPolicy = 'no-referrer'; i.decoding = 'async';
     i.onload = () => i.classList.add('on'); i.onerror = () => { fig.className = 'cq-fig'; fig.textContent = ''; };
     i.addEventListener('click', () => lightbox(i.src));
@@ -256,13 +278,49 @@ const lazy = typeof IntersectionObserver === 'function' ? new IntersectionObserv
     list.forEach(en => { if (en.isIntersecting && en.target.__load) { lazy.unobserve(en.target); const f = en.target.__load; en.target.__load = null; f(); } });
 }, { rootMargin: '350px' }) : null;
 const found = new Map(); // نتايج البحث في الجلسة دي (عشان إعادة الرسم ماتدوّرش تاني)
+// ترتيب رسمة السؤال: من الكتاب نفسه ← رسم دقيق ← رسمة SVG ← صورة من النت
 function figureFor(h, i, q) {
     const fig = el('figure', 'cq-fig'), v = stateOf(h).v[i];
-    if (v && v.svg && showDrawing(fig, v.svg, v.cap)) return fig;
-    if (v && v.src) { showPhoto(fig, v, v.cap); return fig; }
-    if (q.svg && showDrawing(fig, q.svg)) return fig;
-    if (!q.image && !q.image_query) return fig;
-    fig.className = 'cq-fig photo wait'; fig.setAttribute('data-wait', 'بدوّر على صورة…');
+    if (v) { // اللي المدرب حطه أو اللي ظهر قبل كده
+        if (v.fig && showEngine(fig, v.fig, v.cap)) return fig;
+        if (v.svg && showDrawing(fig, v.svg, v.cap)) return fig;
+        if (v.src) { showPhoto(fig, v, v.cap); return fig; }
+        if (v.book && window.CoachBook) { bookFigure(fig, h, i, q, v.book, v.cap); return fig; }
+    }
+    if (q.book && window.CoachBook) bookFigure(fig, h, i, q, q.book);
+    else drawnFigure(fig, h, i, q);
+    return fig;
+}
+function bookFigure(fig, h, i, q, spec, cap) {
+    const my = claim(fig);
+    fig.className = 'cq-fig photo wait'; fig.textContent = ''; fig.setAttribute('data-wait', 'بجيب الرسمة من الكتاب…');
+    window.CoachBook.get(spec).then(r => {
+        if (fig.__v !== my) return;
+        if (!r || !r.url) { drawnFigure(fig, h, i, q, true); return; }
+        showPaper(fig, r.url, cap || 'من الكتاب — صفحة ' + r.page);
+        const cur = stateOf(h).v[i];
+        // بنحفظ المكان بس (مش الصورة): المرة الجاية بتتقص على طول
+        if (!cur || cur.book) { stateOf(h).v[i] = { book: { file: r.file, page: r.page, box: r.box, about: spec.about || '', exact: 1 }, cap: cap || '' }; save(); }
+    });
+}
+function drawnFigure(fig, h, i, q, fromBook) {
+    if (q.figure && showEngine(fig, q.figure)) return;
+    if (q.svg && showDrawing(fig, q.svg)) return;
+    if (q.image || q.image_query) photoFigure(fig, h, i, q); else noFigure(fig, q, fromBook);
+}
+// السؤال محتاج رسمة ومعرفناش نجيبها: نقول بدل ما نسيب الطالب يدوّر عليها
+function noFigure(fig, q, fromBook) {
+    claim(fig); fig.textContent = '';
+    const book = !!(fromBook || q.book);
+    if (!book && !q.figure) { fig.className = 'cq-fig'; return; }
+    fig.className = 'cq-fig miss';
+    fig.append(el('b', '', book ? 'رسمة السؤال من الكتاب ماظهرتش' : 'رسمة السؤال ماظهرتش'),
+        el('span', '', 'دوس «ساعدني» وقول للمدرب يرسمها' + (book ? '، أو' : '')));
+    if (book) { const b = el('button', 'cq-figretry', 'جرّب تاني'); b.type = 'button'; fig.append(b); }
+}
+function photoFigure(fig, h, i, q) {
+    const my = claim(fig);
+    fig.className = 'cq-fig photo wait'; fig.textContent = ''; fig.setAttribute('data-wait', 'بدوّر على صورة…');
     const load = async () => {
         const key = q.image + '|' + q.image_query;
         let p = found.get(key);
@@ -274,13 +332,14 @@ function figureFor(h, i, q) {
             found.set(key, p);
         }
         const info = await p;
+        if (fig.__v !== my) return;
         const cur = stateOf(h).v[i]; // ممكن المدرب يكون حط صورة تانية في الأثناء
-        if (cur && cur.svg) { showDrawing(fig, cur.svg, cur.cap); return; }
+        if (cur && cur.fig && showEngine(fig, cur.fig, cur.cap)) return;
+        if (cur && cur.svg && showDrawing(fig, cur.svg, cur.cap)) return;
         if (cur && cur.src) { showPhoto(fig, cur, cur.cap); return; }
-        if (info) { showPhoto(fig, info); stateOf(h).v[i] = info; save(); } else { found.delete(key); fig.className = 'cq-fig'; fig.textContent = ''; }
+        if (info) { showPhoto(fig, info); stateOf(h).v[i] = info; save(); } else { found.delete(key); noFigure(fig, q); }
     };
     if (lazy) { fig.__load = load; lazy.observe(fig); } else load();
-    return fig;
 }
 
 /* ---------- بناء الاختبار ---------- */
@@ -367,11 +426,21 @@ function answerLine(q, a) {
     if (!a.d) return 'مختار ' + picked + ' ولسه ما أكّدش';
     return 'جاوب ' + picked + (ansSet(q) ? (isRight(q, a.s) ? ' — صح' : ' — غلط') : '');
 }
+function figureNote(q, h, i) {
+    const v = stateOf(h).v[i] || {}, own = !(v.fig || v.svg || v.src || v.book);
+    const b = v.book || (own && q.book);
+    if (b) return '\n(السؤال معاه رسمة من الكتاب «' + (b.file || '') + '» صفحة ' + b.page + (b.about ? ': ' + b.about : '') + ')';
+    const f = v.fig || (own && q.figure);
+    if (f) return '\n(السؤال معاه رسمة figure: ' + clip(JSON.stringify(f), 900) + ')';
+    const s = v.svg || (own && q.svg);
+    if (s) return '\n(السؤال معاه رسمة SVG: ' + clip(String(s).replace(/\s+/g, ' '), 900) + ')';
+    return v.src || q.image || q.image_query ? '\n(السؤال معاه صورة' + (q.image_query ? ' عن: ' + q.image_query : '') + ')' : '';
+}
 function describe(x, h, i) {
     const q = x.questions[i], a = stateOf(h).a[i], set = ansSet(q);
     return 'السؤال رقم ' + (i + 1) + ' من ' + x.questions.length + ' في اختبار «' + (x.title || 'اختبار') + '»:\n' + q.q + '\n' +
         q.options.map((o, k) => (LET[k] || k + 1) + ') ' + o).join('\n') +
-        (q.svg ? '\n(السؤال معاه رسمة SVG: ' + clip(q.svg.replace(/\s+/g, ' '), 900) + ')' : q.image || q.image_query ? '\n(السؤال معاه صورة' + (q.image_query ? ' عن: ' + q.image_query : '') + ')' : '') +
+        figureNote(q, h, i) +
         '\nحالة المستخدم: ' + answerLine(q, a) +
         (set ? '\nالإجابة الصحيحة (ليك إنت بس): ' + set.map(k => (LET[k] || k + 1) + ') ' + q.options[k]).join('، ') : '') +
         (q.explain ? '\nالشرح: ' + q.explain : '');
@@ -440,7 +509,7 @@ async function read(root, i, btn) {
 }
 
 /* ---------- «ساعدني»: المدرب جوه الكارت ---------- */
-const help = { active: false, h: '', i: 0, x: null, panel: null, ui: null, ownCall: false, queue: [], capUser: '', io: null, mo: null };
+const help = { active: false, h: '', i: 0, x: null, panel: null, ui: null, ownCall: false, queue: [], ask: 0, capUser: '', io: null, mo: null };
 const ready = () => callOn() && typeof aiLiveWs !== 'undefined' && aiLiveWs && aiLiveWs.readyState === 1 && aiLiveCallState !== 'connecting' && aiLiveCallState !== 'idle';
 function liveText(text) {
     if (!ready()) return false;
@@ -452,6 +521,26 @@ function liveText(text) {
     } catch (e) { return false; }
 }
 function queueText(text) { if (!liveText(text)) help.queue = [text]; }
+const figEl = (h, i) => document.querySelector('#aiChatMessages .cq[data-h="' + h + '"] .cq-card[data-i="' + i + '"] .cq-fig');
+// بيبعت رسمة السؤال الظاهرة كصورة للمكالمة (بيستنى شوية لو لسه بتتحمل)
+async function sendFigure(h, i) {
+    for (let t = 0; t < 100; t++) { const f = figEl(h, i); if (!f || !f.classList.contains('wait')) break; await new Promise(r => setTimeout(r, 150)); }
+    const f = figEl(h, i), img = f && f.querySelector('img');
+    if (!img) return false;
+    try { return await window.aiLiveSendPicture(img.src); } catch (e) { return false; }
+}
+// طلب عن السؤال المفتوح: لو معاه رسمة بتتبعت الأول
+function askAbout(text) {
+    if (!ready()) { help.queue = [text]; return; }
+    const h = help.h, i = help.i, my = ++help.ask, f = figEl(h, i);
+    const has = f && (f.classList.contains('wait') || f.querySelector('img'));
+    if (!has || typeof window.aiLiveSendPicture !== 'function') { queueText(text); return; }
+    try { stopAILivePlayback(); flushAILiveInputTranscript(); flushAILiveOutputTranscript(); setAIVoiceCallState('thinking', 'بيبص على الرسمة…', ''); } catch (e) {}
+    sendFigure(h, i).then(ok => {
+        if (!help.active || my !== help.ask) return;
+        queueText(ok ? text + '\n(بعتلك دلوقتي صورة رسمة السؤال ده، بص عليها واعتمد عليها في شرحك.)' : text);
+    });
+}
 function openingText() {
     return 'المستخدم داس «ساعدني» على سؤال في الاختبار.\n' + describe(help.x, help.h, help.i) +
         '\n\nاقرا السؤال والاختيارات بصوت واضح، وبعدين ساعده يوصل للإجابة بتلميحات وأسئلة صغيرة. ماتقولش الإجابة الصح مباشرة إلا لو طلبها صراحة أو بعد ما يجاوب.';
@@ -543,7 +632,7 @@ function startHelp(root, i) {
         unplace(); help.x = x; help.h = h; help.i = i;
         place(root, i);
         requestAnimationFrame(() => help.panel && help.panel.classList.add('on'));
-        queueText('المستخدم انتقل لسؤال تاني ومحتاج مساعدتك فيه.\n' + describe(x, h, i) + '\n\nاقراه وساعده بنفس الأسلوب.');
+        askAbout('المستخدم انتقل لسؤال تاني ومحتاج مساعدتك فيه.\n' + describe(x, h, i) + '\n\nاقراه وساعده بنفس الأسلوب.');
         return;
     }
     help.active = true; help.x = x; help.h = h; help.i = i; help.ownCall = !callOn();
@@ -567,7 +656,7 @@ function startHelp(root, i) {
     window.CoachCall.embed(help.ui);
     help.queue = [openingText()];
     if (help.ownCall) startAIVoiceCall();
-    else { const q = help.queue; help.queue = []; if (ready()) liveText(q[0]); else help.queue = q; }
+    else if (ready()) { const q = help.queue; help.queue = []; askAbout(q[0]); }
 }
 // keep: بنقفل المكالمة حتى لو كانت مفتوحة قبل المساعدة (إعادة المحاولة)
 function stopHelp(forceEnd) {
@@ -581,7 +670,7 @@ function stopHelp(forceEnd) {
 const baseSetup = window.aiLiveAfterSetup;
 window.aiLiveAfterSetup = function () {
     const r = typeof baseSetup === 'function' ? baseSetup.apply(this, arguments) : undefined;
-    if (help.active && help.queue.length) { const q = help.queue; help.queue = []; setTimeout(() => { if (help.active) queueText(q[0]); }, 60); }
+    if (help.active && help.queue.length) { const q = help.queue; help.queue = []; setTimeout(() => { if (help.active) askAbout(q[0]); }, 60); }
     return r;
 };
 // الميكروفون مش متاح وإحنا جوه المساعدة: المكالمة بتكمل سماع بس، والكتابة من الخانة
@@ -615,12 +704,30 @@ if (typeof baseExec === 'function') window.executeAIFunctionCall = async functio
 };
 
 /* ---------- أداة المدرب: صورة أو رسمة لسؤال ---------- */
+function toJpeg(url, max) {
+    return new Promise(ok => {
+        const im = new Image();
+        im.onload = () => {
+            try {
+                const k = Math.min(1, max / Math.max(im.naturalWidth || 1, im.naturalHeight || 1)), c = document.createElement('canvas');
+                c.width = Math.max(1, Math.round(im.naturalWidth * k)); c.height = Math.max(1, Math.round(im.naturalHeight * k));
+                const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height);
+                ok(c.toDataURL('image/jpeg', .84).split(',')[1]);
+            } catch (e) { ok(''); }
+        };
+        im.onerror = () => ok(''); im.src = url;
+    });
+}
 (function registerTool() {
     if (typeof APP_ACTIONS === 'undefined' || typeof AI_TOOLS_DECLARATION === 'undefined' || APP_ACTIONS.quiz_visual) return;
     const def = {
-        description: 'بتحط صورة توضيحية على سؤال في الاختبار التفاعلي المعروض في الشات: يا إما بحث صور حقيقية من النت (image_query بالإنجليزي)، يا رابط صورة من نتايج أداة (image_url)، يا رسمة إنت بترسمها (svg). استخدمها لما المستخدم يطلب صورة أو رسمة لسؤال، أو وإنت بتساعده ولقيت إنها هتوضّح. ماتحطش صورة تكشف الإجابة.',
+        description: 'بتحط رسمة أو صورة على سؤال في الاختبار التفاعلي المعروض في الشات. بالأولوية: رسمة من كتاب المستخدم المرفق (book_page وbook_about)، أو رسمة دقيقة التطبيق يرسمها (figure_json) للهندسة والفيزياء والدوال والدواير، أو بحث صور من النت (image_query بالإنجليزي) أو رابط صورة من نتايج أداة (image_url) للحاجات الحقيقية، أو svg لرسمة توضيحية. استخدمها لما المستخدم يطلب رسمة أو يقول إن الرسمة غلط أو ناقصة، أو وإنت بتساعده ولقيت إنها هتوضّح. ماتحطش رسمة تكشف الإجابة.',
         parameters: { type: 'object', properties: {
             question: { type: 'integer', description: 'رقم السؤال (1 لأول سؤال). سيبه فاضي للسؤال المفتوح دلوقتي.' },
+            book_page: { type: 'integer', description: 'لقص رسمة من الكتاب المرفق: رقم الصفحة بترتيبها في الملف (أول صفحة 1)' },
+            book_file: { type: 'string', description: 'اسم ملف الكتاب المرفق' },
+            book_about: { type: 'string', description: 'وصف إنجليزي دقيق يميز الرسمة المطلوبة في الصفحة (الشكل، الحروف، رقم التمرين)' },
+            figure_json: { type: 'string', description: 'JSON نصي لرسمة دقيقة بصيغة figure: {"points":{"A":[0,0],"B":[4,0],"C":[0,3]},"items":[{"polygon":["A","B","C"]},{"right":["B","A","C"]},{"segment":["A","B"],"label":"4 سم"}]} (باقي أنواع العناصر زي قواعد كارت الاختبار)' },
             image_query: { type: 'string', description: 'عبارة بحث إنجليزي قصيرة ودقيقة للصورة' },
             image_url: { type: 'string', description: 'رابط صورة حقيقي (https)' },
             svg: { type: 'string', description: "كود SVG كامل بتصميم نضيف: viewBox='0 0 320 200'، currentColor للخطوط والكتابة، خلفية شفافة" },
@@ -631,34 +738,54 @@ if (typeof baseExec === 'function') window.executeAIFunctionCall = async functio
             const roots = Array.from(document.querySelectorAll('#aiChatMessages .cq')).filter(r => r.__cq);
             let root = help.active ? roots.find(r => r.__cq.h === help.h) : null;
             root = root || roots[roots.length - 1];
-            if (!root) return { status: 'error', message: 'مفيش اختبار معروض في الشات. اعمل الاختبار بكتلة ```quiz وحط فيها image_query أو svg.' };
+            if (!root) return { status: 'error', message: 'مفيش اختبار معروض في الشات. اعمل الاختبار بكتلة ```quiz وحط الرسمة جوه السؤال (book أو figure أو image_query).' };
             const { x, h } = root.__cq;
             let i = a.question != null && a.question !== '' ? parseInt(a.question, 10) - 1 : (help.active && help.h === h ? help.i : -1);
             if (i < 0 && x.questions.length === 1) i = 0;
             if (!(i >= 0 && i < x.questions.length)) return { status: 'error', message: 'حدد رقم السؤال من 1 لـ ' + x.questions.length };
             const cap = String(a.caption || '').slice(0, 90);
-            let v = null;
-            if (a.svg) {
+            let v = null, picture = '', why = '', warn = '';
+            if (a.book_page || a.book_about) {
+                const spec = { file: String(a.book_file || ''), page: parseInt(a.book_page, 10) || 1, about: String(a.book_about || '') };
+                const r = window.CoachBook ? await window.CoachBook.get(spec) : null;
+                if (r && r.url) { v = { book: { file: r.file, page: r.page, box: r.box, about: spec.about, exact: 1 }, cap }; picture = r.url; }
+                else why = (r && r.error) || 'مقدرتش أقص الرسمة من الكتاب';
+            }
+            if (!v && a.figure_json) {
+                let spec = null;
+                try { spec = typeof a.figure_json === 'string' ? JSON.parse(a.figure_json) : a.figure_json; } catch (e) { why = 'figure_json مش JSON سليم'; }
+                const r = spec && window.CoachFigure && JSON.stringify(spec).length <= 9000 ? window.CoachFigure.render(spec) : null;
+                if (r) { v = { fig: spec, cap }; picture = r.url; if (r.errors.length) warn = ' تنبيه، صحّحها لو مهمة: ' + r.errors.slice(0, 4).join('، ') + '.'; }
+                else if (spec) why = 'مقدرتش أرسمها: لازم points وitems صح وكل اسم نقطة يكون متعرّف';
+            }
+            if (!v && a.svg) {
                 const code = String(a.svg).trim();
-                if (code.length > 14000 || !svgUrl(code)) return { status: 'error', message: 'كود الـ SVG مش سليم أو كبير. ابعت <svg viewBox=...> كامل وأبسط.' };
-                v = { svg: code, cap };
-            } else if (httpUrl(a.image_url)) {
+                if (code.length <= 14000 && svgUrl(code)) v = { svg: code, cap };
+                else why = 'كود الـ SVG مش سليم أو كبير. ابعت <svg viewBox=...> كامل وأبسط.';
+            }
+            if (!v && httpUrl(a.image_url)) {
                 const src = await firstLoadable([a.image_url]);
                 if (src) v = { src, page: a.image_url, cap };
             }
             if (!v && a.image_query) { const r = await searchImage(String(a.image_query)); if (r) v = Object.assign(r, { cap }); }
-            if (!v) return { status: 'error', message: 'ملقتش صورة مناسبة. جرّب عبارة بحث تانية أو ارسمها بـ svg.' };
+            if (!v) return { status: 'error', message: why || 'ملقتش صورة مناسبة. جرّب عبارة بحث تانية، أو ارسمها بـ figure_json.' };
             stateOf(h).v[i] = v; save();
             document.querySelectorAll('#aiChatMessages .cq[data-h="' + h + '"]').forEach(r => {
                 const f = r.querySelector('.cq-card[data-i="' + i + '"] .cq-fig'); if (!f) return;
-                if (v.svg) showDrawing(f, v.svg, v.cap); else showPhoto(f, v, v.cap);
+                if (v.fig) showEngine(f, v.fig, v.cap);
+                else if (v.book) showPaper(f, picture, v.cap || 'من الكتاب — صفحة ' + v.book.page);
+                else if (v.svg) showDrawing(f, v.svg, v.cap); else showPhoto(f, v, v.cap);
             });
-            return { status: 'ok', question: i + 1, message: 'ظهرت ' + (v.svg ? 'الرسمة' : 'الصورة') + ' على كارت السؤال ' + (i + 1) + '.' + (v.title ? ' (عنوان الصورة: ' + v.title + ')' : '') };
+            const done = { status: 'ok', question: i + 1, message: 'ظهرت ' + (v.src ? 'الصورة' : 'الرسمة') + ' على كارت السؤال ' + (i + 1) + '.' + warn + (v.title ? ' (عنوان الصورة: ' + v.title + ')' : '') };
+            // المدرب بيشوف اللي ظهر فعلًا، ولو غلط يصلحه
+            const data = picture ? await toJpeg(picture, 900) : '';
+            if (data) { done.__imageInlineData = { mimeType: 'image/jpeg', data }; done.message += ' دي صورتها: راجعها، ولو مش هي المطلوبة صلّحها.'; }
+            return done;
         }
     };
     APP_ACTIONS.quiz_visual = def;
     AI_TOOLS_DECLARATION[0].functionDeclarations.push({ name: 'quiz_visual', description: def.description, parameters: def.parameters });
-    try { AI_FN_STATUS_LABELS.quiz_visual = '🖼️ بجهّز صورة للسؤال'; } catch (e) {}
+    try { AI_FN_STATUS_LABELS.quiz_visual = '🖼️ بجهّز رسمة للسؤال'; } catch (e) {}
 })();
 
 /* ---------- الضغطات (على مستوى الصفحة) ---------- */
@@ -682,6 +809,12 @@ document.addEventListener('click', e => {
     const i = +card.getAttribute('data-i'), q = x.questions[i];
     if (b.classList.contains('cq-read')) { read(root, i, b); return; }
     if (b.classList.contains('cq-help')) { startHelp(root, i); return; }
+    if (b.classList.contains('cq-figretry')) {
+        const saved = st.v[i] && st.v[i].book;
+        if (window.CoachBook) { window.CoachBook.forget(saved); window.CoachBook.forget(q.book); }
+        if (saved && q.book) { delete st.v[i]; save(); }
+        card.querySelector('.cq-fig').replaceWith(figureFor(h, i, q)); return;
+    }
     if (b.classList.contains('cq-hintbtn')) {
         const n = card.querySelector('.cq-note.hint'); if (n) n.remove(); else card.append(note('hint', 'تلميح', q.hint));
         return;
@@ -704,6 +837,9 @@ document.addEventListener('click', e => {
         if (help.active && help.h === h && help.i === i) queueText('المستخدم أكّد إجابته دلوقتي: ' + answerLine(q, a) + '. علّق بجملة أو اتنين.');
     }
 });
+
+// رسمة دقيقة جوه شرح المدرب (كتلة figure): الضغطة بتكبّرها
+document.addEventListener('click', e => { const i = e.target.closest && e.target.closest('.mc-figimg'); if (i) lightbox(i.src, 'paper'); });
 
 /* ---------- تحويل أي اختبار يظهر في الصفحة لكروت ---------- */
 // فقاعة الرد اللي فيها اختبار بتاخد عرض الشات كله (وممكن الاختبار يترسم قبل ما الفقاعة تتحط في مكانها)
