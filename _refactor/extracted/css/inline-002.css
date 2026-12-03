@@ -1,0 +1,36 @@
+
+        .web-splash-screen {
+            position: fixed; inset: 0; z-index: 99999; background: #04060d; overflow: hidden; direction: rtl;
+            font-family: inherit; touch-action: manipulation; cursor: pointer;
+            transition: opacity .6s ease, transform .6s ease, visibility .6s ease;
+        }
+        .web-splash-screen.web-splash-hidden { opacity: 0; transform: scale(1.06); visibility: hidden; pointer-events: none; }
+        .ws-aur { position: absolute; border-radius: 50%; filter: blur(60px); opacity: 0; transition: opacity 1.6s ease; }
+        .ws-a1 { width: 70vmax; height: 46vmax; left: -24vmax; top: -10vmax; background: #2a8cff; }
+        .ws-a2 { width: 70vmax; height: 46vmax; right: -24vmax; bottom: -10vmax; background: #ff9f1a; }
+        .web-splash-screen.ws-go .ws-aur { opacity: .22; }
+        .web-splash-screen.ws-go .ws-a1 { animation: wsD1 7s ease-in-out infinite alternate; }
+        .web-splash-screen.ws-go .ws-a2 { animation: wsD2 7s ease-in-out infinite alternate; }
+        .ws-vig { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 40%, transparent 30%, rgba(4,6,13,.85) 100%); }
+        .web-splash-screen canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+        .ws-tx { position: absolute; left: 0; right: 0; text-align: center; z-index: 3; top: 56%; }
+        .web-splash-welcome { color: #9fb3d9; letter-spacing: .4px; margin-bottom: 4px; opacity: 0; transform: translateY(10px); }
+        .web-splash-title { display: inline-block; font-weight: 900; line-height: 1.35; clip-path: inset(0 0 0 100%);
+            background: linear-gradient(90deg,#3BB3FF,#FFB020); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 14px rgba(59,179,255,.35)); }
+        .web-splash-welcome.ws-show { animation: wsUp .7s ease forwards; }
+        .web-splash-title.ws-show { animation: wsWipe 1s cubic-bezier(.65,0,.2,1) forwards; }
+        .ws-prog { position: absolute; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 48px); width: 120px; height: 3px; margin-left: -60px; border-radius: 2px; background: rgba(255,255,255,.1); overflow: hidden; z-index: 3; }
+        .ws-prog i { display: block; height: 100%; width: 0; border-radius: 2px; background: linear-gradient(90deg,#3BB3FF,#FFB020); }
+        .web-splash-screen.ws-go .ws-prog i { animation: wsBar 3.3s cubic-bezier(.4,0,.2,1) .15s forwards; }
+        @keyframes wsD1 { to { transform: translate(18%,12%); } }
+        @keyframes wsD2 { to { transform: translate(-18%,-12%); } }
+        @keyframes wsUp { to { opacity: 1; transform: translateY(0); } }
+        @keyframes wsWipe { to { clip-path: inset(0 0 0 0); } }
+        @keyframes wsBar { to { width: 100%; } }
+        @media (prefers-reduced-motion: reduce) {
+            .ws-aur { transition: none; } .web-splash-screen.ws-go .ws-a1, .web-splash-screen.ws-go .ws-a2 { animation: none; }
+            .web-splash-welcome, .web-splash-title { animation: none !important; opacity: 1; transform: none; clip-path: none; }
+            .web-splash-screen.ws-go .ws-prog i { animation: none; width: 100%; }
+        }
+    

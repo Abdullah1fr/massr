@@ -1,0 +1,2607 @@
+
+        /* ============================= */
+        /* المتغيرات الأساسية */
+        /* ============================= */
+        :root {
+            --bg-main: #060911;
+            --card-bg: #0f1626;
+            --card-border: rgba(255, 176, 32, 0.14);
+            --text-primary: #f5f7fb;
+            --text-secondary: #7c88a8;
+            --accent: #ffb020;
+            --accent-dark: #d99000;
+            --accent-gradient: linear-gradient(135deg, #ffc253, #d99000);
+            --accent-glow: rgba(255, 176, 32, 0.20);
+            --danger: #ff5c5c;
+            --warning: #ffb020;
+            --info: #5b8def;
+            --success: #2fd18b;
+            --input-bg: #0a0f1c;
+            --accent-gold: #ffcf6b;
+            --btn-text: #17110a;
+            --shadow: 0 16px 38px rgba(0, 0, 0, 0.45);
+            --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.32);
+            --btn-shadow: 0 10px 24px rgba(255, 176, 32, 0.32);
+            --radius-lg: 22px;
+            --radius-md: 14px;
+            --radius-sm: 10px;
+        }
+
+        /* ============================= */
+        /* الوضع الفاتح */
+        /* ============================= */
+        [data-theme="light"] {
+            --bg-main: #e4d9ae;
+            --card-bg: #f8f1d9;
+            --card-border: rgba(90, 74, 30, 0.14);
+            --text-primary: #3a3220;
+            --text-secondary: #7a7052;
+            --accent: #2f8f78;
+            --accent-dark: #1f6e5c;
+            --accent-gradient: linear-gradient(135deg, #37a68c, #1f6e5c);
+            --accent-glow: rgba(47, 143, 120, 0.16);
+            --input-bg: #eee1b8;
+            --accent-gold: #2f8f78;
+            --btn-text: #ffffff;
+            --danger: #d1423a;
+            --warning: #d99000;
+            --info: #5b8def;
+            --success: #2f8f78;
+            --header-bg: linear-gradient(135deg, #7d735a, #55503f);
+            --nav-bg: #1c1a14;
+            --shadow: 0 10px 26px rgba(60, 48, 10, 0.14);
+            --shadow-sm: 0 4px 10px rgba(60, 48, 10, 0.10);
+            --btn-shadow: 0 8px 18px rgba(31, 110, 92, 0.30);
+        }
+
+        /* ============================= */
+        /* إعادة ضبط العناصر */
+        /* ============================= */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Tajawal', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* ============================= */
+        /* جسم التطبيق */
+        /* ============================= */
+        body {
+            background-color: var(--bg-main);
+            background-image:
+                radial-gradient(circle at 18% 0%, var(--accent-glow), transparent 40%),
+                radial-gradient(circle at 100% 30%, rgba(255,255,255,0.03), transparent 35%);
+            background-attachment: fixed;
+            color: var(--text-primary);
+            padding: 12px;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+            transition: background-color 0.3s, color 0.3s;
+            overflow-x: hidden;
+        }
+
+        /* لما مدرب الذكاء الاصطناعي شغال: نقفل سكرول الصفحة بالكامل عشان الكارت والترحيب يفضلوا ثابتين مكانهم، والسكرول يبقى بس جوه صندوق الرسائل */
+        body.ai-chat-page-lock {
+            overflow: hidden;
+            height: 100vh;
+            height: 100dvh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            width: 100%;
+        }
+
+        /* ============================= */
+        /* الحاوية الرئيسية */
+        /* ============================= */
+        .app-container {
+            width: 100%;
+            max-width: 480px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            padding-bottom: calc(100px + env(safe-area-inset-bottom, 0px));
+        }
+
+        /* في الصفحات الفرعية بيتشال شريط التنقل السفلي، فمفيش داعي نسيب مساحة فاضية مكانه تحت */
+        body.subpage-no-nav .app-container {
+            padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+        }
+
+        /* ============================= */
+        /* الرأس العلوي */
+        /* ============================= */
+        .top-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            padding: 6px 4px 10px;
+        }
+
+        /* ============================= */
+        /* الشريط الحي للتاريخ والوقت - أعلى التطبيق */
+        /* ============================= */
+        .top-clock-bar {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 9px 12px;
+            margin: 4px 4px 2px;
+            border-radius: var(--radius-sm);
+            background: var(--accent-gradient);
+            box-shadow: var(--btn-shadow);
+            color: #fff;
+            font-size: 0.8rem;
+            font-weight: 800;
+            letter-spacing: 0.2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .top-clock-bar .top-clock-icon {
+            flex-shrink: 0;
+            color: #fff;
+        }
+
+        /* ============================= */
+        /* شريط الرجوع للصفحات الفرعية (بديل الهيدر وشريط البحث) */
+        /* ============================= */
+        .subpage-back-bar {
+            display: none;
+            justify-content: flex-start;
+            align-items: center;
+            gap: 10px;
+            padding: 2px 4px 0;
+        }
+        .subpage-back-bar.show { display: flex; }
+        .subpage-back-bar-title {
+            font-size: 1rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            flex: 1;
+        }
+        .subpage-back-menu-btn {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            color: var(--text-primary);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            font-size: 1.2rem;
+            font-weight: 800;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        .subpage-back-menu {
+            position: absolute;
+            top: calc(100% + 6px);
+            left: 0;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            padding: 6px;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            min-width: 150px;
+            z-index: 60;
+        }
+        .subpage-back-menu button {
+            background: none;
+            border: none;
+            color: var(--text-primary);
+            font-size: 0.8rem;
+            font-weight: 700;
+            padding: 9px 10px;
+            border-radius: 8px;
+            text-align: right;
+            cursor: pointer;
+        }
+        .subpage-back-menu button:active { background: var(--input-bg); }
+        .subpage-back-btn {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            color: var(--text-primary);
+            font-weight: 800;
+            font-size: 0.85rem;
+            padding: 8px 16px;
+            border-radius: 999px;
+            cursor: pointer;
+        }
+
+        .top-clock-bar .top-clock-time {
+            font-variant-numeric: tabular-nums;
+        }
+
+        .brand-title {
+            font-size: 1.15rem;
+            font-weight: 900;
+            letter-spacing: 0.2px;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            min-width: 0;
+        }
+
+        .brand-title::before {
+            content: '';
+            flex-shrink: 0;
+            width: 34px;
+            height: 34px;
+            border-radius: 11px 11px 11px 3px;
+            background: var(--accent-gradient);
+            box-shadow: var(--btn-shadow);
+        }
+
+        .brand-title span {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        /* ============================= */
+        /* زر تغيير الوضع */
+        /* ============================= */
+        .theme-btn {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            color: var(--text-primary);
+            padding: 7px 14px;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            font-size: 0.75rem;
+            font-weight: 600;
+            white-space: nowrap;
+            box-shadow: var(--shadow-sm);
+            transition: 0.2s;
+        }
+
+        .theme-btn:active {
+            transform: scale(0.96);
+        }
+
+        /* ============================= */
+        /* البطاقات */
+        /* ============================= */
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--radius-lg) var(--radius-lg) var(--radius-lg) 4px;
+            padding: 18px 16px;
+            border: 1px solid var(--card-border);
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 100%;
+            height: 3px;
+            background: var(--accent-gradient);
+            opacity: 0.85;
+        }
+
+        .card-header {
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            margin-bottom: 14px;
+            font-weight: 700;
+            letter-spacing: 0.1px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* ============================= */
+        /* الأقسام */
+        /* ============================= */
+        .view-section {
+            display: none;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .view-section.active {
+            display: flex;
+        }
+
+        /* ============================= */
+        /* الأزرار */
+        /* ============================= */
+        .btn-group {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            background: var(--accent-gradient);
+            color: var(--btn-text);
+            border: none;
+            padding: 11px 20px;
+            border-radius: var(--radius-sm) var(--radius-sm) var(--radius-sm) 3px;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 0.85rem;
+            letter-spacing: 0.2px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            box-shadow: var(--btn-shadow);
+            transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+        }
+
+        .btn:active {
+            transform: translateY(1px) scale(0.98);
+            box-shadow: var(--shadow-sm);
+            filter: brightness(0.96);
+        }
+
+        .btn-secondary {
+            background: color-mix(in srgb, var(--text-secondary) 14%, transparent);
+            color: var(--text-primary);
+            border: 1px solid var(--card-border);
+            box-shadow: none;
+        }
+
+        .btn-secondary:active {
+            box-shadow: none;
+            background: color-mix(in srgb, var(--text-secondary) 22%, transparent);
+        }
+
+        .btn-danger {
+            background: rgba(239, 68, 68, 0.12);
+            color: var(--danger);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            font-size: 0.75rem;
+            padding: 6px 10px;
+            box-shadow: none;
+        }
+
+        .btn-info {
+            background: rgba(59, 130, 246, 0.12);
+            color: var(--info);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            box-shadow: none;
+        }
+
+        .icon-btn {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-size: 0.9rem;
+            padding: 4px 6px;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1px;
+            line-height: 1;
+            transition: color 0.15s ease, background 0.15s ease;
+        }
+
+        .icon-btn:hover,
+        .icon-btn:active {
+            color: var(--accent);
+            background: var(--accent-glow);
+        }
+
+        .icon-btn-label {
+            font-size: 0.52rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        /* ============================= */
+        /* شريط التنقل السفلي */
+        /* ============================= */
+        .bottom-nav {
+            position: fixed;
+            bottom: 14px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: calc(100% - 24px);
+            max-width: 456px;
+            background: var(--card-bg);
+            border: 1.5px solid var(--accent);
+            border-radius: 22px;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding: 8px 6px;
+            gap: 4px;
+            z-index: 1000;
+            backdrop-filter: blur(14px);
+            box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45), 0 0 0 6px var(--accent-glow);
+        }
+
+        .nav-item {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 0.68rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3px;
+            cursor: pointer;
+            flex: 1;
+            font-weight: 600;
+            padding: 7px 2px;
+            border-radius: 14px;
+            transition: color 0.2s ease, background 0.2s ease;
+        }
+
+        .nav-item span:first-child {
+            font-size: 1.15rem;
+            transition: transform 0.2s ease;
+        }
+
+        .nav-item.active {
+            color: var(--btn-text);
+            background: var(--accent-gradient);
+            box-shadow: var(--btn-shadow);
+        }
+
+        .nav-item.active span:first-child {
+            transform: translateY(-1px);
+        }
+
+        .nav-item-more {
+            flex: 0 0 auto;
+            width: 54px;
+            height: 54px;
+            border-radius: 50%;
+            background: var(--accent-gradient);
+            color: var(--btn-text);
+            transform: translateY(-14px);
+            box-shadow: var(--btn-shadow), 0 6px 16px rgba(0, 0, 0, 0.35);
+            padding: 0;
+            border: 3px solid var(--card-bg);
+            gap: 0;
+        }
+
+        .nav-item-more span:first-child {
+            font-size: 1.3rem;
+        }
+
+        .nav-item-more .icon-btn-label,
+        .nav-item-more span:last-child {
+            font-size: 0.5rem;
+            font-weight: 700;
+        }
+
+        .nav-item-more.active {
+            background: var(--accent-gradient);
+            box-shadow: var(--btn-shadow), 0 0 0 6px var(--accent-glow);
+        }
+
+        /* ============================= */
+        /* صفحة المزيد — شبكة المزايا */
+        /* ============================= */
+        .more-features-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+        }
+
+        .more-feature-tile {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 50%;
+            aspect-ratio: 1 / 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            text-align: center;
+            cursor: pointer;
+            box-shadow: var(--shadow);
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+            padding: 8px;
+        }
+
+        .more-feature-tile:hover,
+        .more-feature-tile:active {
+            transform: translateY(-3px);
+            border-color: var(--accent);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .more-feature-tile .more-feature-icon {
+            font-size: 1.5rem;
+        }
+
+        .more-feature-tile .more-feature-label {
+            font-size: 0.62rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            line-height: 1.2;
+        }
+
+        /* ============================= */
+        /* التنبيهات (منبّهات) — تصميم احترافي */
+        /* ============================= */
+        .alarm-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius-md);
+            padding: 14px 16px;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 10px;
+            position: relative;
+            overflow: hidden;
+            border-right: 3px solid var(--accent);
+            transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+        }
+
+        .alarm-card.alarm-disabled {
+            opacity: 0.55;
+            border-right-color: var(--text-secondary);
+        }
+
+        .alarm-card-clickable { cursor: pointer; }
+        .alarm-card-clickable:active { transform: scale(0.98); }
+
+        .alarm-card-time {
+            font-size: 1.3rem;
+            font-weight: 900;
+            font-variant-numeric: tabular-nums;
+            color: var(--text-primary);
+            background: var(--accent-glow);
+            padding: 6px 12px;
+            border-radius: var(--radius-sm);
+            flex-shrink: 0;
+            text-align: center;
+        }
+
+        .alarm-card-info { flex: 1; min-width: 0; }
+
+        .alarm-card-label {
+            font-size: 0.85rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .alarm-card-meta {
+            font-size: 0.68rem;
+            color: var(--text-secondary);
+            margin-top: 5px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .alarm-card-badge {
+            background: var(--accent-glow);
+            color: var(--accent);
+            padding: 3px 9px;
+            border-radius: 20px;
+            font-weight: 700;
+            border: 1px solid transparent;
+        }
+
+        .alarm-card-badge.badge-muted {
+            background: var(--input-bg);
+            color: var(--text-secondary);
+            border-color: var(--card-border);
+        }
+
+        .alarm-card-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .alarm-card-icon-btn {
+            background: var(--input-bg);
+            border: 1px solid var(--card-border);
+            color: var(--text-primary);
+            width: 32px;
+            height: 32px;
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 0.88rem;
+            flex-shrink: 0;
+            transition: background 0.15s ease, transform 0.15s ease;
+        }
+
+        .alarm-card-icon-btn:active { transform: scale(0.92); }
+
+        .alarm-empty-state {
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 0.82rem;
+            padding: 30px 10px;
+            border: 1px dashed var(--card-border);
+            border-radius: var(--radius-md);
+            background: var(--card-bg);
+        }
+
+        .alarm-sound-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 6px;
+        }
+
+        .alarm-sound-chip {
+            background: var(--input-bg);
+            border: 1px solid var(--card-border);
+            color: var(--text-secondary);
+            padding: 7px 12px;
+            border-radius: 20px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.15s ease, color 0.15s ease, transform 0.15s ease;
+        }
+
+        .alarm-sound-chip:active { transform: scale(0.95); }
+
+        .alarm-sound-chip.active {
+            background: var(--accent-gradient);
+            color: var(--btn-text);
+            border-color: transparent;
+            box-shadow: var(--btn-shadow);
+        }
+
+        /* زرار "إيقاف الصوت" اللي بيظهر بس وقت ما فيه معاينة صوت شغالة فعليًا */
+        .sound-preview-stop-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            width: 100%;
+            margin-top: 10px;
+            padding: 9px 12px;
+            border-radius: var(--radius-sm);
+            border: 1px solid rgba(255, 92, 92, 0.35);
+            background: rgba(255, 92, 92, 0.12);
+            color: var(--danger);
+            font-size: 0.75rem;
+            font-weight: 800;
+            cursor: pointer;
+            animation: soundPreviewPulse 1.4s ease-in-out infinite;
+        }
+
+        @keyframes soundPreviewPulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.65; }
+        }
+
+        /* تجميع الأقسام الفرعية داخل صفحة "التنبيهات" في بطاقات مفصولة بوضوح عن بعض */
+        .alarm-subsection {
+            margin-top: 20px;
+            padding-top: 18px;
+            border-top: 1px solid var(--card-border);
+        }
+
+        .alarm-task-search-results {
+            position: relative;
+            margin-top: 4px;
+            max-height: 180px;
+            overflow-y: auto;
+            background: var(--input-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 10px;
+        }
+
+        .alarm-task-search-result-item {
+            padding: 9px 12px;
+            font-size: 0.78rem;
+            cursor: pointer;
+            border-bottom: 1px solid var(--card-border);
+        }
+
+        .alarm-task-search-result-item:last-child {
+            border-bottom: none;
+        }
+
+        .alarm-task-search-result-item:hover {
+            background: var(--accent);
+            color: var(--btn-text);
+        }
+
+        .alarm-task-linked-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 6px;
+            padding: 6px 12px;
+            border-radius: 20px;
+            background: var(--accent-gradient);
+            color: var(--btn-text);
+            font-size: 0.72rem;
+            font-weight: 700;
+        }
+
+        .alarm-ringing-modal .modal-content {
+            text-align: center;
+        }
+
+        .alarm-ringing-icon {
+            font-size: 3rem;
+            animation: alarmRingShake 0.7s infinite;
+            margin-bottom: 6px;
+        }
+
+        @keyframes alarmRingShake {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(-12deg); }
+            75% { transform: rotate(12deg); }
+        }
+
+        /* ============================= */
+        /* مدرب الذكاء الاصطناعي — شات */
+        /* ============================= */
+        .ai-chat-window {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            flex: 1;
+            min-height: 0;
+            overflow-y: auto;
+            padding: 12px 4px;
+            margin-bottom: 10px;
+        }
+
+        /* قسم مساعد الذكاء الاصطناعي بيتظبط على مقاس الشاشة نفسها (زي أي شات عادي)، من غير ما الصفحة كلها تطول وتحتاج سكرول */
+        #section-ai-assistant.view-section.active {
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        #aiChatBox {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            min-height: 0;
+            overflow: hidden;
+        }
+
+        /* ===== صندوق المحادثات المحفوظة: سكرول شغال + شكل منظم ===== */
+        #aiConversationsListBox {
+            max-height: calc(100dvh - 400px);
+            min-height: 160px;
+            overflow-y: auto;
+            overflow-x: hidden;
+            -webkit-overflow-scrolling: touch;
+            overscroll-behavior: contain;
+            touch-action: pan-y;
+            padding: 0 12px 14px;
+            border-radius: 20px;
+        }
+        #aiConversationsListBox > .chart-header {
+            position: sticky;
+            top: 0;
+            z-index: 3;
+            background: var(--card-bg);
+            margin: 0 -12px 8px;
+            padding: 14px 14px 10px;
+            border-bottom: 1px solid var(--card-border);
+        }
+        #aiConversationsListContent { display: flex; flex-direction: column; gap: 8px; padding-top: 2px; }
+        .ai-conv-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 11px 12px;
+            border-radius: 14px;
+            background: var(--input-bg, rgba(255,255,255,0.04));
+            border: 1px solid var(--card-border);
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+            transition: transform .12s ease, border-color .12s ease;
+        }
+        .ai-conv-item:active { transform: scale(0.985); }
+        .ai-conv-item.active { border-color: var(--accent, #ffb020); }
+        .ai-conv-main { flex: 1; min-width: 0; }
+        .ai-conv-title {
+            font-weight: 800;
+            font-size: 0.82rem;
+            line-height: 1.5;
+            color: var(--text-primary);
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            word-break: break-word;
+        }
+        .ai-conv-date { font-size: 0.66rem; color: var(--text-secondary); margin-top: 2px; }
+        .ai-conv-del {
+            flex-shrink: 0;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            border: 1px solid var(--card-border);
+            background: transparent;
+            color: #ff6b6b;
+            font-size: 0.95rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .ai-conv-del:active { background: rgba(255,107,107,0.15); }
+        .ai-conv-empty { padding: 18px 6px; text-align: center; line-height: 1.8; }
+
+        /* الشريط السفلي بتاع الكتابة: ثابت فوق الكيبورد على طول، مش تابع لسكرول أو ارتفاع الصفحة */
+        .ai-chat-bottom-bar {
+            position: fixed;
+            bottom: env(safe-area-inset-bottom, 0px);
+            left: 50%;
+            transform: translateX(-50%);
+            width: calc(100% - 24px);
+            max-width: 452px;
+            z-index: 950;
+            padding-bottom: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .ai-msg {
+            max-width: 92%;
+            padding: 10px 13px;
+            border-radius: 16px;
+            font-size: 0.85rem;
+            line-height: 1.65;
+            white-space: pre-wrap;
+            word-break: break-word;
+            flex-shrink: 0;
+        }
+
+        .ai-msg-user {
+            align-self: flex-end;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            color: var(--text-primary);
+            border-radius: 18px;
+        }
+
+        .ai-msg-bot {
+            align-self: stretch;
+            background: none;
+            border: none;
+            color: var(--text-primary);
+            padding: 0 2px;
+            max-width: 100%;
+        }
+
+        .ai-msg-avatar-row {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            margin-bottom: 6px;
+        }
+        .ai-msg-avatar {
+            width: 22px;
+            height: 22px;
+            min-width: 22px;
+            border-radius: 50%;
+            background: var(--accent-gradient);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .ai-msg-avatar svg { width: 12px; height: 12px; }
+        .ai-msg-bot-name {
+            font-size: 0.72rem;
+            font-weight: 800;
+            color: var(--text-secondary);
+        }
+
+        .ai-msg-action {
+            align-self: flex-start;
+            font-size: 0.72rem;
+            color: var(--accent);
+            background: var(--accent-glow);
+            border: 1px solid var(--card-border);
+            padding: 6px 10px;
+            border-radius: 10px;
+            flex-shrink: 0;
+        }
+
+        .ai-msg-error {
+            align-self: center;
+            font-size: 0.75rem;
+            color: #ff6b6b;
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        .ai-typing-row { display: flex; padding: 0 4px 8px; flex-shrink: 0; }
+        .ai-typing-dots { display: flex; gap: 4px; background: var(--card-bg); border: 1px solid var(--card-border); padding: 10px 13px; border-radius: 16px; }
+        .ai-typing-dots span {
+            width: 6px; height: 6px; border-radius: 50%; background: var(--text-secondary);
+            animation: aiTypingBounce 1.2s infinite ease-in-out;
+        }
+        .ai-typing-dots span:nth-child(2) { animation-delay: 0.15s; }
+        .ai-typing-dots span:nth-child(3) { animation-delay: 0.3s; }
+        @keyframes aiTypingBounce {
+            0%, 60%, 100% { transform: translateY(0); opacity: 0.5; }
+            30% { transform: translateY(-4px); opacity: 1; }
+        }
+
+        .ai-chat-input-row {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 24px;
+            padding: 12px 12px 8px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .ai-chat-input-row input {
+            width: 100%;
+            background: transparent;
+            border: none;
+            box-shadow: none;
+            padding: 2px 4px 8px;
+            font-size: 0.9rem;
+        }
+
+        .ai-chat-input-row input:focus {
+            outline: none;
+            box-shadow: none;
+            border: none;
+        }
+
+        .ai-chat-input-icons-row {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .ai-chat-input-icons-row .ai-chat-input-spacer { flex: 1; }
+
+        .ai-chat-input-row > .ai-chat-input-icons-row > button.btn {
+            padding: 0;
+            font-size: 1.05rem;
+            width: 36px;
+            height: 36px;
+            min-width: 36px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* لسه معندوش نص مكتوب: يبان زرار المكالمة الصوتية، وزرار الإرسال يتخفي */
+        .ai-chat-input-row #aiChatSendBtn { display: none; }
+        .ai-chat-input-row.has-text #aiChatSendBtn { display: flex; }
+        .ai-chat-input-row.has-text #aiVoiceCallBtn { display: none; }
+
+        /* شريط إدخال الشات: زرار + للمرفقات على جنب، والمايك والمكالمة والإرسال مجمّعين على الجنب التاني */
+        .ai-chat-attach-btn {
+            font-size: 1.6rem;
+            font-weight: 400;
+            line-height: 1;
+            width: 46px;
+            min-width: 46px;
+            height: 46px;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+            color: var(--text-primary);
+        }
+        .ai-chat-attach-btn:active {
+            transform: scale(0.94);
+            background: var(--input-bg);
+        }
+
+        .ai-chat-footer-note {
+            font-size: 0.65rem;
+            color: var(--text-secondary);
+            text-align: center;
+            margin-top: 8px;
+        }
+
+        .ai-msg-bot a, .ai-msg-user a {
+            color: #4fa3ff;
+            text-decoration: underline;
+            word-break: break-all;
+        }
+
+        /* أزرار الرسالة (نسخ / تعديل / قراءة / مشاركة) بتظهر تحت الرسالة لما تتداس */
+        .ai-msg-user, .ai-msg-bot { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+        .ai-msg-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; flex-shrink: 0; animation: aiActFade 0.14s ease-out; }
+        .ai-msg-actions.for-user { align-self: flex-end; justify-content: flex-end; max-width: 92%; }
+        .ai-msg-actions.for-bot { align-self: flex-start; }
+        .ai-msg-actions button { background: var(--input-bg); color: var(--text-primary); border: 1px solid var(--card-border); border-radius: 16px; padding: 6px 11px; font-size: 0.74rem; cursor: pointer; white-space: nowrap; }
+        .ai-msg-actions button:active { transform: scale(0.96); }
+        @keyframes aiActFade { from { opacity: 0; transform: translateY(-3px); } to { opacity: 1; transform: none; } }
+        .ai-msg-wrap {
+            display: flex;
+            flex-direction: column;
+            align-self: flex-start;
+            max-width: 92%;
+            gap: 3px;
+            flex-shrink: 0;
+        }
+
+        /* ============================= */
+        /* مدرب الذكاء الاصطناعي — مميزات إضافية: صور / صوت */
+        /* ============================= */
+        .ai-icon-btn {
+            background: transparent;
+            border: none;
+            border-radius: 50%;
+            width: 38px;
+            min-width: 38px;
+            height: 38px;
+            font-size: 1rem;
+            cursor: pointer;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+        }
+        .ai-icon-btn:active { background: var(--input-bg); }
+
+        /* ============================= */
+        /* شاشة الترحيب الفارغة — زي شاشة جيميناي الرئيسية بس بألوان التطبيق */
+        /* ============================= */
+        .ai-chat-empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            gap: 12px;
+            min-height: 0;
+            padding: 24px 18px 10px;
+            flex: 1 1 auto;
+            width: 100%;
+            box-sizing: border-box;
+            margin: 0 auto;
+        }
+        .ai-chat-empty-spark {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background: var(--accent-gradient);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 22px var(--accent-glow);
+            animation: aiEmptySparkFloat 2.6s ease-in-out infinite;
+        }
+        .ai-chat-empty-spark svg { width: 32px; height: 32px; display: block; }
+        @keyframes aiEmptySparkFloat {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-6px) scale(1.06); }
+        }
+        .ai-chat-empty-title {
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            line-height: 1.5;
+        }
+        .ai-chat-empty-sub {
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+            max-width: 260px;
+            line-height: 1.6;
+        }
+        .ai-chat-name-form {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            width: 100%;
+            align-self: stretch;
+        }
+        .ai-chat-name-input-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            width: 100%;
+            background: var(--input-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 999px;
+            padding: 5px 6px 5px 5px;
+        }
+        .ai-chat-name-input-row input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            box-shadow: none;
+            padding: 8px 10px;
+            font-size: 0.85rem;
+        }
+        .ai-chat-name-input-row input:focus { outline: none; box-shadow: none; border: none; }
+        .ai-chat-name-input-row button {
+            width: 36px;
+            height: 36px;
+            min-width: 36px;
+            border-radius: 50%;
+            padding: 0;
+            font-size: 1rem;
+            flex-shrink: 0;
+        }
+        .ai-icon-btn.recording {
+            background: #ff4d4f;
+            color: #fff;
+            border-color: #ff4d4f;
+            animation: aiMicPulse 1s infinite;
+        }
+        /* شيت المرفقات: بيطلع من تحت الشاشة زي شيت الإضافة في تطبيقات الشات المعروفة */
+        .ai-attach-sheet-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.55);
+            z-index: 2100;
+            align-items: flex-end;
+            justify-content: center;
+        }
+        .ai-attach-sheet-overlay.open { display: flex; }
+        .ai-attach-sheet {
+            width: 100%;
+            max-width: 480px;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-bottom: none;
+            border-radius: 22px 22px 0 0;
+            padding: 10px 18px 26px;
+            box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.4);
+            animation: aiAttachSheetUp 0.22s ease;
+        }
+        @keyframes aiAttachSheetUp {
+            from { transform: translateY(100%); }
+            to { transform: translateY(0); }
+        }
+        .ai-attach-sheet-handle {
+            width: 40px;
+            height: 4px;
+            border-radius: 4px;
+            background: var(--card-border);
+            margin: 4px auto 14px;
+        }
+        .ai-attach-sheet-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+            font-weight: 800;
+            font-size: 0.95rem;
+            color: var(--text-primary);
+        }
+        .ai-attach-sheet-close {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            cursor: pointer;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .ai-attach-sheet-close:active { background: var(--input-bg); }
+        .ai-attach-sheet-options {
+            display: flex;
+            gap: 12px;
+        }
+        .ai-attach-sheet-option {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            background: var(--input-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 16px 8px;
+            color: var(--text-primary);
+            font-size: 0.72rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .ai-attach-sheet-option:active {
+            background: var(--accent-glow);
+            transform: scale(0.97);
+        }
+        .ai-attach-sheet-icon { font-size: 1.6rem; }
+        @keyframes aiMicPulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.55; }
+        }
+        .ai-pending-image-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 10px;
+            padding: 6px 8px;
+        }
+        .ai-pending-image-row img { width: 36px; height: 36px; object-fit: cover; border-radius: 6px; cursor: pointer; }
+        .ai-pending-image-label { font-size: 0.7rem; color: var(--text-secondary); flex: 1; }
+        .ai-pending-image-remove { background: none; border: none; color: var(--text-secondary); font-size: 1rem; cursor: pointer; }
+        .ai-msg-image {
+            width: min(82%, 440px);
+            max-width: 100%;
+            border-radius: 14px;
+            overflow: hidden;
+            align-self: flex-start;
+            border: 1px solid var(--card-border);
+            flex-shrink: 0;
+        }
+        .ai-msg-image img { width: 100%; height: auto; max-height: none; object-fit: contain; display: block; cursor: pointer; }
+        /* معرض نتائج البحث عن الصور: نتائج البحث ليست صورة مولّدة، لذلك لها واجهة مستقلة */
+        /* معرض بحث الصور: قريب من شكل Image Group — صور فقط بدون عناوين ضخمة أو بطاقات مزدحمة */
+        /* معرض بحث الصور — نفس فكرة صورة رئيسية كبيرة + صور مصغرة حولها */
+        .ai-image-search-gallery {
+            width: min(94%, 640px);
+            align-self: flex-start;
+            display: grid;
+            grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+            grid-template-rows: repeat(2, minmax(0, 1fr));
+            gap: 6px;
+            padding: 6px;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 20px;
+            box-sizing: border-box;
+            overflow: hidden;
+        }
+        .ai-image-search-card {
+            min-width: 0;
+            min-height: 0;
+            aspect-ratio: 1 / 1;
+            overflow: hidden;
+            border-radius: 14px;
+            background: var(--bg-secondary, var(--card-bg));
+            position: relative;
+        }
+        .ai-image-search-card:first-child {
+            grid-row: 1 / span 2;
+            aspect-ratio: auto;
+        }
+        .ai-image-search-gallery.ai-image-search-single { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; }
+        .ai-image-search-gallery.ai-image-search-single .ai-image-search-card:first-child { grid-row: auto; aspect-ratio: 4 / 3; }
+        .ai-image-search-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            cursor: pointer;
+            transition: transform .18s ease, opacity .18s ease;
+        }
+        .ai-image-search-card img:active { transform: scale(.985); opacity: .92; }
+        .ai-image-search-card-info, .ai-image-search-card-title, .ai-image-search-card-source { display: none; }
+        @media (max-width: 520px) {
+            .ai-image-search-gallery { width: 96%; gap: 4px; padding: 4px; border-radius: 17px; }
+            .ai-image-search-card { border-radius: 11px; }
+        }
+        .ai-web-audio {
+            width: 100%; max-width: 430px; background: var(--card-bg); border: 1px solid var(--card-border);
+            border-radius: 16px; padding: 10px 12px; box-shadow: var(--shadow-sm); flex-shrink: 0;
+        }
+        .ai-web-audio-title { font-size: 0.78rem; font-weight: 800; color: var(--text-primary); margin-bottom: 7px; }
+        .ai-web-audio-meta { font-size: 0.62rem; color: var(--text-secondary); margin-bottom: 8px; }
+        .ai-web-audio audio { width: 100%; display: block; }
+        .ai-web-result-card {
+            display: flex; flex-direction: column; gap: 5px; width: 100%; max-width: 430px;
+            background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 14px;
+            padding: 11px 13px; box-shadow: var(--shadow-sm); text-decoration: none; color: var(--text-primary);
+        }
+        .ai-web-result-title { font-size: 0.8rem; font-weight: 800; line-height: 1.45; }
+        .ai-web-result-url { font-size: 0.62rem; color: var(--text-secondary); direction:ltr; text-align:left; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+        .ai-web-result-hint { font-size: 0.65rem; color: var(--accent); font-weight: 700; }
+        /* ===== صف مرفقات الشات: مربعات أفقية، كل مربع فيه ✕ في أقصى الشمال وحالة التحميل ===== */
+        .ai-attach-tray { display: flex; flex-direction: row; gap: 8px; overflow-x: auto; padding: 4px 2px 8px; margin-bottom: 6px; -webkit-overflow-scrolling: touch; scrollbar-width: none; direction: ltr; }
+        .ai-attach-tray::-webkit-scrollbar { display: none; }
+        .ai-attach-tile { position: relative; flex: 0 0 auto; width: 84px; height: 84px; border-radius: 12px; overflow: hidden; border: 1px solid var(--card-border); background: var(--input-bg); cursor: pointer; display: flex; align-items: center; justify-content: center; }
+        .ai-attach-tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .ai-attach-file { font-size: 10px; text-align: center; padding: 4px; color: var(--text-secondary); word-break: break-all; line-height: 1.3; direction: rtl; }
+        .ai-attach-file b { display: block; font-size: 26px; font-weight: 400; }
+        .ai-attach-remove { position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; border: none; background: rgba(0,0,0,0.68); color: #fff; font-size: 12px; line-height: 22px; padding: 0; cursor: pointer; z-index: 3; }
+        .ai-attach-loading { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; background: rgba(0,0,0,0.28); color: #fff; font-size: 11px; z-index: 2; }
+        .ai-attach-loading .ring { width: 26px; height: 26px; border-radius: 50%; border: 3px solid rgba(255,255,255,0.3); border-top-color: #fff; animation: aiAttachSpin 0.8s linear infinite; }
+        @keyframes aiAttachSpin { to { transform: rotate(360deg); } }
+        .ai-attach-prog { position: relative; width: 52px; height: 52px; display: flex; align-items: center; justify-content: center; }
+        .ai-attach-prog svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+        .ai-attach-prog .trk { fill: rgba(0,0,0,0.35); stroke: rgba(255,255,255,0.85); stroke-width: 3; }
+        .ai-attach-prog .bar { fill: none; stroke: #f5a623; stroke-width: 3.5; stroke-linecap: butt; stroke-dasharray: 100.53; stroke-dashoffset: 100.53; transition: stroke-dashoffset 0.12s linear; }
+        .ai-attach-prog span { position: relative; font-size: 11px; font-weight: 700; color: #fff; }
+        .ai-attach-prog.indet svg { animation: aiAttachSpinSvg 1s linear infinite; }
+        @keyframes aiAttachSpinSvg { from { transform: rotate(-90deg); } to { transform: rotate(270deg); } }
+        .ai-attach-offline { font-size: 10px; line-height: 1.25; text-align: center; padding: 0 4px; }
+        .ai-chat-input-row.att-busy #aiChatSendBtn { opacity: 0.35; pointer-events: none; filter: grayscale(1); }
+        .ai-attach-num { position: absolute; bottom: 4px; right: 4px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: rgba(0,0,0,0.72); color: #fff; font-size: 11px; font-weight: 700; line-height: 20px; text-align: center; z-index: 3; pointer-events: none; }
+        /* صور مرسلة في الشات: صورة واحدة بأبعادها الحقيقية، وكذا صورة جنب بعض أفقيًا */
+        .ai-msg-user-images { flex-shrink: 0; min-height: 172px; align-self: flex-end; max-width: 100%; display: flex; flex-direction: row; gap: 6px; overflow-x: auto; padding-bottom: 2px; direction: ltr; -webkit-overflow-scrolling: touch; }
+        .ai-msg-uimg-wrap { position: relative; flex: 0 0 auto; height: 170px; }
+        .ai-msg-uimg-wrap img { height: 170px; width: auto; max-width: none; border-radius: 12px; border: 1px solid var(--card-border); cursor: pointer; display: block; }
+        .ai-msg-user-image { position: relative; }
+        .ai-send-overlay { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,0.28); border-radius: inherit; z-index: 2; pointer-events: none; }
+        .ai-send-overlay .ring { width: 38px; height: 38px; border-radius: 50%; border: 4px solid rgba(255,255,255,0.35); border-top-color: #f5a623; animation: aiAttachSpin 0.8s linear infinite; background: rgba(0,0,0,0.35); }
+        .ai-msg-user-images img { height: 170px; width: auto; max-width: none; flex: 0 0 auto; border-radius: 12px; border: 1px solid var(--card-border); cursor: pointer; display: block; }
+        /* حالة الانشغال: يختفي الإرسال والمكالمة ويظهر زرار الإيقاف، والمايك و+ يفضلوا ظاهرين */
+        .ai-chat-input-row #aiStopBtn { display: none; }
+        .ai-chat-input-row.is-busy #aiStopBtn { display: flex; }
+        .ai-chat-input-row.is-busy #aiChatSendBtn, .ai-chat-input-row.is-busy.has-text #aiChatSendBtn { display: none; }
+        .ai-chat-input-row.is-busy #aiVoiceCallBtn, .ai-chat-input-row.is-busy.has-text #aiVoiceCallBtn { display: none; }
+        .ai-typing-row { align-items: center; }
+        .ai-typing-status { font-size: 0.78rem; color: var(--text-secondary); margin-inline-start: 8px; }
+        /* لما فيه اسم عملية (بقرا الصورة / بدمج الملفات...) بنخفي النقط ونعرض الاسم بس */
+        .ai-typing-row.has-label .ai-typing-dots { display: none; }
+        .ai-typing-row.has-label .ai-typing-status { margin-inline-start: 0; font-weight: 700; font-size: 0.82rem; color: var(--text-primary); background: var(--card-bg); border: 1px solid var(--card-border); padding: 9px 14px; border-radius: 16px; animation: aiStatusPulse 1.6s ease-in-out infinite; }
+        @keyframes aiStatusPulse { 0%, 100% { opacity: 0.6; } 50% { opacity: 1; } }
+        .ai-goto-btn { position: relative; overflow: hidden; align-self: flex-start; display: inline-flex; align-items: center; gap: 10px; margin: 4px 4px 12px; padding: 7px 8px 7px 16px; border: none; border-radius: 999px; background: var(--accent-gradient); color: var(--btn-text); font-weight: 800; font-size: 0.88rem; font-family: inherit; cursor: pointer; flex-shrink: 0; box-shadow: var(--btn-shadow), inset 0 1px 0 rgba(255,255,255,0.35); animation: aiGotoIn 0.35s cubic-bezier(0.2,0.9,0.3,1.2) both; transition: transform 0.15s ease, box-shadow 0.2s ease; -webkit-tap-highlight-color: transparent; }
+        .ai-goto-btn::after { content: ''; position: absolute; top: 0; bottom: 0; width: 40%; left: -60%; background: linear-gradient(100deg, transparent, rgba(255,255,255,0.45), transparent); transform: skewX(-20deg); animation: aiGotoShine 3.2s ease-in-out 0.6s infinite; pointer-events: none; }
+        .ai-goto-btn .ai-goto-ico { width: 30px; height: 30px; border-radius: 50%; background: rgba(255,255,255,0.28); display: inline-flex; align-items: center; justify-content: center; font-size: 1rem; transition: transform 0.2s ease; }
+        .ai-goto-btn:active { transform: scale(0.94); }
+        .ai-goto-btn:active .ai-goto-ico { transform: translateX(-4px) scale(1.08); }
+        @keyframes aiGotoIn { from { opacity: 0; transform: translateY(8px) scale(0.92); } to { opacity: 1; transform: none; } }
+        @keyframes aiGotoShine { 0%, 55% { left: -60%; } 100% { left: 130%; } }
+        .ai-msg-user-image {
+            max-width: 60%;
+            border-radius: 14px;
+            overflow: hidden;
+            align-self: flex-end;
+            border: 1px solid var(--card-border);
+            flex-shrink: 0;
+        }
+        .ai-msg-user-image img { width: 100%; height: auto; max-height: 70vh; object-fit: contain; display: block; cursor: pointer; }
+        /* عارض الصورة بالحجم الحقيقي + أدوات التعليم بالقلم */
+        #imageMarkupModal { padding: 0; background: rgba(0,0,0,0.94); }
+        #imageMarkupModal .modal-content { display: none; }
+        .markup-toolbar {
+            display: flex; align-items: center; justify-content: space-between;
+            gap: 8px; padding: 10px 12px; flex-wrap: wrap;
+            background: rgba(20,20,20,0.6);
+        }
+        .markup-toolbar-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .markup-close-btn { background: none; border: none; color: #fff; font-size: 1.4rem; cursor: pointer; line-height: 1; }
+        .markup-color-swatch { width: 30px; height: 30px; border-radius: 50%; border: 2px solid #fff; padding: 0; cursor: pointer; }
+        #imageMarkupStage {
+            flex: 1; overflow: auto; display: flex; align-items: center; justify-content: center;
+            touch-action: pan-x pan-y pinch-zoom; padding: 10px; position: relative;
+        }
+        #imageMarkupStage.pen-on { touch-action: none; }
+        #imageMarkupCanvasHolder { position: relative; flex: 0 0 auto; margin: auto; }
+        #imageMarkupBaseImg { display: block; max-width: none; max-height: none; -webkit-user-drag: none; user-select: none; }
+        #imageMarkupCanvas { position: absolute; top: 0; left: 0; touch-action: none; pointer-events: none; }
+        #imageMarkupStage.pen-on #imageMarkupCanvas { pointer-events: auto; cursor: crosshair; }
+        .markup-nav-btn { position: absolute; top: 50%; transform: translateY(-50%); z-index: 5; width: 44px; height: 44px; border-radius: 50%; border: none; background: rgba(0,0,0,0.55); color: #fff; font-size: 1.5rem; line-height: 1; cursor: pointer; display: none; align-items: center; justify-content: center; }
+        .markup-nav-btn.prev { left: 8px; }
+        .markup-nav-btn.next { right: 8px; }
+        .markup-nav-btn:disabled { opacity: 0.25; }
+        .markup-counter { color: #fff; font-size: 0.8rem; font-weight: 700; background: rgba(255,255,255,0.14); border-radius: 10px; padding: 4px 10px; display: none; }
+        .markup-tool-btn { background: var(--input-bg, #222); color: #fff; border: 1px solid rgba(255,255,255,0.25); border-radius: 8px; padding: 6px 10px; font-size: 0.72rem; cursor: pointer; white-space: nowrap; }
+        .markup-tool-btn.active { background: var(--accent, #f5a623); color: #141a2e; border-color: var(--accent, #f5a623); }
+
+        /* عارض ملفات PDF (صور محوّلة / ملف من الجهاز / ملف مرفق في شات الذكاء الاصطناعي) */
+        #pdfViewerModal { padding: 0; background: rgba(0,0,0,0.94); }
+        #pdfViewerModal .modal-content { display: none; }
+        #pdfViewerFileName { color: #fff; font-size: 0.78rem; font-weight: 700; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center; }
+        #pdfViewerStage { flex: 1; background: #525659; }
+        #pdfViewerFrame { width: 100%; height: 100%; border: none; display: block; background: #fff; }
+
+        /* مودال اختيار طريقة فتح/تجهيز PDF (المزيد ← فتح PDF) */
+        .pdf-feature-option { display: flex; align-items: center; gap: 12px; width: 100%; background: var(--input-bg); border: 1px solid var(--card-border); border-radius: 12px; padding: 12px 14px; margin-top: 10px; cursor: pointer; text-align: right; color: var(--text-primary); font-size: 0.82rem; font-weight: 700; }
+        .pdf-feature-option:active { filter: brightness(0.95); }
+        .pdf-feature-option .pdf-feature-option-icon { font-size: 1.4rem; flex-shrink: 0; }
+        .pdf-feature-option .pdf-feature-option-desc { display: block; font-size: 0.68rem; color: var(--text-secondary); font-weight: 500; margin-top: 2px; }
+
+        /* ============================= */
+        /* مكالمة صوتية حقيقية مع المساعد (Gemini Live) */
+        /* ============================= */
+        .ai-voice-call-btn {
+            background: transparent;
+            color: var(--text-secondary);
+            border: none;
+            box-shadow: none;
+        }
+        .ai-voice-call-btn:active { background: var(--input-bg); transform: scale(0.94); }
+        /* ===== شريط تسجيل الميكروفون المستمر (زي ChatGPT) ===== */
+        .ai-rec-strip { flex-direction: column; gap: 8px; background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 20px; padding: 10px 12px; box-shadow: 0 10px 28px rgba(0,0,0,0.35); }
+        .ai-rec-top { display: flex; align-items: center; gap: 8px; }
+        .ai-rec-lang { background: var(--input-bg); color: var(--text-primary); border: 1px solid var(--card-border); border-radius: 999px; padding: 4px 8px; font-size: 0.7rem; font-weight: 700; max-width: 150px; font-family: inherit; }
+        .ai-rec-fix { background: transparent; color: var(--text-secondary); border: 1px solid var(--card-border); border-radius: 999px; padding: 4px 9px; font-size: 0.7rem; font-weight: 700; cursor: pointer; font-family: inherit; }
+        .ai-rec-fix.on { color: var(--accent); border-color: var(--accent); background: var(--accent-glow); }
+        .ai-rec-status { flex: 1; font-size: 0.66rem; color: var(--text-secondary); text-align: center; }
+        .ai-rec-timer { font-size: 0.72rem; font-weight: 800; color: var(--danger); font-variant-numeric: tabular-nums; }
+        .ai-rec-text { min-height: 38px; max-height: 110px; overflow-y: auto; font-size: 0.9rem; line-height: 1.6; color: var(--text-primary); background: var(--input-bg); border-radius: 12px; padding: 8px 12px; white-space: pre-wrap; word-break: break-word; }
+        .ai-rec-text.empty::before { content: 'اتكلم… أنا بسمعك دلوقتي 🎧'; color: var(--text-secondary); font-size: 0.8rem; }
+        .ai-rec-controls { display: flex; align-items: center; gap: 10px; }
+        .ai-rec-cancel, .ai-rec-ok { width: 42px; height: 42px; border-radius: 50%; border: none; font-size: 1.15rem; font-weight: 900; cursor: pointer; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+        .ai-rec-cancel { background: var(--input-bg); color: var(--text-primary); border: 1px solid var(--card-border); }
+        .ai-rec-ok { background: var(--accent-gradient); color: #141a2e; }
+        .ai-rec-cancel:active, .ai-rec-ok:active { transform: scale(0.92); }
+        .ai-rec-wave { flex: 1; height: 30px; display: flex; align-items: center; justify-content: center; gap: 2px; overflow: hidden; direction: ltr; }
+        .ai-rec-wave i { display: block; width: 3px; height: 3px; border-radius: 2px; background: var(--accent); opacity: 0.9; flex-shrink: 0; }
+        .ai-rec-note { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 14px; padding: 7px 12px; font-size: 0.72rem; color: var(--text-secondary); }
+        .ai-rec-note button { background: transparent; border: 1px solid var(--accent); color: var(--accent); border-radius: 999px; padding: 3px 10px; font-size: 0.7rem; font-weight: 800; cursor: pointer; font-family: inherit; }
+        /* ===== شكل المسجل الجديد: النص فوق، وتحته كبسولة (↑ إرسال، ■ إيقاف، موجة، ✕ إلغاء) ===== */
+        .ai-chat-bottom-bar.recording .ai-chat-input-row { display: none; }
+        .ai-rec-strip { background: transparent; border: none; box-shadow: none; padding: 0 2px; gap: 10px; }
+        .ai-rec-strip .ai-rec-top { display: none; background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 16px; padding: 6px 10px; }
+        .ai-rec-strip.opts .ai-rec-top { display: flex; }
+        .ai-rec-text { background: transparent; border-radius: 0; padding: 4px 8px 0; min-height: 0; max-height: 28vh; font-size: 1.05rem; line-height: 1.85; cursor: pointer;
+            -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 34px); mask-image: linear-gradient(to bottom, transparent 0, #000 34px); }
+        .ai-rec-text.empty { min-height: 34px; }
+        .ai-rec-controls { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 999px; padding: 8px 10px; gap: 10px; box-shadow: 0 8px 24px rgba(0,0,0,0.28); }
+        .ai-rec-controls .ai-rec-cancel { background: transparent; border: none; color: var(--text-primary); width: 44px; height: 44px; }
+        .ai-rec-stop { width: 44px; height: 44px; border-radius: 50%; border: none; background: var(--input-bg); display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; padding: 0; }
+        .ai-rec-stop span { display: block; width: 15px; height: 15px; border-radius: 4px; background: var(--text-primary); }
+        .ai-rec-send { width: 44px; height: 44px; border-radius: 50%; border: none; background: #d9694f; color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; padding: 0; }
+        .ai-rec-stop:active, .ai-rec-send:active { transform: scale(0.92); }
+        .ai-rec-wave i { background: var(--text-primary); opacity: 0.7; }
+        .ai-rec-send { position: relative; }
+        .ai-rec-strip.sending .ai-rec-send svg { opacity: 0; }
+        .ai-rec-strip.sending .ai-rec-send::after { content: ""; position: absolute; inset: 9px; border-radius: 50%; border: 3px solid rgba(255,255,255,0.35); border-top-color: #fff; animation: aiRecSpin 0.8s linear infinite; }
+        .ai-rec-strip.sending .ai-rec-text { opacity: 0.6; }
+        .ai-rec-strip.sending .ai-rec-stop { opacity: 0.4; pointer-events: none; }
+        @keyframes aiRecSpin { to { transform: rotate(360deg); } }
+        .ai-rec-strip.fixing .ai-rec-text { opacity: 0.38; animation: aiRecDim 1s ease-in-out infinite; }
+        .ai-rec-strip.fixing .ai-rec-controls { opacity: 0.45; pointer-events: none; }
+        @keyframes aiRecDim { 0%, 100% { opacity: 0.38; } 50% { opacity: 0.22; } }
+        .ai-sources-box {
+            align-self: flex-start;
+            max-width: 82%;
+            font-size: 0.68rem;
+            color: var(--text-secondary);
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 10px;
+            padding: 8px 10px;
+        }
+        .ai-sources-box a { color: #4fa3ff; text-decoration: underline; word-break: break-all; }
+        .ai-sources-title { font-weight: 600; margin-bottom: 4px; color: var(--text-primary); }
+
+        .ai-copy-btn {
+            align-self: flex-start;
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 0.68rem;
+            cursor: pointer;
+            padding: 2px 4px;
+            display: flex;
+            align-items: center;
+            gap: 3px;
+        }
+
+        .ai-copy-btn:active { color: var(--accent); }
+
+        .more-feature-tile.placeholder {
+            border-style: dashed;
+            cursor: default;
+            opacity: 0.55;
+        }
+
+        .more-feature-tile.placeholder:hover,
+        .more-feature-tile.placeholder:active {
+            transform: none;
+            box-shadow: var(--shadow);
+        }
+
+        .more-feature-tile.placeholder .more-feature-icon {
+            color: var(--text-secondary);
+        }
+
+        /* ============================= */
+        /* البوصلة الذكية (Smart Priority Feed) */
+        /* ============================= */
+        .smart-header-row { margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+
+        /* ---- الأزرار العائمة الخمسة (البوصلة الذكية) ---- */
+        .smart-fabs-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .smart-fab-btn {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-inline-start: 4px solid var(--fab-color, var(--accent));
+            border-radius: var(--radius-md);
+            padding: 14px 12px;
+            cursor: pointer;
+            box-shadow: var(--shadow-sm);
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+            text-align: right;
+            width: 100%;
+        }
+
+        .smart-fab-btn:active {
+            transform: translateY(1px) scale(0.98);
+        }
+
+        .smart-fab-icon { font-size: 1.35rem; line-height: 1; }
+
+        .smart-fab-label {
+            font-size: 0.78rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            flex: 1;
+        }
+
+        .smart-fab-count {
+            background: var(--fab-color, var(--accent));
+            color: #fff;
+            border-radius: 20px;
+            min-width: 22px;
+            text-align: center;
+            padding: 2px 7px;
+            font-size: 0.68rem;
+            font-weight: 800;
+        }
+
+        .smart-fab-postponed {
+            width: 100%;
+            margin-bottom: 4px;
+            border-inline-start-color: var(--text-secondary);
+        }
+
+        .smart-fab-postponed .smart-fab-count { background: var(--text-secondary); }
+
+        /* ---- مودال أولوية واحدة (في نص الشاشة) ---- */
+        .smart-priority-modal-content {
+            max-width: 400px;
+            text-align: right;
+            animation: smartModalPopIn 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .modal.closing .smart-priority-modal-content {
+            animation: smartModalPopOut 0.18s ease forwards;
+        }
+
+        @keyframes smartModalPopIn {
+            from { opacity: 0; transform: scale(0.86) translateY(8px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        @keyframes smartModalPopOut {
+            from { opacity: 1; transform: scale(1) translateY(0); }
+            to { opacity: 0; transform: scale(0.9) translateY(6px); }
+        }
+
+        .smart-priority-modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+
+        .smart-priority-modal-header h3 { margin: 0; }
+
+        .smart-priority-add-btn, .smart-priority-close-btn {
+            background: var(--input-bg);
+            border: 1px solid var(--card-border);
+            color: var(--text-primary);
+            width: 32px; height: 32px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 0.9rem;
+            display: flex; align-items: center; justify-content: center;
+        }
+
+        .smart-priority-add-btn { color: var(--accent); border-color: var(--accent); }
+
+        .smart-priority-modal-hint {
+            font-size: 0.64rem;
+            color: var(--text-secondary);
+            margin-bottom: 10px;
+        }
+
+        .smart-modal-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-height: 60vh;
+            overflow-y: auto;
+        }
+
+        .smart-modal-task-row {
+            background: var(--input-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 10px;
+            padding: 9px 10px;
+            transition: box-shadow 0.15s ease;
+        }
+
+        .smart-modal-task-row.dragging {
+            box-shadow: 0 10px 24px rgba(0,0,0,0.35);
+            opacity: 0.85;
+        }
+
+        .smart-modal-task-main {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+        }
+
+        .smart-drag-handle {
+            cursor: grab;
+            color: var(--text-secondary);
+            font-size: 1rem;
+            padding: 2px 4px;
+            touch-action: none;
+            user-select: none;
+            line-height: 1.5;
+        }
+
+        .smart-modal-task-info { flex: 1; min-width: 0; cursor: pointer; }
+
+        .smart-modal-task-title {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 3px;
+        }
+
+        .smart-modal-task-meta {
+            font-size: 0.64rem;
+            color: var(--text-secondary);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px 10px;
+        }
+
+        .smart-task-ai-reason {
+            font-size: 0.66rem;
+            color: var(--accent);
+            margin-top: 4px;
+            line-height: 1.4;
+        }
+
+        .smart-modal-task-actions {
+            display: flex;
+            gap: 6px;
+            margin-top: 8px;
+            flex-wrap: wrap;
+        }
+
+        .smart-modal-action-btn {
+            flex: 1;
+            background: none;
+            border: 1px solid var(--card-border);
+            color: var(--text-primary);
+            border-radius: 8px;
+            padding: 6px 8px;
+            font-size: 0.66rem;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .smart-modal-action-danger {
+            color: var(--danger);
+            border-color: rgba(239,68,68,0.3);
+        }
+
+        .smart-modal-priority-picker {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 8px;
+        }
+
+        .smart-modal-priority-picker button {
+            background: none;
+            border: 1px dashed var(--chip-color, var(--accent));
+            color: var(--chip-color, var(--accent));
+            border-radius: 20px;
+            padding: 5px 10px;
+            font-size: 0.64rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .smart-ai-suggest-chip {
+            display: block;
+            width: 100%;
+            margin-top: 8px;
+            padding: 6px 10px;
+            border-radius: 10px;
+            border: 1px dashed var(--accent);
+            background: var(--accent-glow);
+            color: var(--accent);
+            font-size: 0.66rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .smart-group-empty {
+            font-size: 0.68rem;
+            color: var(--text-secondary);
+            text-align: center;
+            padding: 14px 4px 16px;
+        }
+
+
+        .template-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            background: var(--input-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 10px;
+            padding: 8px 10px;
+            gap: 8px;
+        }
+
+        .now-clock-display {
+            background: var(--input-bg);
+            color: var(--text-secondary);
+            border: 1px solid var(--card-border);
+            padding: 10px 12px;
+            border-radius: var(--radius-sm);
+            font-size: 0.78rem;
+            flex: 1;
+            text-align: center;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* ============================= */
+        /* التقويم الأسبوعي (منظر عمودي: سبت، حد، اثنين...) */
+        /* ============================= */
+        .week-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+
+        .week-day-card {
+            position: relative;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius-md) var(--radius-md) var(--radius-md) 4px;
+            padding: 10px 6px 8px;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 5px;
+            min-height: 132px;
+        }
+
+        .week-day-card.is-today {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 1px var(--accent), var(--shadow-sm);
+            background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 12%, var(--card-bg)), var(--card-bg) 60%);
+        }
+
+        .week-day-card.has-plan::after {
+            content: '';
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--accent);
+            box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 25%, transparent);
+        }
+
+        .week-day-card.is-past {
+            opacity: 0.5;
+            filter: grayscale(0.4);
+        }
+
+        .week-day-card.is-past .week-day-card-action {
+            background: color-mix(in srgb, var(--text-secondary) 10%, transparent);
+            color: var(--text-secondary);
+            box-shadow: none;
+        }
+
+        .week-day-card-today-tag {
+            position: absolute;
+            top: -7px;
+            right: 50%;
+            transform: translateX(50%);
+            font-size: 0.52rem;
+            font-weight: 800;
+            color: var(--btn-text);
+            background: var(--accent-gradient);
+            border-radius: 20px;
+            padding: 2px 9px;
+            white-space: nowrap;
+            box-shadow: var(--btn-shadow);
+        }
+
+        .week-day-card-name {
+            font-size: 0.78rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            margin-top: 2px;
+        }
+
+        .week-day-card-date-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+        }
+
+        .week-day-card-date {
+            font-size: 0.6rem;
+            color: var(--text-secondary);
+        }
+
+        .planner-jump-row {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 16px;
+        }
+
+        .planner-jump-row input {
+            flex: 1;
+            min-width: 0;
+            font-size: 0.88rem;
+            font-weight: 700;
+            text-align: center;
+            padding: 13px 4px;
+            background: var(--input-bg);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius-sm) var(--radius-sm) var(--radius-sm) 3px;
+            color: var(--text-primary);
+        }
+
+        .planner-jump-row input::placeholder {
+            color: var(--text-secondary);
+            font-weight: 500;
+            font-size: 0.68rem;
+        }
+
+        .planner-jump-row .btn {
+            flex: 0 0 auto;
+            padding: 0 16px;
+            font-size: 0.78rem;
+        }
+
+        .week-day-card-summary {
+            font-size: 0.56rem;
+            color: var(--accent);
+            font-weight: 700;
+            min-height: 11px;
+            line-height: 1.2;
+        }
+
+        .week-day-card-action {
+            margin-top: auto;
+            width: 100%;
+            font-size: 0.62rem;
+            padding: 7px 3px;
+            border-radius: var(--radius-sm) var(--radius-sm) var(--radius-sm) 3px;
+            border: none;
+            cursor: pointer;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            transition: transform 0.15s ease, filter 0.15s ease;
+        }
+
+        .week-day-card-action:active {
+            transform: translateY(1px) scale(0.98);
+            filter: brightness(0.96);
+        }
+
+        .week-day-card-action.is-empty {
+            background: color-mix(in srgb, var(--text-secondary) 16%, transparent);
+            color: var(--text-primary);
+            border: 1px solid var(--card-border);
+        }
+
+        .week-day-card-action.is-filled {
+            background: var(--accent-gradient);
+            color: var(--btn-text);
+            box-shadow: var(--btn-shadow);
+        }
+
+        @media (max-width: 340px) {
+            .week-day-card-name { font-size: 0.72rem; }
+            .week-day-card-date { font-size: 0.56rem; }
+        }
+
+        /* تمييز مؤقت للعنصر اللي المستخدم اتنقل له من شبكة "المزيد" */
+        .nav-highlight-flash {
+            animation: navHighlightFlash 1.8s ease;
+        }
+
+        @keyframes navHighlightFlash {
+            0% { box-shadow: 0 0 0 4px var(--accent-glow); border-color: var(--accent); }
+            70% { box-shadow: 0 0 0 4px var(--accent-glow); border-color: var(--accent); }
+            100% { box-shadow: none; }
+        }
+
+        /* ============================= */
+        /* نماذج الإدخال العامة */
+        /* ============================= */
+        input[type="text"],
+        input[type="datetime-local"],
+        input[type="number"],
+        input[type="time"],
+        select,
+        textarea {
+            background: var(--input-bg);
+            color: var(--text-primary);
+            border: 1px solid var(--card-border);
+            padding: 10px 12px;
+            border-radius: var(--radius-sm);
+            font-size: 0.85rem;
+            outline: none;
+            width: 100%;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+
+        input[type="text"] {
+            flex: 1;
+        }
+
+        /* ============================= */
+        /* نموذج إضافة المهام */
+        /* ============================= */
+        .task-form {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .input-row {
+            display: flex;
+            gap: 6px;
+        }
+
+        .task-options-row {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .task-options-row select,
+        .task-options-row input {
+            flex: 1;
+            min-width: 90px;
+        }
+
+        /* زرار بديل الـ <select> الأصلي لما نستبدله بنافذة اختيار مخصصة (تصنيفات/تكرار) —
+           بياخد نفس شكل وأبعاد الـ select العادي عشان الصف يفضل متسق بصريًا */
+        .task-options-row .picker-btn {
+            flex: 1;
+            min-width: 90px;
+        }
+
+        .picker-btn {
+            background: var(--input-bg);
+            color: var(--text-primary);
+            border: 1px solid var(--card-border);
+            padding: 10px 10px;
+            border-radius: var(--radius-sm);
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            white-space: nowrap;
+            overflow: hidden;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+        }
+
+        .picker-btn:active {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+
+        .picker-btn-text {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .picker-btn-chevron {
+            color: var(--text-secondary);
+            font-size: 0.65rem;
+            margin-inline-start: 2px;
+        }
+
+        /* قائمة الاختيارات جوه نافذة اختيار التصنيف/التكرار */
+        .picker-modal-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            max-height: 320px;
+            overflow-y: auto;
+            margin-top: 4px;
+            text-align: right;
+        }
+
+        .picker-option {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--input-bg);
+            border: 1.5px solid var(--card-border);
+            border-radius: 10px;
+            padding: 10px 12px;
+            cursor: pointer;
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            transition: border-color 0.15s ease, background 0.15s ease;
+        }
+
+        .picker-option:active {
+            background: var(--accent-glow);
+        }
+
+        .picker-option.selected {
+            border-color: var(--accent);
+            background: var(--accent-glow);
+            color: var(--accent);
+        }
+
+        .picker-option-icon {
+            font-size: 1.1rem;
+            flex: 0 0 auto;
+        }
+
+        .picker-option-check {
+            margin-inline-start: auto;
+            color: var(--accent);
+            font-size: 0.85rem;
+            flex: 0 0 auto;
+            visibility: hidden;
+        }
+
+        .picker-option.selected .picker-option-check {
+            visibility: visible;
+        }
+
+        .picker-option-empty {
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 0.78rem;
+            padding: 16px 0;
+        }
+
+        /* ============================= */
+        /* تصنيفات المهام */
+        /* ============================= */
+        .chips-container {
+            display: flex;
+            gap: 5px;
+            overflow-x: auto;
+            padding-bottom: 6px;
+            margin-bottom: 10px;
+            scrollbar-width: none;
+        }
+
+        .chips-container::-webkit-scrollbar {
+            display: none;
+        }
+
+        .chip {
+            background: var(--input-bg);
+            border: 1px solid var(--card-border);
+            color: var(--text-secondary);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: 0.15s ease;
+        }
+
+        .chip.active {
+            background: var(--accent);
+            color: var(--btn-text);
+            border-color: var(--accent);
+            font-weight: 700;
+            box-shadow: var(--shadow-sm);
+        }
+
+        /* ============================= */
+        /* قائمة المهام */
+        /* ============================= */
+        .task-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-height: 380px;
+            overflow-y: auto;
+        }
+
+        .task-card {
+            background: var(--input-bg);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius-md) var(--radius-md) var(--radius-md) 3px;
+            padding: 11px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            transition: border-color 0.15s ease, transform 0.1s ease;
+        }
+
+        .task-card.completed {
+            opacity: 0.7;
+        }
+
+        .task-main {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            justify-content: space-between;
+            flex-wrap: wrap;
+        }
+
+        .task-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex: 1 1 100%;
+            min-width: 0;
+        }
+
+        .task-actions-row {
+            display: flex;
+            gap: 5px;
+            align-items: center;
+            flex: 1 1 100%;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+        }
+
+        .task-title {
+            font-size: 0.88rem;
+            font-weight: 600;
+            word-break: break-word;
+        }
+
+        .completed .task-title {
+            text-decoration: line-through;
+            color: var(--text-secondary);
+        }
+
+        .task-meta {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            flex-wrap: wrap;
+            margin-top: 3px;
+        }
+
+        .tag-badge {
+            padding: 2px 6px;
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.06);
+            font-size: 0.68rem;
+        }
+
+        /* ============================= */
+        /* تنسيقات مؤقت التركيز */
+        /* ============================= */
+        .timer-active-task {
+            font-size: 0.8rem;
+            background: var(--accent-glow);
+            color: var(--accent);
+            padding: 6px 10px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            text-align: center;
+            display: none;
+            font-weight: 600;
+        }
+
+        .pomo-modes {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .pomo-btn {
+            background: var(--input-bg);
+            border: 1px solid var(--card-border);
+            color: var(--text-secondary);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.15s ease;
+        }
+
+        .pomo-btn.active {
+            background: var(--accent);
+            color: var(--btn-text);
+            border-color: var(--accent);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .timer-inputs {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 10px;
+        }
+
+        .time-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .time-box label {
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            margin-bottom: 2px;
+        }
+
+        .time-box input,
+        .time-box select {
+            width: 52px;
+            padding: 6px;
+            border-radius: 8px;
+            border: 1px solid var(--accent);
+            background: var(--input-bg);
+            color: var(--accent);
+            font-size: 1.05rem;
+            font-weight: 700;
+            text-align: center;
+            outline: none;
+        }
+
+        /* منتقي وقت المنبه والتاريخ المخصص (بديل input[type=time]/[type=date] الأصلي بتاع
+           النظام) — صناديق أرقام عادية تقدر تكتب فيها مباشرة، مرسومة بالكامل بـ CSS التطبيق
+           (مش نافذة نظام منفصلة) فبتطلع بنفس اللون الغامق دايمًا ومفيش أي picker غريب بيفتح */
+        .alarm-time-picker {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .alarm-time-picker .time-sep {
+            color: var(--text-secondary);
+            font-weight: 700;
+            margin-top: 14px;
+        }
+
+        .timer-display {
+            font-size: 2.8rem;
+            font-weight: 800;
+            text-align: center;
+            background: linear-gradient(135deg, var(--text-primary), var(--accent) 160%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin: 8px 0;
+            letter-spacing: 2px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* ============================= */
+        /* صوت الخلفية */
+        /* ============================= */
+        .audio-custom-section {
+            margin-top: 14px;
+            padding: 12px;
+            background: var(--input-bg);
+            border-radius: 12px;
+            border: 1px solid var(--card-border);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .audio-custom-title {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+        }
+
+        .audio-btn-upload {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px dashed var(--accent);
+            color: var(--text-primary);
+            padding: 8px;
+            border-radius: 8px;
+            font-size: 0.78rem;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .audio-file-name {
+            font-size: 0.72rem;
+            color: var(--accent);
+            text-align: center;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .vol-control {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+
+        .audio-seek-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 2px;
+        }
+        .audio-time-label {
+            font-size: 0.66rem;
+            color: var(--text-secondary);
+            font-variant-numeric: tabular-nums;
+            min-width: 32px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+        /* شريط تقدّم الصوت (السماعة) وشريط مستوى الصوت (الفوليوم) الاتنين بيتلوّنوا من اليمين
+           للشمال (RTL) عشان يماشوا اتجاه الواجهة */
+        .audio-seek-row input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            flex: 1;
+            height: 4px;
+            border-radius: 3px;
+            direction: rtl;
+            --range-fill: 0%;
+            background: linear-gradient(to left, var(--accent) 0%, var(--accent) var(--range-fill), var(--card-border) var(--range-fill), var(--card-border) 100%);
+            outline: none;
+            cursor: pointer;
+        }
+        .vol-control input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            flex: 1;
+            height: 4px;
+            border-radius: 3px;
+            direction: rtl;
+            --range-fill: 0%;
+            background: linear-gradient(to left, var(--accent) 0%, var(--accent) var(--range-fill), var(--card-border) var(--range-fill), var(--card-border) 100%);
+            outline: none;
+            cursor: pointer;
+        }
+        .audio-seek-row input[type="range"]::-webkit-slider-thumb,
+        .vol-control input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 14px; height: 14px; border-radius: 50%;
+            background: var(--accent-gradient);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+            cursor: pointer;
+        }
+        .audio-seek-row input[type="range"]::-moz-range-thumb,
+        .vol-control input[type="range"]::-moz-range-thumb {
+            width: 14px; height: 14px; border-radius: 50%; border: none;
+            background: var(--accent-gradient);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+            cursor: pointer;
+        }
+        .audio-transport-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            margin-top: 2px;
+        }
+        .audio-transport-btn {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            color: var(--text-primary);
+            border-radius: 10px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 7px 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 3px;
+            transition: transform 0.12s ease;
+        }
+        .audio-transport-btn:active { transform: scale(0.93); }
+        .audio-transport-btn#audioPlayPauseBtn {
+            background: var(--accent-gradient);
+            color: var(--btn-text);
+            border: none;
+            font-size: 0.85rem;
+            width: 38px; height: 38px;
+            border-radius: 50%;
+            justify-content: center;
+            padding: 0;
+        }
+
+        /* ============================= */
+        /* تنسيقات الملاحظات (مختصرة) */
+        /* ============================= */
+        .notes-layout { display: flex; flex-direction: column; gap: 10px; }
+        .notes-sidebar { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+        .note-tab { background: var(--input-bg); border: 1px solid var(--card-border); color: var(--text-secondary); padding: 6px 12px; border-radius: 8px; font-size: 0.78rem; cursor: pointer; white-space: nowrap; display: flex; align-items: center; gap: 6px; }
+        .note-tab.active { background: var(--accent-glow); color: var(--accent); border-color: var(--accent); font-weight: 700; }
+        .note-editor-area { background: var(--input-bg); border: 1px solid var(--card-border); border-radius: var(--radius-md) var(--radius-md) var(--radius-md) 3px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+        .editor-toolbar { display: flex; flex-direction: column; gap: 8px; background: var(--card-bg); padding: 10px; border-radius: 12px; border: 1px solid var(--card-border); }
+        .editor-toolbar-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+        .editor-toolbar-label { font-size: 0.64rem; color: var(--text-secondary); font-weight: 700; white-space: nowrap; display: flex; align-items: center; gap: 3px; margin-inline-end: 2px; opacity: 0.85; }
+        .editor-tool-btn { background: var(--input-bg); border: 1px solid var(--card-border); color: var(--text-primary); padding: 5px 9px; border-radius: 7px; font-size: 0.75rem; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; transition: transform 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease; }
+        .editor-tool-btn:hover { border-color: var(--accent); transform: translateY(-1px); box-shadow: 0 2px 8px rgba(0,0,0,0.18); }
+        .editor-tool-btn:active { transform: translateY(0); box-shadow: none; }
+        .editor-toolbar-pdf-group { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; background: var(--accent-glow); border: 1px solid var(--accent); border-radius: 9px; padding: 6px 8px; }
+        .editor-toolbar-pdf-group .editor-tool-btn { background: var(--card-bg); }
+        .editor-toolbar-divider { width: 1px; height: 20px; background: var(--card-border); margin: 0 2px; flex-shrink: 0; }
+        .note-editable-box { width: 100%; min-height: 250px; max-height: 400px; overflow-y: auto; border: none; background: transparent; color: var(--text-primary); font-size: 0.95rem; line-height: 1.6; outline: none; text-align: right; }
+        .note-editable-box img { max-width: 100%; height: auto; border-radius: 8px; margin: 6px 0; display: block; cursor: pointer; transition: outline 0.15s; }
+        .note-editable-box img.selected-note-img { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+        /* لوحة تعديل الصورة داخل الملاحظات — منظمة في صفوف بعناوين واضحة بدل زحمة الأزرار */
+        .image-edit-panel { display: none; flex-direction: column; gap: 10px; background: var(--card-bg); border: 1px solid var(--accent); border-radius: 12px; padding: 10px 12px; margin-top: 8px; }
+        .image-edit-panel-header { display: flex; align-items: center; justify-content: space-between; }
+        .image-edit-panel-title { font-size: 0.78rem; font-weight: 700; color: var(--accent); display: flex; align-items: center; gap: 5px; }
+        .image-edit-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .image-edit-row-label { font-size: 0.72rem; color: var(--text-secondary); white-space: nowrap; display: flex; align-items: center; gap: 4px; min-width: 78px; }
+
+        /* ============================= */
+        /* شريط التقدم */
+        /* ============================= */
+        .timer-progress { width: 100%; height: 6px; background: var(--input-bg); border-radius: 10px; overflow: hidden; margin-top: 10px; border: 1px solid var(--card-border); }
+        .timer-progress-fill { height: 100%; width: 0%; background: var(--accent); transition: width 0.3s linear; }
+
+        /* ============================= */
+        /* النوافذ المنبثقة */
+        /* ============================= */
+        .modal { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72); backdrop-filter: blur(3px); align-items: center; justify-content: center; z-index: 2000; padding: 20px; }
+        .modal-content { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: var(--radius-lg) var(--radius-lg) var(--radius-lg) 4px; padding: 22px 20px; width: 90%; max-width: 360px; text-align: center; max-height: 85vh; overflow-y: auto; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45); }
+
+        /* ============================= */
+        /* تنسيقات إضافية  */
+        /* ============================= */
+        .section-title { font-size: 1.15rem; font-weight: 900; letter-spacing: 0.2px; color: var(--text-primary); }
+        .section-subtitle { font-size: 0.72rem; color: var(--text-secondary); margin-top: 3px; }
+        .quick-actions { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; }
+        .quick-action { background: var(--input-bg); border: 1px solid var(--card-border); color: var(--text-primary); border-radius: 10px; padding: 10px; cursor: pointer; font-size: 0.75rem; font-weight: 700; transition: 0.2s; }
+        .search-box { position: relative; margin-bottom: 10px; }
+        .search-box input { padding-right: 38px; }
+        .search-icon { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: var(--text-secondary); pointer-events: none; }
+        .session-info { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 10px; }
+        .session-info-item { background: var(--input-bg); border: 1px solid var(--card-border); border-radius: 9px; padding: 7px 4px; text-align: center; }
+        .session-info-value { display: block; font-size: 0.85rem; font-weight: 800; color: var(--accent); }
+        .session-info-label { display: block; font-size: 0.6rem; color: var(--text-secondary); margin-top: 2px; }
+
+        @media (max-width: 380px) {
+            .app-container { padding-left: 2px; padding-right: 2px; }
+            .card { padding: 12px; }
+            .timer-display { font-size: 2.3rem; }
+            .btn { padding: 8px 12px; font-size: 0.78rem; }
+            .brand-title { font-size: 0.9rem; }
+        }
+    
+.ai-thinking-btn{border:1px solid var(--border-color,#777);background:var(--input-bg);color:var(--text-primary);border-radius:16px;padding:5px 8px;font-size:11px;white-space:nowrap;cursor:pointer;max-width:135px;overflow:hidden;text-overflow:ellipsis}
+.ai-thinking-btn:active{transform:scale(.97)}
+.ai-youtube-results{display:flex;flex-direction:column;gap:10px;margin:8px 0}
+.ai-image-search-card,.ai-msg-image,.ai-youtube-card{touch-action:pan-y;-webkit-user-select:none;user-select:none}
+.ai-youtube-card{display:flex;gap:10px;align-items:center;padding:9px;border:1px solid var(--border-color,#444);border-radius:14px;background:var(--card-bg,var(--input-bg));cursor:pointer;text-decoration:none;color:inherit;touch-action:pan-y}
+.ai-youtube-thumb{width:128px;height:72px;object-fit:cover;border-radius:9px;flex:none;background:#111}
+.ai-youtube-title{font-weight:700;font-size:13px;line-height:1.4}
+.ai-youtube-meta{font-size:11px;opacity:.7;margin-top:5px}
+.ai-youtube-player{width:100%;aspect-ratio:16/9;border:0;border-radius:12px;background:#000;margin-top:8px}
+.ai-youtube-card-large{display:block;overflow:hidden;padding:0!important;background:var(--card-bg,var(--input-bg));border-radius:16px;box-shadow:var(--shadow-sm,0 4px 14px rgba(0,0,0,.12))}
+.ai-youtube-media{position:relative;width:100%;aspect-ratio:16/9;background:#111;overflow:hidden}
+.ai-youtube-card-large .ai-youtube-thumb{width:100%;height:100%;display:block;object-fit:cover;border-radius:0}
+.ai-youtube-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:54px;height:54px;border-radius:50%;background:rgba(0,0,0,.72);color:#fff;display:flex;align-items:center;justify-content:center;font-size:23px;padding-right:2px;box-shadow:0 4px 18px rgba(0,0,0,.35)}
+.ai-youtube-info{padding:10px 12px 12px;text-align:right}
+.ai-youtube-card-large .ai-youtube-title{font-size:14px;line-height:1.55;font-weight:800;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ai-youtube-card-large .ai-youtube-meta{font-size:11px;margin-top:5px;opacity:.72}
+.ai-youtube-link{display:inline-block;margin-top:7px;font-size:11px;color:var(--accent);text-decoration:none;font-weight:700}
+.ai-youtube-search-card{display:flex;align-items:center;gap:10px;padding:13px 14px;border-radius:15px;background:var(--card-bg,var(--input-bg));border:1px solid var(--border-color,#444);color:inherit;text-decoration:none}
+.ai-youtube-search-icon{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#f00;color:#fff;font-weight:900;flex:none}
+.ai-youtube-search-card span:nth-child(2){display:flex;flex-direction:column;gap:3px;flex:1}.ai-youtube-search-card small{opacity:.7;font-size:11px}.ai-youtube-search-arrow{font-size:20px;opacity:.65}
+.ai-youtube-open-link{display:block;margin-top:7px;text-align:center;font-size:11px;color:var(--accent);text-decoration:none}
+
+.ai-mp-card{width:100%;max-width:430px;background:var(--card-bg,var(--input-bg));border:1px solid var(--border-color,#444);border-radius:16px;padding:10px 12px;box-shadow:var(--shadow-sm,0 4px 14px rgba(0,0,0,.12));display:flex;flex-direction:column;gap:8px;flex-shrink:0;text-align:right}
+.ai-mp-head{display:flex;gap:10px;align-items:center;position:relative}
+.ai-mp-thumb{width:52px;height:52px;border-radius:10px;object-fit:cover;background:#111;flex:none}
+.ai-mp-info{flex:1;min-width:0}
+.ai-mp-title{font-weight:800;font-size:13px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ai-mp-meta{font-size:11px;opacity:.7;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ai-mp-more{background:none;border:0;color:inherit;font-size:22px;line-height:1;padding:4px 8px;cursor:pointer;flex:none}
+.ai-mp-menu{position:absolute;left:0;top:34px;z-index:5;min-width:170px;background:var(--card-bg,#222);border:1px solid var(--border-color,#555);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.35);padding:4px;display:flex;flex-direction:column}
+.ai-mp-menu[hidden]{display:none}
+.ai-mp-menu button,.ai-mp-menu a{background:none;border:0;color:inherit;text-decoration:none;text-align:right;font-size:12px;padding:9px 10px;border-radius:8px;cursor:pointer;display:block}
+.ai-mp-menu button:active,.ai-mp-menu a:active{background:rgba(127,127,127,.2)}
+.ai-mp-video{width:100%;aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden}
+.ai-mp-video[hidden]{display:none}
+.ai-mp-iframe{width:100%;height:100%;border:0;display:block}
+.ai-mp-row{display:flex;align-items:center;gap:8px;direction:ltr}
+.ai-mp-play{width:42px;height:42px;border-radius:50%;border:0;background:var(--accent,#10b981);color:#fff;font-size:17px;cursor:pointer;flex:none;display:flex;align-items:center;justify-content:center}
+.ai-mp-play:disabled{opacity:.5}
+.ai-mp-time{font-size:11px;opacity:.75;min-width:34px;text-align:center;font-variant-numeric:tabular-nums}
+.ai-mp-card input[type=range]{flex:1;min-width:0;accent-color:var(--accent,#10b981);height:20px}
+.ai-mp-vol{padding-inline:2px}
+.ai-mp-icon{font-size:16px;flex:none;width:34px;text-align:center}
+.ai-mp-dl{background:none;border:1px solid var(--border-color,#555);color:inherit;border-radius:10px;font-size:15px;padding:5px 10px;cursor:pointer;flex:none}
+.ai-mp-status{font-size:11px;opacity:.75;min-height:14px}
+
+
+.ai-youtube-card-large{width:100%;text-align:right}
+.ai-youtube-media{cursor:pointer}
+.ai-youtube-play{border:0;cursor:pointer;font-family:inherit}
+.ai-youtube-player-shell{position:absolute;inset:0;background:#000;display:flex;flex-direction:column}
+.ai-youtube-player-shell .ai-youtube-player{flex:1;width:100%;height:100%;min-height:0;margin:0;border:0;border-radius:0;display:block}
+.ai-youtube-player-bar{height:34px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 9px;background:rgba(0,0,0,.88);color:#fff;font-size:10px;direction:rtl}
+.ai-youtube-close{border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);color:#fff;border-radius:9px;padding:4px 8px;font:inherit;cursor:pointer}
+.ai-youtube-link{padding:2px 0 0}
+

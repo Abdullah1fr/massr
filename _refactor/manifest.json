@@ -1,0 +1,90 @@
+[
+ {
+  "rel": "js/inline-001.js",
+  "kind": "script",
+  "startLine": 6,
+  "endLine": 12,
+  "size": 708,
+  "attrs": ""
+ },
+ {
+  "rel": "css/inline-001.css",
+  "kind": "style",
+  "startLine": 184,
+  "endLine": 2791,
+  "size": 103732,
+  "attrs": ""
+ },
+ {
+  "rel": "css/inline-002.css",
+  "kind": "style",
+  "startLine": 2794,
+  "endLine": 2829,
+  "size": 3194,
+  "attrs": ""
+ },
+ {
+  "rel": "css/inline-003.css",
+  "kind": "style",
+  "startLine": 2832,
+  "endLine": 2880,
+  "size": 6146,
+  "attrs": ""
+ },
+ {
+  "rel": "css/inline-004.css",
+  "kind": "style",
+  "startLine": 2884,
+  "endLine": 2977,
+  "size": 12423,
+  "attrs": ""
+ },
+ {
+  "rel": "css/inline-005.css",
+  "kind": "style",
+  "startLine": 2980,
+  "endLine": 4234,
+  "size": 315208,
+  "attrs": ""
+ },
+ {
+  "rel": "css/inline-006.css",
+  "kind": "style",
+  "startLine": 4701,
+  "endLine": 4713,
+  "size": 1627,
+  "attrs": ""
+ },
+ {
+  "rel": "js/inline-002.js",
+  "kind": "script",
+  "startLine": 4715,
+  "endLine": 4727,
+  "size": 958,
+  "attrs": ""
+ },
+ {
+  "rel": "js/inline-003.js",
+  "kind": "script",
+  "startLine": 4737,
+  "endLine": 4862,
+  "size": 9878,
+  "attrs": ""
+ },
+ {
+  "rel": "js/inline-004.js",
+  "kind": "script",
+  "startLine": 7784,
+  "endLine": 36219,
+  "size": 2740647,
+  "attrs": ""
+ },
+ {
+  "rel": "js/inline-005.js",
+  "kind": "script",
+  "startLine": 38564,
+  "endLine": 38564,
+  "size": 210,
+  "attrs": ""
+ }
+]

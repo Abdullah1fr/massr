@@ -1,0 +1,49 @@
+
+        .pro-dashboard { display: flex; flex-direction: column; gap: 16px; animation: fadeIn 0.4s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .analytics-header-card { display: flex; justify-content: space-between; align-items: center; background: linear-gradient(135deg, var(--card-bg) 0%, var(--accent-glow) 150%); border-right: 4px solid var(--accent); padding: 16px; border-radius: var(--radius-lg); box-shadow: var(--shadow); border: 1px solid var(--card-border); }
+        .pro-stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+        .pro-stat-card { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: var(--radius-md) var(--radius-md) var(--radius-md) 3px; padding: 20px 10px; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: var(--shadow); position: relative; overflow: hidden; transition: transform 0.2s, box-shadow 0.2s; }
+        .pro-stat-card:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2); }
+        .pro-stat-card::after { content: ''; position: absolute; bottom: 0; left: 0; width: 100%; height: 3px; background: var(--accent); opacity: 0.5; }
+        .stat-icon-pro { font-size: 2.2rem; margin-bottom: 8px; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2)); }
+        .stat-value-pro { font-size: 2.2rem; font-weight: 900; color: var(--accent); line-height: 1; margin: 5px 0;}
+        .stat-label-pro { font-size: 0.8rem; color: var(--text-secondary); font-weight: 700; }
+        .smart-insight-box { background: var(--accent-glow); border: 1px solid var(--accent); padding: 16px; border-radius: var(--radius-md); display: flex; align-items: center; gap: 14px; transition: all 0.3s ease; }
+        .smart-insight-icon { font-size: 2rem; animation: pulse 2s infinite; }
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.1); } 100% { transform: scale(1); } }
+        .smart-insight-text { font-size: 0.85rem; color: var(--text-primary); line-height: 1.6; font-weight: 600; }
+        .chart-box { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: var(--radius-lg) var(--radius-lg) var(--radius-lg) 3px; padding: 18px; box-shadow: var(--shadow); }
+        .chart-header { font-size: 1rem; font-weight: 800; color: var(--text-primary); margin-bottom: 15px; display: flex; align-items: center; gap: 8px;}
+        .svg-chart-container { width: 100%; height: 150px; overflow: hidden; position: relative;}
+
+        /* ============================= */
+        /* رسم بياني: توزيع وقت التركيز */
+        /* ============================= */
+        .bar-chart-total { font-size: 0.78rem; color: var(--text-secondary); margin-bottom: 18px; font-weight: 600; }
+        .bar-chart-wrap { position: relative; height: 210px; padding-right: 36px; }
+        .bar-chart-grid { position: absolute; inset: 0; right: 36px; }
+        .bar-chart-grid-line { position: absolute; left: 0; right: 0; border-top: 1px dashed var(--card-border); }
+        .bar-chart-grid-label { position: absolute; right: -36px; width: 32px; font-size: 0.62rem; color: var(--text-secondary); transform: translateY(-50%); text-align: left; }
+        .bar-chart-bars { position: absolute; inset: 0; right: 36px; display: flex; align-items: flex-end; justify-content: space-between; gap: 4px; }
+        .bar-chart-col { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; position: relative; }
+        .bar-chart-bar { width: 65%; max-width: 28px; background: var(--accent); border-radius: 8px 8px 3px 3px; transition: height 0.6s cubic-bezier(0.22, 1, 0.36, 1); min-height: 3px; }
+        .bar-chart-bar.today { box-shadow: 0 0 0 2px var(--accent-glow); }
+        .bar-chart-day-label { margin-top: 8px; font-size: 0.68rem; color: var(--text-secondary); font-weight: 700; white-space: nowrap; }
+        .bar-chart-tooltip { position: absolute; bottom: calc(100% + 10px); background: var(--card-bg); border: 1px solid var(--accent); color: var(--accent); font-size: 0.68rem; font-weight: 800; padding: 3px 9px; border-radius: 8px; white-space: nowrap; box-shadow: var(--shadow); }
+        .bar-chart-tooltip::after { content: ''; position: absolute; top: 100%; left: 50%; transform: translateX(-50%); width: 0; height: 0; border: 5px solid transparent; border-top-color: var(--accent); }
+        .week-path-container { display: flex; gap: 10px; overflow-x: auto; padding: 5px 0 10px 0; scrollbar-width: none; }
+        .day-card { min-width: 75px; background: var(--input-bg); border: 1px solid var(--card-border); border-radius: var(--radius-md) var(--radius-md) var(--radius-md) 3px; padding: 12px 5px; text-align: center; display: flex; flex-direction: column; gap: 6px; opacity: 0.6; transition: 0.3s; }
+        .day-card.active { background: var(--accent-glow); border-color: var(--accent); opacity: 1; transform: scale(1.05); }
+        .day-card.active .day-name { color: var(--accent); font-weight: 800; }
+        .day-name { font-size: 0.75rem; color: var(--text-secondary); font-weight: 700; }
+        .day-mins { font-size: 1rem; font-weight: 800; color: var(--text-primary); }
+        .day-status { font-size: 0.65rem; font-weight: bold;}
+        .status-today { color: var(--accent); }
+        .status-past { color: var(--success); }
+        .status-future { color: var(--text-secondary); }
+        .category-progress-item { margin-bottom: 16px; }
+        .cat-prog-header { display: flex; justify-content: space-between; font-size: 0.85rem; font-weight: 700; margin-bottom: 8px; color: var(--text-primary); }
+        .cat-prog-bar-bg { width: 100%; height: 10px; background: var(--input-bg); border-radius: 10px; overflow: hidden; border: 1px solid var(--card-border);}
+        .cat-prog-bar-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-gold)); border-radius: 10px; width: 0%; transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);}
+    
