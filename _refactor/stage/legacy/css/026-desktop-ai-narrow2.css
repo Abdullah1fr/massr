@@ -1,0 +1,28 @@
+
+/* ===== نافذة الكمبيوتر الصغيرة (أقل من 1100px): شريط المحادثات يبقى درج فوق المحتوى ومايتحسبش من عرض الصفحة، والصفحات (المشاريع/المخرجات) من غير سكرول أفقي ===== */
+#aiSideBack{display:none}
+html.dev-desktop #aiPage{overflow-x:hidden}
+html.dev-desktop #aiPage .ph{flex-wrap:wrap;row-gap:12px}
+html.dev-desktop #aiPage .ph h1{font-size:clamp(1.5rem,3.6vw,2rem);min-width:0}
+html.dev-desktop #aiPage .ph span{flex-wrap:wrap;min-width:0;max-width:100%}
+html.dev-desktop #aiPage input{min-width:0;max-width:100%;box-sizing:border-box;flex:1 1 140px}
+html.dev-desktop #aiPG{grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr))}
+html.dev-desktop #aiPage .emp{padding:48px 8px}
+@media (max-width:1100px){
+  html.dev-desktop{--ai-side-w:min(300px,86vw)}
+  /* الشات والصفحات ياخدوا العرض كله، والشريط ينزل فوقهم */
+  html.dev-desktop body.ai-on .app-container{grid-template-columns:minmax(0,1fr)!important}
+  html.dev-desktop body.ai-on #aiPage.on{left:0;padding:26px 22px}
+  html.dev-desktop body.ai-on:not(.ai-side-off) #aiSide{z-index:96;box-shadow:0 0 32px rgba(0,0,0,.35)}
+  html.dev-desktop body.ai-on:not(.ai-side-off) #aiSideBack{display:block;position:fixed;top:48px;bottom:0;left:0;right:var(--rail-w);z-index:69;background:rgba(0,0,0,.34)}
+  html.dev-desktop body.ai-on:not(.ai-side-off) .ai-chat-bottom-bar,html.dev-desktop body.ai-on:not(.ai-side-off) #aiChatBottomBar{z-index:5!important}
+}
+@media (max-width:920px){
+  html.dev-desktop body.ai-on:not(.ai-side-off) #aiSideBack{right:0}
+  html.dev-desktop body.ai-on #aiPage.on{padding:20px 14px}
+}
+@media (max-width:560px){
+  html.dev-desktop #aiPage .ph{flex-direction:column;align-items:stretch}
+  html.dev-desktop #aiPage .ph span{width:100%}
+  html.dev-desktop #aiPage .ph span .pri{flex:1 1 100%}
+}

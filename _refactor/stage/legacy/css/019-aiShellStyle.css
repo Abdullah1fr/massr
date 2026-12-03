@@ -1,0 +1,45 @@
+
+#aiSide,#aiTitleBar{display:none}
+html.dev-desktop body.ai-on #aiTitleBar{display:flex}
+html.dev-desktop body.ai-on:not(.ai-side-off) #aiSide{display:flex}
+html.dev-desktop body.ai-on{padding-top:48px!important}
+html.dev-desktop body.ai-on #subpageBackBar,html.dev-desktop body.ai-on #subpageMenuWrap,html.dev-desktop body.ai-on #topClockBar,html.dev-desktop body.ai-on #globalSearchWrap{display:none!important}
+html.dev-desktop body.ai-on.ai-side-off .app-container{grid-template-columns:minmax(0,1fr)!important}
+html.dev-desktop #aiTitleBar{position:fixed;top:0;left:0;right:var(--rail-w);height:48px;z-index:80;align-items:center;gap:2px;padding:0 10px;background:var(--d-ground);border-bottom:1px solid var(--d-line);color:var(--d-text);font-family:'Tajawal',sans-serif}
+html.dev-desktop #aiTitleBar button{background:none;border:0;color:inherit;width:36px;height:36px;border-radius:8px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+html.dev-desktop #aiTitleBar button:hover,html.dev-desktop #aiSide button:hover,html.dev-desktop #aiSide .it:hover{background:var(--d-line)}
+html.dev-desktop #aiTitleBar .t{flex:1;text-align:center;font-weight:800;font-size:.95rem;color:var(--d-mute)}
+html.dev-desktop #aiMenu{display:none;position:absolute;top:44px;right:10px;min-width:190px;background:var(--d-sheet);border:1px solid var(--d-line);border-radius:12px;padding:6px;box-shadow:0 12px 32px rgba(0,0,0,.2)}
+html.dev-desktop #aiMenu.open{display:block}
+html.dev-desktop #aiMenu .g{position:relative;padding:9px 12px;border-radius:8px;font-weight:700;cursor:default}
+html.dev-desktop #aiMenu .g:hover{background:var(--d-line)}
+html.dev-desktop #aiMenu .g>.sub{display:none;position:absolute;top:-6px;right:100%;min-width:230px;background:var(--d-sheet);border:1px solid var(--d-line);border-radius:12px;padding:6px;box-shadow:0 12px 32px rgba(0,0,0,.2)}
+html.dev-desktop #aiMenu .g:hover>.sub{display:block}
+html.dev-desktop #aiMenu .sub div{display:flex;justify-content:space-between;gap:18px;padding:8px 12px;border-radius:8px;cursor:pointer;font-weight:600;white-space:nowrap}
+html.dev-desktop #aiMenu .sub div:hover{background:var(--d-line)}
+html.dev-desktop #aiMenu .sub small{color:var(--d-mute)}
+html.dev-desktop #aiSide{position:fixed;top:48px;bottom:0;left:0;width:var(--ai-side-w);z-index:70;flex-direction:column;gap:2px;padding:12px;background:var(--d-tile);border-right:1px solid var(--d-line);color:var(--d-text);font-family:'Tajawal',sans-serif}
+html.dev-desktop #aiSide button{background:none;border:0;color:inherit;font:inherit;cursor:pointer;border-radius:8px}
+html.dev-desktop #aiSide .sb-new,html.dev-desktop #aiSide .sb-i{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;font-weight:700;font-size:.97rem;text-align:right}
+html.dev-desktop #aiSide .sb-new{color:var(--d-glaze);font-weight:800}
+html.dev-desktop #aiSide .sb-i.on{background:var(--d-line)}
+html.dev-desktop #aiSide .sb-h{display:flex;justify-content:space-between;align-items:center;margin:14px 6px 4px;color:var(--d-mute);font-size:.82rem;font-weight:800}
+html.dev-desktop #aiSide .sb-h button{padding:4px 8px}
+html.dev-desktop #aiQ{margin:4px 0 6px;padding:9px 12px;border:1px solid var(--d-line);border-radius:10px;background:var(--d-sheet);color:inherit;font:inherit;font-size:.9rem}
+html.dev-desktop #aiList{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:1px}
+html.dev-desktop #aiList .it{display:flex;align-items:center;gap:6px;padding:9px 12px;border-radius:8px;cursor:pointer;font-size:.92rem}
+html.dev-desktop #aiList .it.cur{background:var(--d-line)}
+html.dev-desktop #aiList .tt{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.dev-desktop #aiList .ac{display:none;gap:2px}
+html.dev-desktop #aiList .it:hover .ac{display:flex}
+html.dev-desktop #aiList .ac button{padding:2px 5px;font-size:.8rem}
+html.dev-desktop #aiList .em{color:var(--d-mute);padding:14px 10px;font-size:.88rem}
+html.dev-desktop #aiSide .sb-u{display:flex;align-items:center;gap:10px;padding:12px 8px 2px;border-top:1px solid var(--d-line);font-weight:700}
+html.dev-desktop #aiSide .sb-u b{width:30px;height:30px;border-radius:50%;background:var(--d-glaze);color:var(--d-glaze-ink);display:flex;align-items:center;justify-content:center}
+html.dev-desktop #aiSide .sb-u small{margin-inline-start:auto;color:var(--d-brass);font-weight:700}
+html.dev-desktop #aiChatMessages{zoom:var(--aiz,1)}
+.aiDlgO{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;display:flex;align-items:center;justify-content:center}
+.aiDlg{width:min(480px,92vw);background:var(--card-bg,#fff);color:var(--text-primary,#111);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:8px;font-family:'Tajawal',sans-serif}
+.aiDlg h3{margin:0 0 4px}.aiDlg input,.aiDlg textarea{padding:10px;border-radius:10px;border:1px solid var(--card-border,#ccc);font:inherit;background:var(--input-bg,#fff);color:inherit}
+.aiDlg .r{display:flex;gap:8px;justify-content:flex-start;margin-top:6px}.aiDlg .r button{padding:9px 18px;border-radius:10px;border:0;cursor:pointer;font:inherit;font-weight:700}
+.aiDlg .ok{background:var(--accent,#0c8a73);color:var(--btn-text,#fff)}

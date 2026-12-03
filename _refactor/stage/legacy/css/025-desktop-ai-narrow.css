@@ -1,0 +1,24 @@
+
+/* ===== صفحة الـ AI في النافذة الصغيرة: الشريط الجانبي مخفي تلقائي (بيظهر بزرار الثلاث شرط)، والشات ياخد كل الفراغات، وخانة الكتابة أصغر ===== */
+#aiMB2,#aiRailBack{display:none}
+@media (max-width:920px){
+  html.dev-desktop body.ai-on,html.dev-desktop body.ai-on.ai-chat-page-lock{padding-right:0!important}
+  html.dev-desktop body.ai-on #aiTitleBar{right:0}
+  html.dev-desktop body.ai-on #aiPage.on{right:0}
+  html.dev-desktop body.ai-on #aiMB2{display:flex}
+  html.dev-desktop body.ai-on:not(.ai-rail-open) .bottom-nav{display:none!important}
+  html.dev-desktop body.ai-on.ai-rail-open .bottom-nav{z-index:120;box-shadow:-12px 0 32px rgba(0,0,0,.4)}
+  html.dev-desktop body.ai-on.ai-rail-open .ai-chat-bottom-bar,html.dev-desktop body.ai-on.ai-rail-open #aiChatBottomBar,html.dev-desktop body.ai-on.ai-rail-open #aiRequestCounter{z-index:5!important}
+  html.dev-desktop body.ai-on.ai-rail-open #aiRailBack{display:block;position:fixed;inset:0;z-index:110;background:rgba(0,0,0,.38)}
+  /* الفراغات: الإطار والحواشي كلها للشات */
+  html.dev-desktop body.ai-on .app-container{padding:0!important;max-width:none}
+  html.dev-desktop body.ai-on #section-ai-assistant.view-section.active{padding:4px 6px 0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+  html.dev-desktop body.ai-on #aiChatMessages{padding-inline:8px!important}
+  /* خانة الكتابة بحجم أصغر */
+  html.dev-desktop body.ai-on .ai-chat-bottom-bar{max-width:none;padding:0 6px 6px}
+  html.dev-desktop body.ai-on .ai-chat-input-row{border-radius:22px;padding:8px 14px 6px;gap:4px;box-shadow:0 4px 16px rgba(0,0,0,.07)}
+  html.dev-desktop body.ai-on .ai-chat-input-row input{font-size:.95rem;padding:6px 4px 10px}
+  html.dev-desktop body.ai-on .ai-chat-input-row > .ai-chat-input-icons-row > button.btn,html.dev-desktop body.ai-on .ai-chat-input-row .ai-icon-btn{min-width:34px;height:34px}
+  html.dev-desktop body.ai-on .ai-thinking-btn{font-size:.72rem;padding:4px 10px}
+  html.dev-desktop body.ai-on #aiRequestCounter{left:30px;top:-24px;font-size:.68rem}
+}

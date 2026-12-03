@@ -1,0 +1,74 @@
+
+/* ===== وضع الكمبيوتر المرن: تصغير النافذة بيضبط التفاصيل بس (عرض الشريط، الأعمدة، الخطوط) ومايكسرش الشكل ولا يعمل scroll أفقي ===== */
+html.dev-desktop body{overflow-x:hidden}
+html.dev-desktop .bottom-nav{overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+html.dev-desktop .bottom-nav::-webkit-scrollbar{display:none}
+html.dev-desktop .app-container,html.dev-desktop .view-section,html.dev-desktop .card{min-width:0}
+html.dev-desktop .timer-display{max-width:100%;font-size:clamp(3.2rem,11vw,9rem)}
+@media (max-width:1180px){
+  html.dev-desktop{--rail-w:128px;--ai-side-w:300px}
+  html.dev-desktop .app-container{padding:0 28px 48px;column-gap:32px;grid-template-columns:minmax(0,1fr) 250px}
+  html.dev-desktop .view-section.active{padding:32px 32px 36px}
+  html.dev-desktop #section-ai-assistant.view-section.active,html.dev-desktop #section-quran.view-section.active{padding:22px 22px}
+  html.dev-desktop .nav-item{padding:16px 14px;gap:10px;font-size:.92rem}
+  html.dev-desktop #section-tasks.active{grid-template-columns:minmax(0,1fr) 230px;column-gap:28px}
+  html.dev-desktop #section-tasks > .card:nth-child(2){padding-right:24px}
+  html.dev-desktop .quran-tajweed-legend{left:24px}
+}
+@media (max-width:1100px){
+  html.dev-desktop .app-container{column-gap:0;grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "back" "clock" "search" "main";grid-template-rows:none}
+  html.dev-desktop .top-header{padding:18px 0 14px}
+  html.dev-desktop .top-clock-bar .top-clock-time{font-size:1.25rem}
+}
+@media (max-width:920px){
+  html.dev-desktop{--rail-w:96px;--ai-side-w:290px}
+  html.dev-desktop .bottom-nav{padding-top:92px}
+  html.dev-desktop .bottom-nav::before{top:26px;width:44px;height:44px}
+  html.dev-desktop .nav-item{flex-direction:column;justify-content:center;align-items:center;gap:5px;padding:14px 4px;font-size:.8rem;text-align:center;line-height:1.3}
+  html.dev-desktop .nav-item span:first-child{font-size:1.3rem}
+  html.dev-desktop .nav-item-more span:last-child,html.dev-desktop .nav-item-more .icon-btn-label{font-size:.8rem}
+  html.dev-desktop .nav-item.active,html.dev-desktop .nav-item-more.active{box-shadow:inset -4px 0 0 var(--d-brass)}
+  html.dev-desktop .nav-item-ai b{font-size:.74rem;white-space:normal;text-align:center}
+  html.dev-desktop .nav-item-ai .ai-ico-tr{width:38px;height:38px}
+  html.dev-desktop .app-container{padding:0 20px 40px}
+  html.dev-desktop .view-section.active{padding:26px 22px 30px;min-height:0}
+  html.dev-desktop .top-header{padding:18px 0 14px}
+  html.dev-desktop .top-clock-bar .top-clock-time{font-size:1.2rem}
+  html.dev-desktop #section-tasks.active{grid-template-columns:minmax(0,1fr)}
+  html.dev-desktop #section-tasks > .card:nth-child(2){border-right:0;padding-right:0}
+  html.dev-desktop #section-tasks .quick-actions{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:20px}
+  html.dev-desktop .pro-stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  html.dev-desktop .pro-stat-card{padding:20px 16px;border-bottom:1px solid var(--d-line)}
+  html.dev-desktop .pro-stat-card + .pro-stat-card{border-right:0}
+  html.dev-desktop .pro-stat-card:nth-child(even){border-right:1px solid var(--d-line)}
+  html.dev-desktop .stat-value-pro{font-size:2.8rem}
+  html.dev-desktop .section-title{font-size:1.9rem}
+  html.dev-desktop .more-features-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+  html.dev-desktop .quran-tajweed-legend{left:12px}
+  /* شريط محادثات الـ AI بقى درج فوق المحتوى بدل ما ياخد عرض ثابت */
+  html.dev-desktop #aiSide{box-shadow:0 0 28px rgba(0,0,0,.28);z-index:95}
+  html.dev-desktop body.ai-on:not(.ai-side-off) .ai-chat-bottom-bar,html.dev-desktop body.ai-on:not(.ai-side-off) #aiChatBottomBar{z-index:60!important;position:relative!important}
+  html.dev-desktop body.ai-on #aiPage.on{left:0}
+  html.dev-desktop #aiPage{padding:24px 18px}
+  html.dev-desktop #aiChatMessages{padding-inline:16px!important}
+  html.dev-desktop .ai-chat-bottom-bar{padding:0 14px 14px}
+}
+@media (max-width:640px){
+  html.dev-desktop{--rail-w:74px;--ai-side-w:min(290px,82vw)}
+  html.dev-desktop .nav-item{font-size:.68rem;padding:12px 2px}
+  html.dev-desktop .nav-item span:first-child{font-size:1.2rem}
+  html.dev-desktop .nav-item-more span:last-child,html.dev-desktop .nav-item-more .icon-btn-label{font-size:.68rem}
+  html.dev-desktop .nav-item-ai{padding:12px 2px 10px!important}
+  html.dev-desktop .nav-item-ai b{font-size:.62rem}
+  html.dev-desktop .nav-item-ai .ai-ico-tr{width:32px;height:32px}
+  html.dev-desktop .bottom-nav::before{width:36px;height:36px;top:22px}
+  html.dev-desktop .bottom-nav{padding-top:76px}
+  html.dev-desktop .app-container{padding:0 12px 32px}
+  html.dev-desktop .view-section.active{padding:18px 14px 22px}
+  html.dev-desktop .section-title{font-size:1.6rem}
+  html.dev-desktop .stat-value-pro{font-size:2.3rem}
+  html.dev-desktop #section-tasks .quick-actions{grid-template-columns:minmax(0,1fr)}
+  html.dev-desktop .more-features-grid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+  html.dev-desktop .more-feature-tile{min-height:120px}
+  html.dev-desktop .ai-chat-empty-title{font-size:1.35rem!important}
+}

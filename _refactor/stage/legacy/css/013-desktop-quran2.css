@@ -1,0 +1,26 @@
+
+/* ===== لمسات أخيرة للقرآن في وضع الكمبيوتر (فوق desktop-quran / desktop-app) ===== */
+/* شريط ألوان التجويد: كان بخط ٠.٦٢rem لعرض تليفون */
+html.dev-desktop .quran-tajweed-legend{ font-size:.8rem; padding:10px 18px; gap:6px 16px; }
+html.dev-desktop .quran-tajweed-legend .qtl-dot{ width:11px; height:11px; }
+html.dev-desktop #quranAyahsWrap{ padding-bottom:72px; }
+/* بوب-أب شرح الحكم أوسع وخطه أريح */
+html.dev-desktop .qtp-pop{ width:340px; font-size:.9rem; }
+/* زرار السداسي العايم: يقعد قريب من عمود القراءة بدل ما يضيع في آخر الشمال على الشاشات العريضة */
+html.dev-desktop .quran-header-toggle-btn{ left:max(18px, calc((100vw - var(--rail-w) - 1200px) / 2 - 10px)); }
+html.dev-desktop .quran-header-toggle-btn.qhtb-next-mode{ max-width:360px; }
+html.dev-desktop .qfab-menu{ left:calc(max(18px, calc((100vw - var(--rail-w) - 1200px) / 2 - 10px)) + 62px); }
+html.dev-desktop .qfab-pill{ left:calc(max(18px, calc((100vw - var(--rail-w) - 1200px) / 2 - 10px)) + 64px); }
+/* صفوف قايمة الإعدادات/المختارات جوه الشيتات */
+html.dev-desktop .qds-nav-row{ padding:14px 4px; }
+html.dev-desktop .qds-nav-label{ font-size:.95rem; }
+html.dev-desktop .qds-nav-value{ font-size:.86rem; }
+html.dev-desktop .quran-menu-item{ padding:15px 22px; font-size:.98rem; }
+/* تابات السور/الأجزاء/علامات/ملاحظات */
+html.dev-desktop .quran-list-tab{ font-size:.95rem; padding:12px 6px; }
+@media (max-width:760px){
+  html.dev-desktop .quran-tajweed-legend{ font-size:.7rem; padding:8px 8px; gap:4px 8px; }
+  html.dev-desktop .quran-header-toggle-btn{ left:14px; }
+  html.dev-desktop .qfab-menu{ left:76px; }
+  html.dev-desktop .qfab-pill{ left:78px; }
+}

@@ -1,0 +1,44 @@
+
+/* ===== مدرب الإنتاجية: مظهر احترافي (كروت الملفات + تنسيق الرسائل) ===== */
+.aiFC{display:flex;align-items:center;gap:12px;direction:rtl;min-width:0}
+.aiFC-b{flex:0 0 auto;width:42px;height:42px;border-radius:12px;background:var(--c,#6b7280);color:#fff;font-weight:800;font-size:.66rem;letter-spacing:.3px;display:flex;align-items:center;justify-content:center;direction:ltr;box-shadow:0 3px 10px color-mix(in srgb,var(--c,#6b7280) 40%,transparent)}
+.aiFC-m{flex:1;min-width:0;text-align:right}
+.aiFC-n{font-weight:700;font-size:.84rem;line-height:1.35;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.aiFC-s{font-size:.68rem;color:var(--text-secondary);margin-top:2px;white-space:nowrap}
+.aiFC-dl{flex:0 0 auto;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--text-secondary);text-decoration:none;border:1px solid var(--card-border);font-size:.95rem}
+.aiFC-dl:active{background:var(--input-bg)}
+.ai-attach-tile{border-radius:14px;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+.ai-attach-tile.ai-attach-card{width:228px;height:66px;padding:0 12px;justify-content:flex-start;background:var(--card-bg)}
+.ai-attach-tile.ai-attach-card .aiFC{width:100%;padding-inline-end:22px}
+.ai-attach-card .ai-attach-loading{flex-direction:row;gap:8px;font-size:.7rem}
+.ai-attach-card .ai-attach-prog{width:36px;height:36px}
+.ai-attach-card .ai-attach-prog span{font-size:9px}
+.ai-attach-card .ai-attach-offline{font-size:.66rem}
+.ai-attach-remove{top:5px;left:5px;width:22px;height:22px;background:rgba(0,0,0,.6);backdrop-filter:blur(4px)}
+.ai-msg-user-image.aiFileMsg{max-width:82%;min-width:200px;padding:11px 14px!important;border-radius:18px;background:var(--card-bg);box-shadow:0 2px 12px rgba(0,0,0,.16);display:block!important}
+.ai-msg-user-image.aiFileMsg:active{transform:scale(.985)}
+.ai-msg-user-image{border-radius:18px}
+.ai-msg-user-images img,.ai-msg-uimg-wrap img{border-radius:16px;box-shadow:0 2px 12px rgba(0,0,0,.2)}
+html:not(.dev-desktop) .ai-msg{font-size:.92rem;line-height:1.8}
+html:not(.dev-desktop) .ai-msg-user{padding:11px 16px;border-radius:20px;background:color-mix(in srgb,var(--accent,#ffb020) 13%,var(--card-bg));border:1px solid color-mix(in srgb,var(--accent,#ffb020) 28%,var(--card-border));box-shadow:0 2px 10px rgba(0,0,0,.14)}
+html:not(.dev-desktop) .ai-msg-bot{padding:0 4px;line-height:1.9}
+html:not(.dev-desktop) .ai-msg-avatar{width:26px;height:26px;min-width:26px;box-shadow:0 2px 8px color-mix(in srgb,var(--accent,#ffb020) 35%,transparent)}
+html:not(.dev-desktop) .ai-msg-avatar svg{width:14px;height:14px}
+html:not(.dev-desktop) .ai-msg-bot-name{font-size:.76rem;letter-spacing:.2px}
+html:not(.dev-desktop) .ai-msg-avatar-row{margin-bottom:8px}
+.ai-msg-action{border-radius:20px;padding:7px 13px;font-weight:700;border:1px solid color-mix(in srgb,var(--accent,#ffb020) 30%,transparent);background:color-mix(in srgb,var(--accent,#ffb020) 11%,transparent)}
+.ai-msg-error{background:rgba(255,107,107,.1);border:1px solid rgba(255,107,107,.3);border-radius:14px;padding:9px 14px;line-height:1.6}
+.ai-typing-dots{border-radius:20px;padding:12px 16px;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+.ai-msg-actions button{border-radius:20px;padding:7px 13px;font-weight:600}
+.ai-msg-bot pre{background:var(--input-bg);border:1px solid var(--card-border);border-radius:12px;padding:12px;overflow-x:auto;direction:ltr;text-align:left;font-size:.8rem;line-height:1.6;white-space:pre}
+.ai-msg-bot code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.84em}
+.ai-msg-bot :not(pre)>code{background:var(--input-bg);padding:2px 6px;border-radius:6px}
+.ai-msg-bot blockquote{margin:8px 0;padding:4px 12px;border-inline-start:3px solid var(--accent,#ffb020);color:var(--text-secondary)}
+.ai-msg-bot table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%}
+.ai-msg-bot th,.ai-msg-bot td{border:1px solid var(--card-border);padding:7px 10px}
+.ai-msg-bot th{background:var(--input-bg)}
+html:not(.dev-desktop) #aiChatMessages{scroll-behavior:smooth;scrollbar-width:none;gap:14px}
+html:not(.dev-desktop) #aiChatMessages::-webkit-scrollbar{display:none}
+html.dev-mobile .ai-chat-input-row{border-radius:28px;box-shadow:0 -8px 28px rgba(0,0,0,.28),0 2px 10px rgba(0,0,0,.18)}
+html.dev-mobile .ai-chat-input-row:focus-within{box-shadow:0 -8px 28px rgba(0,0,0,.28),0 0 0 3px color-mix(in srgb,var(--accent,#ffb020) 22%,transparent)}
+.ai-chat-input-row #aiChatSendBtn{box-shadow:0 4px 14px color-mix(in srgb,var(--accent,#ffb020) 40%,transparent)}

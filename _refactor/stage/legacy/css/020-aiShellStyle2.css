@@ -1,0 +1,33 @@
+
+.aiPop{position:fixed;z-index:10000;min-width:200px;background:var(--d-sheet);border:1px solid var(--d-line);border-radius:12px;padding:6px;box-shadow:0 12px 32px rgba(0,0,0,.22);font-family:'Tajawal',sans-serif;color:var(--d-text)}
+.aiPop .r{display:flex;justify-content:space-between;gap:20px;padding:8px 12px;border-radius:8px;cursor:pointer;font-weight:600;white-space:nowrap}
+.aiPop .r:hover{background:var(--d-line)}.aiPop .r small{color:var(--d-mute)}.aiPop .dn{color:#e5484d}.aiPop hr{border:0;border-top:1px solid var(--d-line);margin:4px 2px}
+#aiList .gh{margin:10px 12px 2px;font-size:.78rem;font-weight:800;color:var(--d-mute)}
+#aiList .ac button{font-size:1.1rem;line-height:1;padding:2px 7px}
+#aiPage{display:none}
+#aiList{scrollbar-width:thin;scrollbar-color:var(--d-line) transparent}
+body.ai-on.ai-pg #aiChatBottomBar{display:none!important}
+html.dev-desktop body.ai-on #aiPage.on{display:block;position:fixed;top:48px;bottom:0;left:var(--ai-side-w);right:var(--rail-w);z-index:65;overflow:auto;background:var(--d-ground);color:var(--d-text);padding:40px 56px;font-family:'Tajawal',sans-serif}
+html.dev-desktop body.ai-on.ai-side-off #aiPage.on{left:0}
+html.dev-desktop #aiPage .ph{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:28px}
+html.dev-desktop #aiPage .ph h1{margin:0;font-size:2rem}
+html.dev-desktop #aiPage .ph span{display:flex;gap:8px;align-items:center}
+html.dev-desktop #aiPage input{padding:8px 12px;border:1px solid var(--d-line);border-radius:10px;background:var(--d-sheet);color:inherit;font:inherit}
+html.dev-desktop #aiPage button,html.dev-desktop .aiArt .ah button{background:none;border:1px solid var(--d-line);color:inherit;border-radius:10px;padding:8px 14px;font:inherit;font-weight:700;cursor:pointer}
+html.dev-desktop #aiPage button.on{background:var(--d-line)}
+html.dev-desktop #aiPage .pri{background:var(--d-text);color:var(--d-ground);border-color:transparent}
+html.dev-desktop #aiPG{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+html.dev-desktop #aiPage .pc{position:relative;border:1px solid var(--d-line);border-radius:14px;padding:16px;cursor:pointer;background:var(--d-tile)}
+html.dev-desktop #aiPage .pc.on{border-color:var(--d-glaze)}
+html.dev-desktop #aiPage .pc p{color:var(--d-mute);font-size:.88rem;margin:6px 0}
+html.dev-desktop #aiPage .pc small{color:var(--d-mute)}
+html.dev-desktop #aiPage .pa{position:absolute;top:10px;left:10px;display:none;gap:4px}
+html.dev-desktop #aiPage .pc:hover .pa{display:flex}
+html.dev-desktop #aiPage .pa button{padding:3px 9px;font-size:.8rem}
+html.dev-desktop #aiPage .emp{grid-column:1/-1;text-align:center;padding:70px 0}
+html.dev-desktop #aiPage .emp .ei{font-size:3rem;color:var(--d-mute)}
+html.dev-desktop #aiPage .emp p{color:var(--d-mute)}
+.aiArtO{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:9998;display:flex;justify-content:flex-start}
+.aiArt{width:min(760px,92vw);height:100%;background:var(--d-sheet,#fff);color:var(--d-text,#111);display:flex;flex-direction:column;font-family:'Tajawal',sans-serif}
+.aiArt .ah{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--d-line,#ddd)}.aiArt .ah span{display:flex;gap:6px}
+.aiArt iframe{flex:1;border:0;background:#fff}

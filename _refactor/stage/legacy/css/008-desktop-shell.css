@@ -1,0 +1,131 @@
+
+/* ===== إطار الشاشات الكبيرة (تابلت / كمبيوتر): الموبايل ماتغيّرش ===== */
+@media (min-width: 700px) {
+  body { padding: 22px 28px 28px; max-width: 760px; }
+  .app-container { max-width: 700px; margin: 0 auto; }
+  .bottom-nav { max-width: 680px; }
+  .quran-tajweed-legend, .quran-menu-popover, .quran-player-sheet { max-width: 700px; }
+}
+html.dev-desktop body:not(.dx){
+    --d-ground: #0a1112; --d-rail: #070d0e; --d-sheet: #101a1b; --d-tile: #152325; --d-line: #223335;
+    --d-text: #e9efeb; --d-mute: #8a9e98; --d-glaze: #37c6a8; --d-glaze-ink: #04201a; --d-brass: #d9a64b;
+    --bg-main: var(--d-ground); --card-bg: var(--d-sheet); --card-border: var(--d-line);
+    --text-primary: var(--d-text); --text-secondary: var(--d-mute);
+    --accent: var(--d-glaze); --accent-dark: #25a38a; --accent-gradient: var(--d-glaze);
+    --accent-glow: color-mix(in srgb,var(--d-glaze) 14%,transparent); --input-bg: var(--d-tile); --accent-gold: var(--d-brass);
+    --btn-text: var(--d-glaze-ink); --shadow: none; --shadow-sm: none; --btn-shadow: none;
+    --radius-lg: 6px; --radius-md: 6px; --radius-sm: 4px;
+    --nav-bg: var(--d-rail); --header-bg: var(--d-rail);
+  }
+html.dev-desktop body[data-theme="light"]:not(.dx){
+    --d-ground: #e6ece8; --d-rail: #12302b; --d-sheet: #f7f9f6; --d-tile: #eaf0ec; --d-line: #c9d5cf;
+    --d-text: #13221e; --d-mute: #566a63; --d-glaze: #0c8a73; --d-glaze-ink: #ffffff; --d-brass: #a9741c;
+    --accent-dark: #0a6c5b; --accent-glow: rgba(12,138,115,0.12);
+  }
+html.dev-desktop body{
+    max-width: none; margin: 0; display: block;
+    padding: 0 var(--rail-w) 0 0; 
+    background-color: var(--d-ground);
+    background-image: none;
+  }
+html.dev-desktop body.ai-chat-page-lock{ padding-right: var(--rail-w); }
+html.dev-desktop .app-container{
+    max-width: 1320px; width: 100%; margin: 0 auto; padding: 0 40px 56px;
+    display: grid; column-gap: 44px; row-gap: 0;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    grid-template-areas: "head head" "back back" "main clock" "main search" "main .";
+    grid-template-rows: auto auto auto auto 1fr; align-content: start;
+  }
+html.dev-desktop body.subpage-no-nav .app-container{ padding-bottom: 56px; }
+html.dev-desktop #topHeaderBar{ grid-area: head; }
+html.dev-desktop #subpageBackBar{ grid-area: back; }
+html.dev-desktop #topClockBar{ grid-area: clock; }
+html.dev-desktop #globalSearchWrap{ grid-area: search; }
+html.dev-desktop .app-container > .view-section{ grid-area: main; }
+html.dev-desktop body:not(.focus-mode-active) .bottom-nav{ display: flex !important; }
+html.dev-desktop .bottom-nav{
+    top: 0; bottom: 0; right: 0; left: auto; transform: none; width: var(--rail-w); max-width: none;
+    flex-direction: column; justify-content: flex-start; align-items: stretch; gap: 0;
+    padding: 116px 0 18px; border: 0; border-left: 1px solid var(--d-line); border-radius: 0;
+    background-color: var(--d-rail); box-shadow: none; backdrop-filter: none;
+    background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='56' height='56'><polygon points='28.0,6.0 32.6,16.9 43.6,12.4 39.1,23.4 50.0,28.0 39.1,32.6 43.6,43.6 32.6,39.1 28.0,50.0 23.4,39.1 12.4,43.6 16.9,32.6 6.0,28.0 16.9,23.4 12.4,12.4 23.4,16.9' fill='none' stroke='white' stroke-opacity='0.07' stroke-width='1'/><circle cx='0' cy='0' r='3' fill='white' fill-opacity='0.05'/><circle cx='56' cy='56' r='3' fill='white' fill-opacity='0.05'/><circle cx='56' cy='0' r='3' fill='white' fill-opacity='0.05'/><circle cx='0' cy='56' r='3' fill='white' fill-opacity='0.05'/></svg>");
+    background-size: 56px 56px;
+  }
+html.dev-desktop .bottom-nav::before{
+    content: ""; position: absolute; top: 34px; left: 50%; transform: translateX(-50%);
+    width: 54px; height: 54px; background: var(--d-brass);
+    clip-path: polygon(50% 0%, 61% 18%, 82% 18%, 82% 39%, 100% 50%, 82% 61%, 82% 82%, 61% 82%, 50% 100%, 39% 82%, 18% 82%, 18% 61%, 0% 50%, 18% 39%, 18% 18%, 39% 18%);
+  }
+html.dev-desktop .nav-item{
+    flex: 0 0 auto; width: 100%; flex-direction: row; justify-content: flex-start; gap: 12px;
+    padding: 17px 22px; border-radius: 0; font-size: 0.98rem; font-weight: 800; letter-spacing: 0;
+    color: #8fa8a1; border-bottom: 1px solid rgba(255,255,255,0.05); background: none; box-shadow: none;
+  }
+html.dev-desktop .nav-item span:first-child{ font-size: 1.1rem; opacity: 0.85; transform: none !important; }
+html.dev-desktop .nav-item:not(.active):hover{ background: rgba(255,255,255,0.05); color: #e9efeb; }
+html.dev-desktop .nav-item.active{ background: color-mix(in srgb,var(--d-glaze) 13%,transparent); color: #fff; box-shadow: inset 4px 0 0 var(--d-brass); }
+html.dev-desktop .nav-item-more{
+    order: 9; margin-top: auto; transform: none; width: 100%; height: auto; border: 0;
+    border-top: 1px solid rgba(255,255,255,0.08); border-bottom: 0; border-radius: 0; padding: 17px 22px;
+    flex-direction: row; gap: 12px; background: none; color: var(--d-brass); box-shadow: none;
+  }
+html.dev-desktop .nav-item-more span:last-child,html.dev-desktop .nav-item-more .icon-btn-label{ font-size: 0.98rem; font-weight: 800; }
+html.dev-desktop .nav-item-more.active{ background: color-mix(in srgb,var(--d-brass) 13%,transparent); color: #fff; box-shadow: inset 4px 0 0 var(--d-brass); }
+html.dev-desktop .top-header{ padding: 26px 0 22px; background: none; border: 0; display: flex; align-items: center; justify-content: space-between; box-shadow: none; }
+html.dev-desktop .brand-title::before{ display: none; }
+html.dev-desktop .brand-title span{ font-family: 'Reem Kufi', 'Tajawal', sans-serif; font-size: 1.25rem; font-weight: 700; color: var(--d-mute); letter-spacing: 0; background: none; -webkit-text-fill-color: currentColor; }
+html.dev-desktop .settings-btn,html.dev-desktop .theme-btn{
+    background: transparent !important; color: var(--d-text) !important; border: 1px solid var(--d-line) !important;
+    border-radius: 4px !important; box-shadow: none !important; height: 38px; padding: 0 14px; font-weight: 700; font-size: 0.85rem;
+  }
+html.dev-desktop .settings-btn:hover,html.dev-desktop .theme-btn:hover{ border-color: var(--d-brass) !important; }
+html.dev-desktop .subpage-back-bar{ margin-bottom: 14px; }
+html.dev-desktop .top-clock-bar{
+    margin: 0 0 22px; padding: 22px 0 18px; background: none; border: 0; border-top: 3px solid var(--d-brass);
+    border-radius: 0; box-shadow: none; display: block; text-align: right; color: var(--d-text);
+  }
+html.dev-desktop .top-clock-bar .top-clock-icon{ display: none; }
+html.dev-desktop .top-clock-bar .top-clock-time{ display: block; font-family: 'Reem Kufi', 'Tajawal', sans-serif; font-size: 1.45rem; font-weight: 700; line-height: 1.5; color: var(--d-text); text-shadow: none; white-space: normal; overflow-wrap: anywhere; }
+html.dev-desktop .global-search-wrap{ margin: 0; }
+html.dev-desktop .global-search-wrap input{ background: transparent; border: 0; border-bottom: 1px solid var(--d-line); border-radius: 0; padding: 12px 36px 12px 4px; color: var(--d-text); }
+html.dev-desktop .global-search-wrap input:focus{ outline: none; border-bottom-color: var(--d-glaze); }
+html.dev-desktop .view-section.active{
+    background: var(--d-sheet); border: 1px solid var(--d-line); border-radius: 6px;
+    padding: 40px 48px 44px; min-height: calc(100vh - 140px); animation: none;
+  }
+html.dev-desktop #section-ai-assistant.view-section.active,html.dev-desktop #section-quran.view-section.active{ padding: 28px 32px; }
+html.dev-desktop .card{ background: none; border: 0; border-radius: 0; box-shadow: none; padding: 0; overflow: visible; }
+html.dev-desktop .card::before,html.dev-desktop .card::after{ display: none; }
+html.dev-desktop .card + .card{ margin-top: 0; }
+html.dev-desktop .section-title{ font-family: 'Reem Kufi', 'Tajawal', sans-serif; font-size: 2.3rem; font-weight: 700; letter-spacing: 0; line-height: 1.2; color: var(--d-text); }
+html.dev-desktop .section-title::after{ content: ""; display: block; width: 46px; height: 4px; background: var(--d-brass); margin-top: 12px; }
+html.dev-desktop .section-subtitle{ font-size: 0.98rem; color: var(--d-mute); margin-top: 12px; }
+html.dev-desktop .card-header{ margin-bottom: 26px; }
+html.dev-desktop .section-title{ display: block !important; }
+html.dev-desktop #section-tasks.active{ display: grid; grid-template-columns: minmax(0, 1fr) 270px; column-gap: 48px; align-content: start; }
+html.dev-desktop #section-tasks > .card:nth-child(2){ border-right: 1px solid var(--d-line); padding-right: 36px; }
+html.dev-desktop #section-tasks .quick-actions{ grid-template-columns: 1fr; gap: 0; margin-top: 4px; }
+html.dev-desktop .quick-action{ background: none; border: 0; border-bottom: 1px solid var(--d-line); border-radius: 0; padding: 15px 2px; text-align: right; font-size: 0.98rem; font-weight: 700; color: var(--d-text); }
+html.dev-desktop .quick-action:hover{ color: var(--d-glaze); }
+html.dev-desktop .timer-display{ font-family: 'Reem Kufi', 'Tajawal', sans-serif; font-size: 9rem; font-weight: 700; letter-spacing: 4px; line-height: 1.05; color: var(--d-text); text-align: center; margin: 18px 0 8px; text-shadow: none; }
+html.dev-desktop .pomo-btn{ border-radius: 4px; background: none; border: 1px solid var(--d-line); color: var(--d-text); }
+html.dev-desktop .pomo-btn.active{ background: var(--d-glaze); color: var(--d-glaze-ink); border-color: var(--d-glaze); }
+html.dev-desktop .analytics-header-card{ background: none; border: 0; border-radius: 0; padding: 0 0 26px; box-shadow: none; }
+html.dev-desktop .pro-stats-grid{ display: grid !important; grid-template-columns: repeat(4, 1fr); gap: 0; border-top: 1px solid var(--d-line); border-bottom: 1px solid var(--d-line); }
+html.dev-desktop .pro-stat-card{ background: none; border: 0; border-radius: 0; box-shadow: none; padding: 28px 24px; text-align: right; transform: none !important; }
+html.dev-desktop .pro-stat-card + .pro-stat-card{ border-right: 1px solid var(--d-line); }
+html.dev-desktop .pro-stat-card::after{ display: none; }
+html.dev-desktop .stat-icon-pro{ font-size: 1.1rem; opacity: 0.8; }
+html.dev-desktop .stat-value-pro{ font-family: 'Reem Kufi', 'Tajawal', sans-serif; font-size: 3.6rem; font-weight: 700; color: var(--d-glaze); }
+html.dev-desktop .stat-label-pro{ font-size: 0.9rem; color: var(--d-mute); }
+html.dev-desktop .more-features-grid{ display: grid !important; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 16px; }
+html.dev-desktop .more-feature-tile{ aspect-ratio: auto; min-height: 150px; height: auto; width: auto; border-radius: 4px; background: var(--d-tile); border: 1px solid var(--d-line); box-shadow: none; flex-direction: column; align-items: flex-start; justify-content: space-between; padding: 22px; text-align: right; }
+html.dev-desktop .more-feature-tile:hover{ border-color: var(--d-brass); transform: none; box-shadow: none; }
+html.dev-desktop .more-feature-tile .more-feature-icon{ font-size: 1.9rem; }
+html.dev-desktop .more-feature-tile .more-feature-label{ font-size: 1.05rem; font-weight: 800; color: var(--d-text); text-align: right; }
+html.dev-desktop .btn{ background: var(--d-glaze); color: var(--d-glaze-ink); border-radius: 4px; box-shadow: none; }
+html.dev-desktop .btn:hover{ filter: brightness(1.08); }
+html.dev-desktop .btn:active{ transform: none; }
+html.dev-desktop input,html.dev-desktop select,html.dev-desktop textarea{ border-radius: 4px; }
+html.dev-desktop .quran-tajweed-legend{ left: 40px; right: var(--rail-w); max-width: 1240px; }
+html.dev-desktop .quran-menu-popover,html.dev-desktop .quran-player-sheet{ max-width: 640px; }

@@ -1,0 +1,48 @@
+
+/* ================= v7: زر رجوع جنب التاريخ + الملفات + الكرة العائمة ================= */
+html:not(.dev-desktop) #topClockBar{position:relative;gap:8px}
+#clkBack{display:none;align-items:center;justify-content:center;flex-shrink:0;width:34px;height:34px;margin:-4px 0 -4px 2px;border-radius:50%;border:0;padding:0;background:rgba(255,255,255,.18);color:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s,background .15s;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}
+#clkBack:active{transform:scale(.9);background:rgba(255,255,255,.3)}
+#clkBack svg{display:block}
+#clkTitle{display:none;min-width:0;flex:0 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.86rem;font-weight:800;color:#fff;opacity:.97}
+#clkDate{display:contents}
+html:not(.dev-desktop) body.subpage-no-nav #clkBack{display:flex}
+html:not(.dev-desktop) body.subpage-no-nav.clk-titled #clkTitle{display:block}
+html:not(.dev-desktop) body.subpage-no-nav #topClockBar{justify-content:flex-start}
+html:not(.dev-desktop) body.subpage-no-nav #topClockBar .top-clock-icon{display:none}
+html:not(.dev-desktop) body.subpage-no-nav #topClockBar .top-clock-time{margin-inline-start:auto;flex-shrink:0}
+html:not(.dev-desktop) body.subpage-no-nav:not(.am-ai-top) #subpageBackBar{display:none!important}
+html:not(.dev-desktop) body.subpage-no-nav #topClockBar .top-clock-time{font-size:.72rem;letter-spacing:0}
+html:not(.dev-desktop) body.subpage-no-nav #topClockBar{gap:6px}
+/* زر الملفات في شريط الشات */
+#amTFiles{position:relative}
+#amTFiles .fb{position:absolute;top:4px;inset-inline-end:3px;min-width:16px;height:16px;padding:0 4px;border-radius:9px;background:var(--accent,#ffb020);color:#1a1200;font-size:.62rem;font-weight:800;line-height:16px;text-align:center}
+/* شيت الملفات */
+#fsRoot{position:fixed;inset:0;z-index:3400;display:none;background:rgba(0,0,0,.55);align-items:flex-end;direction:rtl;font-family:'Tajawal',sans-serif}
+#fsRoot.on{display:flex}
+#fsBox{width:100%;max-height:82vh;display:flex;flex-direction:column;background:var(--card-bg);color:var(--text-primary);border-radius:26px 26px 0 0;padding:6px 14px calc(env(safe-area-inset-bottom,0px) + 14px);animation:fsUp .24s cubic-bezier(.2,.8,.2,1);box-shadow:0 -10px 40px rgba(0,0,0,.35)}
+@keyframes fsUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+#fsBox .gr{width:42px;height:5px;border-radius:3px;background:var(--card-border);margin:6px auto 4px}
+#fsBox .hd{display:flex;align-items:center;justify-content:space-between;padding:8px 4px 12px}
+#fsBox .hd b{font-size:1.12rem;font-weight:800}
+#fsBox .hd button{width:38px;height:38px;border-radius:50%;border:0;background:var(--input-bg);color:var(--text-primary);display:flex;align-items:center;justify-content:center;cursor:pointer}
+#fsList{overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:2px 0 12px;min-height:0}
+.fsC{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--card-border);border-radius:18px;background:var(--bg-main);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.fsC:active{transform:scale(.985)}
+.fsC .dl{width:40px;height:40px;border-radius:50%;border:0;background:var(--input-bg);color:var(--text-primary);display:flex;align-items:center;justify-content:center;flex-shrink:0;cursor:pointer}
+.fsC .tx{flex:1;min-width:0}
+.fsC .tt{font-weight:800;font-size:.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fsC .ts{font-size:.76rem;color:var(--text-secondary);margin-top:3px}
+.fsC .th{width:54px;height:54px;border-radius:14px;border:1px solid var(--card-border);background:var(--input-bg);display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;color:var(--accent,#ffb020);font-weight:800;font-size:.7rem}
+.fsC .th img{width:100%;height:100%;object-fit:cover}
+#fsAll{margin-top:4px;height:54px;border-radius:30px;border:0;background:var(--text-primary);color:var(--bg-main);font-family:inherit;font-weight:800;font-size:1rem;cursor:pointer}
+#fsAll:disabled{opacity:.4}
+.fsEmp{text-align:center;color:var(--text-secondary);padding:40px 16px;line-height:1.9}
+#fsView{position:fixed;inset:0;z-index:3500;background:var(--bg-main);color:var(--text-primary);display:none;flex-direction:column;padding-top:env(safe-area-inset-top,0px);direction:rtl}
+#fsView.on{display:flex}
+#fsView .vh{display:flex;align-items:center;gap:8px;padding:10px 12px}
+#fsView .vh b{flex:1;text-align:center;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#fsView .vh button{height:40px;padding:0 14px;border-radius:20px;border:0;background:var(--input-bg);color:var(--text-primary);font-family:inherit;font-weight:700;cursor:pointer}
+#fsView iframe{flex:1;border:0;background:#fff}
+#fsView .im{flex:1;display:flex;align-items:center;justify-content:center;overflow:auto;background:#000}
+#fsView .im img{max-width:100%;max-height:100%}

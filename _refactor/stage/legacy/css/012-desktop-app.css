@@ -1,0 +1,41 @@
+
+/* ===== وضع الكمبيوتر — باقي التطبيق (نوافذ، إعدادات، ملاحظات، ألوان) ===== */
+/* النوافذ: كانت كلها بعرض تليفون (٣٦٠px) */
+html.dev-desktop .modal{ padding:32px; }
+html.dev-desktop .modal:not(.ai-voice-call-modal):not(.alarm-ringing-modal) > .modal-content{ max-width:560px !important; width:92%; padding:30px 36px; max-height:90vh; }
+html.dev-desktop #settingsModal > .modal-content{ max-width:800px !important; }
+html.dev-desktop #dayPlannerModal > .modal-content{ max-width:840px !important; }
+html.dev-desktop #newTaskTableModal > .modal-content,
+html.dev-desktop #dayDetailModal > .modal-content,
+html.dev-desktop #selfNoteEditModal > .modal-content,
+html.dev-desktop #postponedTasksModal > .modal-content{ max-width:700px !important; }
+html.dev-desktop #alarmEditModal > .modal-content,
+html.dev-desktop #smartPriorityModal > .modal-content,
+html.dev-desktop #syncModal > .modal-content,
+html.dev-desktop #gdriveBackupModal > .modal-content,
+html.dev-desktop #pdfExportModal > .modal-content,
+html.dev-desktop #multiExportModal > .modal-content,
+html.dev-desktop #pdfFeatureModal > .modal-content,
+html.dev-desktop #timerModal > .modal-content{ max-width:660px !important; }
+html.dev-desktop .modal-content .btn-group{ gap:12px; }
+/* إعدادات: ألوان مخصصة في عمودين */
+html.dev-desktop #customColorGridContainer{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px 16px; }
+html.dev-desktop .custom-color-row span{ font-size:.86rem; }
+/* شيت المرفقات في الشات */
+html.dev-desktop .ai-attach-sheet{ max-width:640px; }
+/* الملاحظات: التابات على جنب والمحرر واسع */
+html.dev-desktop .notes-layout{ display:grid; grid-template-columns:240px minmax(0,1fr); gap:22px; align-items:start; }
+html.dev-desktop .notes-sidebar{ flex-direction:column; overflow-x:visible; overflow-y:auto; max-height:72vh; position:sticky; top:12px; padding:0 0 4px; }
+html.dev-desktop .note-tab{ justify-content:flex-start; white-space:normal; padding:11px 14px; font-size:.92rem; }
+html.dev-desktop .note-editor-area{ padding:20px 24px; gap:12px; }
+html.dev-desktop .note-editable-box{ min-height:46vh; max-height:68vh; font-size:1.04rem; line-height:1.9; }
+/* المنبهات: كروت في عمودين */
+html.dev-desktop #alarmsListContainer{ display:grid; grid-template-columns:repeat(auto-fill,minmax(380px,1fr)); gap:12px; align-items:stretch; }
+@media (max-width:920px){
+  html.dev-desktop .notes-layout{ display:flex; flex-direction:column; gap:10px; }
+  html.dev-desktop .notes-sidebar{ flex-direction:row; overflow-x:auto; overflow-y:visible; max-height:none; position:static; }
+  html.dev-desktop .note-tab{ white-space:nowrap; }
+  html.dev-desktop #customColorGridContainer{ grid-template-columns:minmax(0,1fr); }
+  html.dev-desktop .modal:not(.ai-voice-call-modal):not(.alarm-ringing-modal) > .modal-content{ padding:24px 22px; }
+}
+@media (max-width:640px){ html.dev-desktop .modal{ padding:14px; } }

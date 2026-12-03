@@ -1,0 +1,68 @@
+
+/* ===== القرآن في وضع الكمبيوتر ===== */
+html.dev-desktop{--qd-k:1.2}
+/* 1) شيل العمود الفاضي (كان محجوز للساعة والبحث) */
+html.dev-desktop .app-container:has(#section-quran.active){
+  max-width:1560px; column-gap:0;
+  grid-template-columns:minmax(0,1fr);
+  grid-template-areas:"head" "back" "clock" "search" "main";
+  grid-template-rows:none;
+}
+html.dev-desktop #section-quran.view-section.active{ padding:28px clamp(14px,3vw,48px) 34px; }
+/* 2) كل شاشات القرآن: القسم flex عمودي فلازم width:100% وإلا العناصر بتتقلّص لعرض محتواها */
+html.dev-desktop #section-quran > div[id$="View"]{ width:100%; max-width:1200px; margin-inline:auto; }
+html.dev-desktop #section-quran > #quranHomeView{ max-width:860px; }
+html.dev-desktop #section-quran > #quranSearchPageView,
+html.dev-desktop #section-quran > #quranSearchSurahResultsView,
+html.dev-desktop #section-quran > #quranBookmarksPageView,
+html.dev-desktop #section-quran > #quranWeakPageView,
+html.dev-desktop #section-quran > #quranListenDownloadPageView,
+html.dev-desktop #section-quran > #quranReciterDownloadPageView{ max-width:980px; }
+html.dev-desktop .quran-reading-header{ padding:12px 20px; }
+html.dev-desktop .quran-reading-header .quran-reading-title .qrt-main{ font-size:1.1rem; }
+/* قوايم السور: أعمدة بدل عمود واحد طويل */
+html.dev-desktop #quranSurahListWrap,html.dev-desktop #quranReciterSurahListWrap,html.dev-desktop #quranSearchSurahResultsWrap{
+  display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:10px; }
+/* 3) قراءة الآيات — الـ scope على #quranAyahsWrap بس (عشان النوافذ ماتتأثرش) */
+html.dev-desktop #quranAyahsWrap .quran-ayah-row{ gap:16px; }
+html.dev-desktop #quranAyahsWrap .quran-ayah-card{ padding:22px 32px 24px; margin-bottom:14px; }
+html.dev-desktop #quranAyahsWrap .quran-ayah-numcol{ width:66px; }
+html.dev-desktop #quranAyahsWrap .quran-ayah-seal{ width:58px; height:58px; }
+html.dev-desktop #quranAyahsWrap .quran-ayah-text:not(.quran-ayah-text-small){ font-size:calc(var(--quran-ayah-font-size,1.25rem) * var(--qd-k)); }
+html.dev-desktop #quranAyahsWrap .quran-ayah-split .quran-ayah-text:not(.quran-ayah-text-small){ font-size:calc(var(--quran-ayah-font-size,1.25rem) * var(--qd-k) * 0.85); }
+html.dev-desktop #quranAyahsWrap .quran-ayah-text-small{ font-size:calc(var(--quran-ayah-font-size,1.25rem) * 0.68 * var(--qd-k)); }
+html.dev-desktop #quranAyahsWrap .quran-ayah-split{ grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); gap:26px; }
+html.dev-desktop #quranAyahsWrap .quran-ayah-split .qas-side{ padding-right:26px; }
+html.dev-desktop #quranAyahsWrap .quran-ayah-tafsir{ font-size:1rem; line-height:2; }
+html.dev-desktop #quranAyahsWrap .quran-ayah-tafsir.qat-main{ font-size:1.12rem; }
+html.dev-desktop #quranAyahsWrap .quran-ayah-translation{ font-size:1rem; }
+html.dev-desktop #quranAyahsWrap .quran-ayah-translation[dir="rtl"]{ font-size:1.08rem; }
+html.dev-desktop #quranAyahsWrap .quran-ayah-translation.qat-main{ font-size:1.22rem; }
+html.dev-desktop #quranAyahsWrap .quran-ayah-bismillah-inline{ font-size:calc(1.25rem * var(--qd-k)); }
+html.dev-desktop #quranBismillahWrap .quran-bismillah{ font-size:1.6rem; padding:18px; }
+/* 4) النوافذ (modals) كانت متظبطة لعرض تليفون ٣٤٠-٣٨٠px */
+html.dev-desktop #quranReciterModal .modal-content,
+html.dev-desktop #quranNoteModal .modal-content{ max-width:560px !important; padding:28px 32px; }
+html.dev-desktop #quranTafsirViewModal .modal-content{ max-width:780px !important; width:92%; padding:28px 34px; max-height:90vh; }
+html.dev-desktop .qtv-ayah-box{ padding:18px 24px; }
+html.dev-desktop .qtv-ayah-box .quran-ayah-text{ font-size:1.7rem; line-height:2.3; }
+html.dev-desktop .qtv-body{ font-size:1.05rem; line-height:2.1; max-height:46vh; }
+html.dev-desktop .qtv-select-row .qtv-select-name{ font-size:.92rem; }
+html.dev-desktop .qtts-btn.qtts-wide{ font-size:.85rem; padding:11px 10px; }
+html.dev-desktop .quran-reciter-list{ max-height:55vh; }
+/* 5) الشيتات اللي بتطلع من تحت */
+html.dev-desktop .quran-player-sheet{ max-width:720px; padding:12px 28px 28px; }
+html.dev-desktop .qtx-sheet{ max-width:700px; }
+html.dev-desktop .quran-menu-popover{ max-width:520px; }
+@media (max-width:1100px){
+  html.dev-desktop #quranAyahsWrap .quran-ayah-card{ padding:18px 22px 20px; }
+  html.dev-desktop #quranAyahsWrap .quran-ayah-split{ gap:18px; }
+  html.dev-desktop #quranAyahsWrap .quran-ayah-split .qas-side{ padding-right:18px; }
+}
+@media (max-width:760px){
+  html.dev-desktop #quranAyahsWrap .quran-ayah-numcol{ width:54px; }
+  html.dev-desktop #quranAyahsWrap .quran-ayah-seal{ width:48px; height:48px; }
+  html.dev-desktop #quranAyahsWrap .quran-ayah-card{ padding:14px 14px 16px; }
+  html.dev-desktop #quranTafsirViewModal .modal-content{ padding:20px 16px; }
+  html.dev-desktop .qtv-ayah-box .quran-ayah-text{ font-size:1.35rem; }
+}
