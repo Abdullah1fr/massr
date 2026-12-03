@@ -1,22 +1,68 @@
-// Phase 1 helper (staging only): reads index.html, NEVER modifies it.
-// Writes a structure report and the inline <style>/<script> blocks (same order)
-// into _refactor/, then proves that rebuilding them gives back index.html exactly.
+// Phase 1b (staging only): reads index.html + sw.js, NEVER modifies them.
+// Writes a proposed split tree into _refactor/stage/ and a report into _refactor/report-1b.md.
+// Rule: behaviour must stay identical, so every block is extracted only when it is provably safe,
+// and the result is verified by rebuilding the original index.html byte for byte.
 import fs from 'node:fs';
+import path from 'node:path';
+import vm from 'node:vm';
 import crypto from 'node:crypto';
 
 const OUT = '_refactor';
-const EXREL = '_refactor/extracted';
+const STAGE = `${OUT}/stage`;
+const MIN_SIZE = 1024; // smaller blocks stay inline (not worth an extra request)
+const ESC = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const sha256 = (s) => crypto.createHash('sha256').update(s).digest('hex');
+const kb = (n) => (n / 1024).toFixed(1) + ' KB';
+const READ = '(?:textContent|innerHTML|innerText|outerHTML|text|sheet|firstChild|lastChild|childNodes|nodeValue|children)';
+
+function walk(dir, acc) {
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    const p = path.join(dir, e.name);
+    if (e.isDirectory()) {
+      if (['.git', 'node_modules', '_refactor', 'tools', '.github'].includes(e.name)) continue;
+      if (/^(models|ort)$/.test(e.name)) continue;
+      walk(p, acc);
+    } else if (/\.(js|html|css)$/.test(e.name) && !/\.min\.js$/.test(e.name) && p !== 'index.html') {
+      if (fs.statSync(p).size < 3e6) acc.push(p);
+    }
+  }
+}
+
+function analyzeId(id, corpus) {
+  const re = new RegExp('(["\'`])#?' + ESC(id) + '(?![\\w$-])', 'g');
+  let m, refs = 0, reads = false;
+  const samples = [];
+  while ((m = re.exec(corpus))) {
+    const pre = corpus.slice(Math.max(0, m.index - 12), m.index);
+    if (/\bid\s*=\s*$/.test(pre)) continue; // the tag's own id attribute
+    refs++;
+    if (samples.length < 2) samples.push(corpus.slice(Math.max(0, m.index - 60), m.index + 100).replace(/\s+/g, ' '));
+    const after = corpus.slice(m.index, m.index + 160);
+    if (new RegExp('^[^;\\n]{0,80}?\\)\\s*(?:\\?\\.|\\.)\\s*' + READ + '\\b').test(after)) reads = true;
+    const pre2 = corpus.slice(Math.max(0, m.index - 100), m.index);
+    const vmatch = /([\w$]+)\s*=\s*[\w$.]*\.(?:getElementById|querySelector)\(\s*$/.exec(pre2);
+    if (vmatch) {
+      const win = corpus.slice(m.index, m.index + 600);
+      if (new RegExp('\\b' + ESC(vmatch[1]) + '\\s*(?:\\?\\.|\\.)\\s*' + READ + '\\b').test(win)) reads = true;
+    }
+  }
+  return { refs, reads, samples };
+}
 
 function main() {
-  fs.mkdirSync(`${EXREL}/css`, { recursive: true });
-  fs.mkdirSync(`${EXREL}/js`, { recursive: true });
+  fs.rmSync(STAGE, { recursive: true, force: true });
+  for (const old of ['extracted', 'index.template.html', 'manifest.json']) fs.rmSync(`${OUT}/${old}`, { recursive: true, force: true });
+  fs.mkdirSync(`${STAGE}/legacy/css`, { recursive: true });
+  fs.mkdirSync(`${STAGE}/legacy/js/data`, { recursive: true });
 
   const buf = fs.readFileSync('index.html');
   const html = buf.toString('utf8');
   if (!Buffer.from(html, 'utf8').equals(buf)) throw new Error('index.html is not clean UTF-8; aborting');
-  const sha = (s) => crypto.createHash('sha256').update(s).digest('hex');
 
-  // line lookup
+  const files = [];
+  walk('.', files);
+  const corpus = html + '\n' + files.map((f) => fs.readFileSync(f, 'utf8')).join('\n');
+
   const nl = [];
   for (let i = html.indexOf('\n'); i !== -1; i = html.indexOf('\n', i + 1)) nl.push(i);
   const lineAt = (off) => {
@@ -25,13 +71,11 @@ function main() {
     return lo + 1;
   };
 
-  // single pass: comments and whole script/style blocks, leftmost match wins
   const re = /<!--[\s\S]*?-->|<script\b([^>]*)>([\s\S]*?)<\/script\s*>|<style\b([^>]*)>([\s\S]*?)<\/style\s*>/gi;
   const JS_OK = /^(text\/javascript|application\/javascript|module)?$/i;
-  const blocks = [];
-  const kept = [];
-  const tpl = [];
-  let last = 0, nJs = 0, nCss = 0, m;
+  const blocks = [], kept = [], tpl = [], notes = [];
+  let last = 0, seq = 0, m;
+  let dataMove = null;
 
   while ((m = re.exec(html))) {
     const full = m[0];
@@ -43,112 +87,148 @@ function main() {
     const typeM = /\btype\s*=\s*["']?([^"'\s>]+)/i.exec(attrs);
     const type = typeM ? typeM[1] : '';
     const hasSrc = /\bsrc\s*=/i.test(attrs);
-    const hasId = /\bid\s*=/i.test(attrs);
+    const idM = /\bid\s*=\s*["']([^"']+)["']/i.exec(attrs);
+    const id = idM ? idM[1] : '';
     const open = full.slice(0, full.indexOf('>') + 1);
     const close = full.slice(open.length + body.length);
+    const line = lineAt(start);
 
     let why = '';
+    let info = null;
     if (body.trim() === '') why = hasSrc ? 'external src' : 'empty';
     else if (hasSrc) why = 'external src';
     else if (isScript && !JS_OK.test(type)) why = 'type=' + type;
-    else if (isScript && hasId) why = 'has id attribute';
-    else if (!isScript && attrs.trim() !== '') why = 'style has attributes: ' + attrs.trim().slice(0, 60);
+    else if (isScript) {
+      const rest = attrs.replace(/\bid\s*=\s*["'][^"']*["']/i, '').replace(/\btype\s*=\s*["']?[^"'\s>]+["']?/i, '').replace(/\b(?:defer|async)\b/gi, '').trim();
+      if (rest) why = 'other attributes: ' + rest.slice(0, 60);
+      else if (/document\.currentScript|document\.write\s*\(/.test(body)) why = 'uses currentScript/document.write';
+    } else {
+      const rest = attrs.replace(/\bid\s*=\s*["'][^"']*["']/i, '').trim();
+      if (rest) why = 'style other attributes: ' + rest.slice(0, 60);
+    }
+    if (!why && body.length < MIN_SIZE) why = 'small (< 1 KB), kept inline';
+    if (id) {
+      info = analyzeId(id, corpus);
+      if (!why && info.reads) why = 'code reads/changes its content via its id';
+    }
     if (why) {
-      kept.push({ kind: isScript ? 'script' : 'style', line: lineAt(start), size: full.length, attrs: attrs.trim().slice(0, 100), why });
+      kept.push({ kind: isScript ? 'script' : 'style', line, size: full.length, id, why, info });
       continue;
     }
 
-    const n = isScript ? ++nJs : ++nCss;
-    const id = String(n).padStart(3, '0');
-    const rel = isScript ? `js/inline-${id}.js` : `css/inline-${id}.css`;
-    fs.writeFileSync(`${EXREL}/${rel}`, body);
-    // inline scripts ignore defer/async; external ones do not, so drop them to keep behaviour identical
+    seq++;
+    const nn = String(seq).padStart(3, '0');
+    const base = nn + '-' + (id ? id.replace(/[^\w.-]/g, '_') : (isScript ? 'script' : 'style') + '-inline');
+    let content = body;
+    let prefixTag = '';
+    let split = null;
+    if (isScript) {
+      const mm = /^[ \t]*const QURAN_OFFLINE_DATA\s*=/m.exec(body);
+      if (mm && !dataMove) {
+        const ls = mm.index;
+        let le = body.indexOf('\n', ls);
+        if (le === -1) le = body.length;
+        const text = body.slice(ls, le);
+        const decls = (corpus.match(/\b(?:const|let|var|function|class)\s+QURAN_OFFLINE_DATA\b/g) || []).length;
+        let okMove = true;
+        if (!/;\s*$/.test(text)) { notes.push('QURAN_OFFLINE_DATA line does not end with ";": not moved'); okMove = false; }
+        if (decls !== 1) { notes.push('QURAN_OFFLINE_DATA is declared ' + decls + ' times: not moved'); okMove = false; }
+        if (okMove) { try { new vm.Script(text); } catch (e) { notes.push('QURAN_OFFLINE_DATA line is not a complete statement: not moved'); okMove = false; } }
+        if (okMove) {
+          content = body.slice(0, ls) + body.slice(le);
+          split = { offset: ls, text };
+          const dh = sha256(text).slice(0, 8);
+          dataMove = { rel: 'legacy/js/data/quran-offline-data.js', text, hash: dh, line: lineAt(start + open.length + ls), indent: (/^[ \t]*/.exec(text) || [''])[0].length, before: body.slice(Math.max(0, ls - 120), ls).replace(/\s+/g, ' '), after: body.slice(le, le + 120).replace(/\s+/g, ' ') };
+          fs.writeFileSync(`${STAGE}/${dataMove.rel}`, text);
+          prefixTag = `<script src="${dataMove.rel}?v=${dh}"></script>`;
+        }
+      }
+    }
+    const rel = (isScript ? 'legacy/js/' : 'legacy/css/') + base + (isScript ? '.js' : '.css');
+    fs.writeFileSync(`${STAGE}/${rel}`, content);
+    const hash = sha256(content).slice(0, 8);
     const cleaned = attrs.replace(/\s+(?:defer|async)(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+))?(?=\s|$)/gi, '');
-    const tag = isScript
-      ? `<script${cleaned} src="${EXREL}/${rel}"></script>`
-      : `<link rel="stylesheet" href="${EXREL}/${rel}">`;
+    const a = attrs.trim() ? ' ' + attrs.trim() : '';
+    const tag = prefixTag + (isScript
+      ? `<script${cleaned} src="${rel}?v=${hash}"></script>`
+      : `<link rel="stylesheet"${a} href="${rel}?v=${hash}">`);
     tpl.push(html.slice(last, start), tag);
     last = start + full.length;
-    blocks.push({
-      rel, kind: isScript ? 'script' : 'style', tag, open, close,
-      startLine: lineAt(start), endLine: lineAt(start + full.length - 1),
-      size: body.length, lines: body.split('\n').length,
-      funcs: isScript ? (body.match(/\bfunction\s+[A-Za-z_$][\w$]*/g) || []).length : 0,
-      attrs: attrs.trim(),
-    });
+    blocks.push({ rel, url: `${rel}?v=${hash}`, kind: isScript ? 'script' : 'style', id, tag, open, close, startLine: line, endLine: lineAt(start + full.length - 1), size: body.length, split, info, isScript });
   }
   tpl.push(html.slice(last));
   const template = tpl.join('');
-  fs.writeFileSync(`${OUT}/index.template.html`, template);
-  fs.writeFileSync(`${OUT}/manifest.json`, JSON.stringify(blocks.map(({ rel, kind, startLine, endLine, size, attrs }) => ({ rel, kind, startLine, endLine, size, attrs })), null, 1));
+  fs.writeFileSync(`${STAGE}/index.html`, template);
 
-  // verification: rebuild from files on disk and compare with the original
+  // ---- sw.js (staged copy): bump version and precache the new files ----
+  let sw = fs.readFileSync('sw.js', 'utf8');
+  const rep1 = (s, a, b) => { const i = s.indexOf(a); if (i === -1 || i !== s.lastIndexOf(a)) throw new Error('sw.js anchor not unique/found: ' + a.slice(0, 40)); return s.replace(a, () => b); };
+  const allUrls = blocks.map((b) => b.url).concat(dataMove ? [`${dataMove.rel}?v=${dataMove.hash}`] : []);
+  sw = rep1(sw, "const VERSION = 'v82';", "const VERSION = 'v83';");
+  sw = rep1(sw, "const COACH_CODE = [", "/* ملفات التطبيق المستخرجة من index.html: بتتخزّن مع التطبيق عشان يفتح أوفلاين */\nconst APP_CODE = " + JSON.stringify(allUrls, null, 1) + ";\nconst COACH_CODE = [");
+  sw = rep1(sw, "ASR_CODE.concat(COACH_CODE)", "ASR_CODE.concat(COACH_CODE, APP_CODE)");
+  fs.writeFileSync(`${STAGE}/sw.js`, sw);
+
+  // ---- verification ----
   const problems = [];
   let rebuilt = template;
   for (const b of blocks) {
     const i = template.indexOf(b.tag);
     if (i === -1 || i !== template.lastIndexOf(b.tag)) { problems.push('placeholder not unique: ' + b.rel); continue; }
-    const content = fs.readFileSync(`${EXREL}/${b.rel}`, 'utf8');
+    let content = fs.readFileSync(`${STAGE}/${b.rel}`, 'utf8');
+    if (b.split) {
+      const data = fs.readFileSync(`${STAGE}/${dataMove.rel}`, 'utf8');
+      content = content.slice(0, b.split.offset) + data + content.slice(b.split.offset);
+    }
     rebuilt = rebuilt.replace(b.tag, () => b.open + content + b.close);
+    if (b.isScript && !/module/i.test(b.open)) {
+      try { new vm.Script(fs.readFileSync(`${STAGE}/${b.rel}`, 'utf8')); } catch (e) { problems.push('syntax error in ' + b.rel + ': ' + e.message); }
+    }
   }
   const same = problems.length === 0 && rebuilt === html;
 
   // ---- report ----
-  const kb = (n) => (n / 1024).toFixed(1) + ' KB';
   const R = [];
-  R.push('# Phase 1 report: index.html structure');
+  R.push('# Phase 1b report (staging, nothing applied)');
   R.push('');
-  R.push(`VERIFY (rebuild == original, byte for byte): ${same ? 'OK' : 'FAILED'}`);
-  if (problems.length) R.push('Problems: ' + problems.join('; '));
-  R.push(`original sha256: ${sha(html)}`);
-  R.push(`rebuilt  sha256: ${sha(rebuilt)}`);
-  R.push(`size: ${kb(buf.length)}, lines: ${nl.length + 1}`);
-  R.push(`inline style blocks extracted: ${nCss}, inline script blocks extracted: ${nJs}, kept inline: ${kept.length}`);
+  R.push(`VERIFY (rebuild == original index.html, byte for byte, plus syntax check of extracted JS): ${same ? 'OK' : 'FAILED'}`);
+  if (problems.length) R.push('Problems: ' + problems.join(' | '));
+  R.push(`original: ${kb(buf.length)}, staged index.html: ${kb(Buffer.byteLength(template))}`);
+  R.push(`extracted blocks: ${blocks.length}, kept inline: ${kept.length}`);
   R.push('');
-  R.push('## Extracted blocks (document order)');
-  R.push('| file | kind | lines | size | functions | attrs |');
-  R.push('|---|---|---|---|---|---|');
-  for (const b of blocks) R.push(`| ${b.rel} | ${b.kind} | ${b.startLine}-${b.endLine} | ${kb(b.size)} | ${b.funcs} | ${b.attrs} |`);
+  if (dataMove) {
+    R.push('## Data moved out of the main script');
+    R.push(`- QURAN_OFFLINE_DATA: ${kb(dataMove.text.length)} -> ${dataMove.rel} (original line ${dataMove.line}, indent ${dataMove.indent})`);
+    R.push('  - context before: ' + dataMove.before);
+    R.push('  - context after: ' + dataMove.after);
+  }
+  for (const n of notes) R.push('- NOTE: ' + n);
   R.push('');
-  R.push('## Blocks kept inline (not extracted)');
-  for (const k of kept) R.push(`- line ${k.line}: ${k.kind}, ${kb(k.size)}, reason: ${k.why}${k.attrs ? ', attrs: ' + k.attrs : ''}`);
+  R.push('## Extracted (document order)');
+  R.push('| file | lines in index.html | size | id | refs to id |');
+  R.push('|---|---|---|---|---|');
+  for (const b of blocks) R.push(`| ${b.rel} | ${b.startLine}-${b.endLine} | ${kb(b.size)} | ${b.id} | ${b.info ? b.info.refs : ''} |`);
   R.push('');
-
-  const allLines = html.split('\n');
-  const big = [];
-  allLines.forEach((l, i) => { if (l.length > 100000) big.push({ line: i + 1, len: l.length, head: l.slice(0, 100).replace(/\s+/g, ' ') }); });
-  big.sort((a, b) => b.len - a.len);
-  R.push('## Very long lines (> 100 KB), likely embedded data');
-  for (const b of big.slice(0, 15)) R.push(`- line ${b.line}: ${kb(b.len)} starts with: ${b.head}`);
+  R.push('## Kept inline');
+  for (const k of kept) {
+    R.push(`- line ${k.line}: ${k.kind} ${kb(k.size)} ${k.id ? 'id=' + k.id : ''} -> ${k.why}${k.info ? ' (refs: ' + k.info.refs + ')' : ''}`);
+    if (k.info && k.info.reads) for (const s of k.info.samples) R.push('    - ' + s);
+  }
   R.push('');
-
-  const uris = [];
-  const reUri = /data:([a-z]+\/[a-z0-9.+-]+);base64,[A-Za-z0-9+\/=]{2000,}/gi;
-  let u;
-  while ((u = reUri.exec(html))) uris.push({ mime: u[1], size: u[0].length, line: lineAt(u.index) });
-  const byMime = {};
-  for (const x of uris) { byMime[x.mime] = byMime[x.mime] || { n: 0, size: 0 }; byMime[x.mime].n++; byMime[x.mime].size += x.size; }
-  R.push('## Embedded base64 data (> 2 KB each)');
-  for (const [mime, v] of Object.entries(byMime)) R.push(`- ${mime}: ${v.n} items, ${kb(v.size)} total`);
-  uris.sort((a, b) => b.size - a.size);
-  for (const x of uris.slice(0, 10)) R.push(`  - line ${x.line}: ${x.mime}, ${kb(x.size)}`);
+  R.push('## Sample references for extracted blocks that have an id');
+  for (const b of blocks) if (b.info && b.info.refs) { R.push(`- ${b.id} (${b.info.refs}):`); for (const s of b.info.samples) R.push('    - ' + s); }
   R.push('');
 
-  R.push('## Section/page/tab/view/screen ids (line)');
-  const reId = /\bid=["']((?:section|page|tab|view|screen)-[^"']+)["']/g;
-  let c = 0, s;
-  while ((s = reId.exec(html)) && c < 200) { R.push(`- ${s[1]} (line ${lineAt(s.index)})`); c++; }
-  R.push('');
+  const counts = {};
+  const reFn = /^[ \t]*(?:async\s+)?function\s+([\w$]+)\s*\(/gm;
+  let f;
+  while ((f = reFn.exec(html))) counts[f[1]] = (counts[f[1]] || 0) + 1;
+  const dups = Object.entries(counts).filter(([, n]) => n > 1).sort((a, b) => b[1] - a[1]);
+  R.push(`## Function names declared more than once in index.html (cleanup phase input): ${dups.length}`);
+  for (const [n, c] of dups.slice(0, 80)) R.push(`- ${n}: ${c}`);
+  fs.writeFileSync(`${OUT}/report-1b.md`, R.join('\n') + '\n');
 
-  const count = (r) => (html.match(r) || []).length;
-  R.push('## Misc counts');
-  R.push(`- id attributes: ${count(/\bid=["']/g)}`);
-  R.push(`- onclick/onchange/oninput handlers: ${count(/\bon(?:click|change|input)=/g)}`);
-  R.push(`- inline style="" attributes: ${count(/\sstyle="/g)}`);
-  R.push(`- emoji characters: ${count(/\p{Extended_Pictographic}/gu)}`);
-  fs.writeFileSync(`${OUT}/report.md`, R.join('\n') + '\n');
-
-  if (!same) throw new Error('verification failed, see ' + OUT + '/report.md');
+  if (!same) throw new Error('verification failed, see ' + OUT + '/report-1b.md');
 }
 
 try {
