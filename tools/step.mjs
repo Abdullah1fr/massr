@@ -1,150 +1,121 @@
-// Cuts the HTML of index.html into per-feature files and replaces them with include markers.
-// index.html then becomes a generated file: node tools/build.mjs rebuilds it from src/index.template.html.
-// Safety: nothing is written unless the rebuilt file equals the current index.html byte for byte.
+// Splits the two big CSS files per feature and moves the small ones next to their page.
+// Order is preserved (same cascade). Nothing is written unless the pieces glue back to the originals
+// and every piece is valid CSS on its own. index.html is rebuilt from src/index.template.html.
 import fs from 'node:fs';
 import path from 'node:path';
+import crypto from 'node:crypto';
 import { execSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 
 const OUT = '_refactor';
-const TEMPLATE = 'src/index.template.html';
+const DIR = 'legacy/css/';
 
-// [first element id, last element id (same parent, later sibling or the same), target file]
-const SPECS = [
-  ['topHeaderBar', 'globalSearchWrap', 'core/shell/header.html'],
-  ['section-tasks', 'section-tasks', 'pages/tasks/tasks.html'],
-  ['section-timer', 'section-timer', 'pages/timer/timer.html'],
-  ['section-notes', 'section-notes', 'pages/notes/notes.html'],
-  ['section-analytics', 'section-analytics', 'pages/reports/reports.html'],
-  ['section-quran', 'quranTajweedExplainOverlay', 'pages/more/quran/quran.html'],
-  ['section-more', 'section-more', 'pages/more/more.html'],
-  ['section-taskTable', 'taskTableCellMenu', 'pages/more/task-table/task-table.html'],
-  ['section-weekgrid', 'section-weekgrid', 'pages/tasks/week-calendar/week-calendar.html'],
-  ['section-exports', 'section-exports', 'pages/more/exports/exports.html'],
-  ['section-alarms', 'section-alarms', 'pages/alarms/alarms.html'],
-  ['section-matrix', 'section-matrix', 'pages/more/matrix/matrix.html'],
-  ['section-ai-assistant', 'aiAttachSheetOverlay', 'pages/more/ai-coach/ai-coach.html'],
-  ['quranPlayerBar', 'quranPlayerBar', 'pages/more/quran/player-bar.html'],
-  ['bottomNav', 'bottomNav', 'core/shell/bottom-nav.html'],
-  ['webSplashScreen', 'webSplashScreen', 'core/splash/splash.html'],
-  ['appLockScreen', 'appLockScreen', 'pages/more/app-lock/app-lock.html'],
-  ['quranPlayerSheetBackdrop', 'quranTafsirViewModal', 'pages/more/quran/sheets.html'],
-  ['settingsModal', 'settingsModal', 'pages/more/settings/settings.html'],
-  ['newTaskTableModal', 'newTaskTableModal', 'pages/more/task-table/new-table-modal.html'],
-  ['dayDetailModal', 'dayDetailModal', 'pages/reports/day-detail/day-detail.html'],
-  ['postponeModal', 'postponedTasksModal', 'pages/tasks/postpone/postpone.html'],
-  ['dayPlannerModal', 'dayPlannerModal', 'pages/tasks/day-planner/day-planner.html'],
-  ['smartPriorityModal', 'smartPriorityModal', 'pages/tasks/smart-priority/smart-priority.html'],
-  ['reminderAlertModal', 'reminderChoiceModal', 'pages/tasks/reminders/reminders.html'],
-  ['alarmEditModal', 'alarmRingingModal', 'pages/alarms/alarm-modals/alarm-modals.html'],
-  ['dailyGoalModal', 'dailyGoalModal', 'pages/reports/daily-goal/daily-goal.html'],
-  ['recoveryCodeModal', 'forgotPasswordModal', 'pages/more/account/password-recovery.html'],
-  ['customRepeatModal', 'customRepeatModal', 'pages/tasks/repeat-picker/repeat-picker.html'],
-  ['aiNameGateModal', 'aiNameGateModal', 'pages/more/ai-coach/name-gate/name-gate.html'],
-  ['templateNameModal', 'templateNameModal', 'pages/tasks/templates/templates.html'],
-  ['categoryModal', 'taskRepeatPickerModal', 'pages/tasks/pickers/pickers.html'],
-  ['timerModal', 'timerModal', 'pages/timer/timer-modal/timer-modal.html'],
-  ['mostImportantModal', 'mostImportantModal', 'pages/tasks/most-important/most-important.html'],
-  ['pdfExportModal', 'multiExportModal', 'pages/notes/pdf-export/pdf-export.html'],
-  ['pdfSizeModal', 'pdfSizeModal', 'core/pdf/pdf-size.html'],
-  ['syncModal', 'syncModal', 'pages/more/device-sync/device-sync.html'],
-  ['dlModal', 'dlModal', 'core/downloads/downloads.html'],
-  ['imageMarkupModal', 'imageMarkupModal', 'pages/more/ai-coach/image-viewer/image-viewer.html'],
-  ['pdfViewerModal', 'imagesToPdfPickInput', 'core/pdf/pdf-viewer.html'],
-  ['addImageToNoteModal', 'addImageToNoteModal', 'pages/more/ai-coach/image-viewer/add-to-note.html'],
-  ['gdriveBackupModal', 'gdriveBackupModal', 'pages/more/backup/google-drive/google-drive.html'],
-];
+// source file -> [[first line of the piece, target file], ...]  (a piece runs until the next cut)
+const PLAN = {
+  '002-style-inline.css': [
+    [1, 'core/styles/base.css'],
+    [863, 'pages/more/ai-coach/chat/chat.css'],
+    [1591, 'pages/tasks/smart-priority/smart-priority.css'],
+    [2069, 'pages/tasks/pickers/pickers.css'],
+    [2414, 'pages/notes/audio/audio.css'],
+    [2510, 'pages/notes/image-editor/image-editor.css'],
+  ],
+  '003-style-inline.css': [[1, 'core/splash/splash.css']],
+  '004-style-inline.css': [[1, 'pages/reports/reports.css']],
+  '005-style-inline.css': [[1, 'pages/reports/tabs/tabs.css']],
+  '006-style-inline.css': [
+    [1, 'pages/more/settings/settings.css'],
+    [208, 'pages/more/quran/assets/quran-vars.css'],
+    [245, 'pages/more/quran/quran.css'],
+    [616, 'pages/more/quran/tasmee/tasmee.css'],
+    [664, 'pages/more/quran/panels.css'],
+  ],
+};
 
-const BUILD = `// Builds index.html from src/index.template.html by replacing each <!--@include path--> marker with that file.
-// Run: node tools/build.mjs   (index.html is a GENERATED file: edit the files under pages/ and core/ instead)
-import fs from 'node:fs';
-const tpl = fs.readFileSync('src/index.template.html', 'utf8');
-const out = tpl.replace(/<!--@include (.+?)-->/g, (m, p) => fs.readFileSync(p.trim(), 'utf8'));
-fs.writeFileSync('index.html', out);
-console.log('index.html built:', out.length, 'bytes');
-`;
+const sha8 = (s) => crypto.createHash('sha256').update(s).digest('hex').slice(0, 8);
+const kb = (n) => (n / 1024).toFixed(1);
+const clean = (t) => t.replace(/[=\-\u2500\u2501#*~]{3,}/g, ' ').replace(/\s+/g, ' ').trim();
 
 function main() {
-  if (fs.existsSync(TEMPLATE)) { console.log('already applied, nothing to do'); return; }
-  execSync('npm install --prefix /tmp/tools --no-audit --no-fund parse5@7.2.1', { stdio: 'inherit' });
-  const parse5 = createRequire('/tmp/tools/')('parse5');
-  const html = fs.readFileSync('index.html', 'utf8');
-  if (html.includes('<!--@include')) throw new Error('index.html already contains include markers');
-  const doc = parse5.parse(html, { sourceCodeLocationInfo: true });
+  if (fs.existsSync('core/splash/splash.css')) { console.log('already applied, nothing to do'); return; }
+  execSync('npm install --prefix /tmp/tools --no-audit --no-fund postcss@8.4.49', { stdio: 'inherit' });
+  const postcss = createRequire('/tmp/tools/')('postcss');
 
-  const byId = new Map(); const dups = [];
-  (function walk(n, parent) {
-    if (n.tagName) {
-      const id = ((n.attrs || []).find((a) => a.name === 'id') || {}).value;
-      if (id) { if (byId.has(id)) dups.push(id); else byId.set(id, { node: n, parent }); }
+  let tpl = fs.readFileSync('src/index.template.html', 'utf8');
+  let sw = fs.readFileSync('sw.js', 'utf8');
+  const m = /const APP_CODE = (\[[\s\S]*?\]);/.exec(sw);
+  if (!m) throw new Error('APP_CODE not found in sw.js');
+  const arr = JSON.parse(m[1]);
+
+  const written = [];
+  const toWrite = [];
+  for (const [name, cuts] of Object.entries(PLAN)) {
+    const src = fs.readFileSync(DIR + name, 'utf8');
+    const nodes = postcss.parse(src).nodes;
+    const pieces = [];
+    cuts.forEach(([line, file], k) => {
+      if (k === 0) { pieces.push({ file, offset: 0 }); return; }
+      let i = nodes.findIndex((n) => n.source.start.line === line);
+      if (i === -1) throw new Error(`${name}: no top-level node starts at line ${line} (${file})`);
+      while (i > 0 && nodes[i - 1].type === 'comment') i--;
+      pieces.push({ file, offset: nodes[i].source.start.offset });
+    });
+    for (let k = 1; k < pieces.length; k++) if (pieces[k].offset <= pieces[k - 1].offset) throw new Error(`${name}: cuts out of order at ${pieces[k].file}`);
+    pieces.forEach((p, k) => { p.end = k + 1 < pieces.length ? pieces[k + 1].offset : src.length; p.body = src.slice(p.offset, p.end); });
+    if (pieces.map((p) => p.body).join('') !== src) throw new Error(`${name}: pieces do not rebuild the original`);
+    for (const p of pieces) {
+      try { postcss.parse(p.body); } catch (e) { throw new Error(`${name}: piece ${p.file} is not valid CSS: ${e.message}`); }
+      const first = postcss.parse(p.body).nodes[0];
+      p.title = first && first.type === 'comment' ? clean(first.text).slice(0, 90) : '';
     }
-    for (const c of n.childNodes || []) walk(c, n);
-  })(doc, null);
-
-  const isWs = (n) => n.nodeName === '#text' && /^\s*$/.test(n.value);
-  const ranges = [];
-  for (const [first, last, file] of SPECS) {
-    const a = byId.get(first), b = byId.get(last);
-    if (!a || !b) throw new Error(`id not found: ${!a ? first : last}`);
-    if (dups.includes(first) || dups.includes(last)) throw new Error(`duplicate id: ${first} / ${last}`);
-    if (a.parent !== b.parent) throw new Error(`${first} and ${last} are not siblings`);
-    const sibs = a.parent.childNodes;
-    const i = sibs.indexOf(a.node), j = sibs.indexOf(b.node);
-    if (i > j) throw new Error(`${last} comes before ${first}`);
-    // absorb comments directly above the first element
-    let startNode = a.node;
-    for (let k = i - 1; k >= 0; k--) {
-      const s = sibs[k];
-      if (isWs(s)) continue;
-      if (s.nodeName === '#comment') { startNode = s; continue; }
-      break;
+    // template link tag for this source file
+    const re = new RegExp(`<link rel="stylesheet" href="legacy/css/${name.replace(/\./g, '\\.')}\\?v=[0-9a-f]{8}">`, 'g');
+    const hits = tpl.match(re) || [];
+    if (hits.length !== 1) throw new Error(`${name}: expected one <link> in the template, found ${hits.length}`);
+    const urls = [];
+    for (const p of pieces) {
+      const content = `/* ${p.file}${p.title ? ' — ' + p.title.replace(/\*\//g, '* /') : ''} */\n` + p.body;
+      p.url = `${p.file}?v=${sha8(content)}`;
+      toWrite.push({ file: p.file, content });
+      written.push({ file: p.file, size: content.length, title: p.title });
+      urls.push(p.url);
     }
-    let start = startNode.sourceCodeLocation.startOffset;
-    const ls = html.lastIndexOf('\n', start - 1) + 1;
-    if (/^[ \t]*$/.test(html.slice(ls, start))) start = ls;
-    const end = b.node.sourceCodeLocation.endOffset;
-    ranges.push({ first, last, file, start, end });
+    tpl = tpl.replace(re, () => urls.map((u) => `<link rel="stylesheet" href="${u}">`).join('\n'));
+    const at = arr.findIndex((x) => x.startsWith(DIR + name));
+    if (at === -1) throw new Error(`${name}: entry not found in APP_CODE`);
+    arr.splice(at, 1, ...urls);
   }
-  ranges.sort((x, y) => x.start - y.start);
-  for (let k = 1; k < ranges.length; k++) if (ranges[k].start < ranges[k - 1].end) throw new Error(`ranges overlap: ${ranges[k - 1].file} / ${ranges[k].file}`);
-  if (new Set(ranges.map((r) => r.file)).size !== ranges.length) throw new Error('duplicate target file');
+  const files = toWrite.map((w) => w.file);
+  if (new Set(files).size !== files.length) throw new Error('duplicate target file');
 
-  // template + include files
-  let tpl = '', last = 0;
-  const parts = [];
-  for (const r of ranges) {
-    tpl += html.slice(last, r.start) + `<!--@include ${r.file}-->`;
-    parts.push({ file: r.file, text: html.slice(r.start, r.end) });
-    last = r.end;
-  }
-  tpl += html.slice(last);
-
-  // verify: rebuild from the pieces equals the original
-  const rebuilt = tpl.replace(/<!--@include (.+?)-->/g, (m, p) => parts.find((x) => x.file === p.trim()).text);
-  if (rebuilt !== html) throw new Error('rebuild does not equal the original index.html');
-
-  for (const p of parts) { fs.mkdirSync(path.dirname(p.file), { recursive: true }); fs.writeFileSync(p.file, p.text); }
-  fs.mkdirSync('src', { recursive: true });
-  fs.writeFileSync(TEMPLATE, tpl);
-  fs.writeFileSync('tools/build.mjs', BUILD);
+  // everything verified: write
+  for (const w of toWrite) { fs.mkdirSync(path.dirname(w.file), { recursive: true }); fs.writeFileSync(w.file, w.content); }
+  for (const name of Object.keys(PLAN)) fs.rmSync(DIR + name);
+  fs.writeFileSync('src/index.template.html', tpl);
   execSync('node tools/build.mjs', { stdio: 'inherit' });
-  if (fs.readFileSync('index.html', 'utf8') !== html) throw new Error('build output differs from the original index.html');
+  const built = fs.readFileSync('index.html', 'utf8');
+  if (/legacy\/css\/00[2-6]-/.test(built)) throw new Error('old css links still present in index.html');
 
-  // project map
-  let map = fs.existsSync('PROJECT_MAP.md') ? fs.readFileSync('PROJECT_MAP.md', 'utf8') : '';
-  map += '\n## ملفات HTML\n\nملف index.html بقى بيتبني تلقائيًا من src/index.template.html + ملفات HTML دي (بسكربت tools/build.mjs). عدّل في الملفات دي مش في index.html، وبعدين شغّل: node tools/build.mjs\n\n| الملف | الحجم (KB) |\n|---|---|\n';
-  for (const p of parts) map += `| ${p.file} | ${(p.text.length / 1024).toFixed(1)} |\n`;
+  sw = sw.replace(m[0], () => 'const APP_CODE = ' + JSON.stringify(arr, null, 1) + ';');
+  const v = /const VERSION = 'v(\d+)';/.exec(sw);
+  sw = sw.replace(v[0], () => `const VERSION = 'v${Number(v[1]) + 1}';`);
+  fs.writeFileSync('sw.js', sw);
+
+  let map = fs.readFileSync('PROJECT_MAP.md', 'utf8');
+  map += '\n## ملفات CSS\n\nبتتحمّل بنفس الترتيب الأصلي (ترتيب الـ CSS مهم، فسيبه زي ما هو في index.html).\n\n| الملف | الحجم (KB) | بيعمل إيه |\n|---|---|---|\n';
+  for (const w of written) map += `| ${w.file} | ${kb(w.size)} | ${w.title} |\n`;
+  map += '\nملفات legacy/css/ الباقية دي ترقيعات وبيانات مضمّنة (خطوط وصور) هتتدمج أو تتنقل في مرحلة التنظيف.\n';
   fs.writeFileSync('PROJECT_MAP.md', map);
   fs.mkdirSync(OUT, { recursive: true });
-  fs.writeFileSync(`${OUT}/html-split-report.md`, `html pieces: ${parts.length}\ntemplate: ${(tpl.length / 1024).toFixed(1)} KB (was ${(html.length / 1024).toFixed(1)} KB)\nverified: rebuilt index.html == original, byte for byte\n` + parts.map((p) => `- ${p.file} ${(p.text.length / 1024).toFixed(1)} KB`).join('\n') + '\n');
-  console.log('html split into', parts.length, 'files');
+  fs.writeFileSync(`${OUT}/css-split-report.md`, 'verified: pieces rebuild the original CSS files, each piece parses on its own\n' + written.map((w) => `- ${w.file} ${kb(w.size)} KB ${w.title}`).join('\n') + '\n');
+  console.log('css split into', written.length, 'files');
 }
 
 try {
   main();
 } catch (e) {
   fs.mkdirSync(OUT, { recursive: true });
-  fs.writeFileSync(`${OUT}/error-html-split.txt`, String((e && e.stack) || e) + '\n');
+  fs.writeFileSync(`${OUT}/error-css-split.txt`, String((e && e.stack) || e) + '\n');
   console.error(e);
   process.exit(1);
 }
