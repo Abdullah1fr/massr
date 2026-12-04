@@ -1,18 +1,33 @@
-// Applies the verified staging output (_refactor/stage) onto the real files of THIS branch.
-// Safe to run twice: it does nothing if the split is already applied.
+// Read-only investigation: where is the splash screen and the "onb-new" class used?
+// Writes _refactor/grep.txt (no app file is modified).
 import fs from 'node:fs';
+import path from 'node:path';
 
-const report = fs.readFileSync('_refactor/report-1b.md', 'utf8');
-if (!/VERIFY[^\n]*: OK/.test(report)) throw new Error('report-1b.md does not say VERIFY OK; refusing to apply');
+const PATTERNS = ['onb-new', 'webSplashScreen', 'ws_seen', 'web-splash-hidden'];
+const files = ['index.html', 'onboarding.js', 'appctl.js', 'social.js', 'universalsearch.js', 'sw.js'];
+(function walk(dir) {
+  if (!fs.existsSync(dir)) return;
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    const p = path.join(dir, e.name);
+    if (e.isDirectory()) walk(p); else files.push(p);
+  }
+})('legacy');
 
-const cur = fs.readFileSync('index.html', 'utf8');
-if (cur.includes('legacy/css/002-')) {
-  console.log('already applied, nothing to do');
-  process.exit(0);
+const out = [];
+for (const f of files) {
+  if (!fs.existsSync(f)) continue;
+  const lines = fs.readFileSync(f, 'utf8').split('\n');
+  for (const pat of PATTERNS) {
+    let n = 0;
+    lines.forEach((l, i) => {
+      let from = 0, idx;
+      while ((idx = l.indexOf(pat, from)) !== -1 && n < 25) {
+        out.push(`${f}:${i + 1} [${pat}] ${l.slice(Math.max(0, idx - 90), idx + 160).replace(/\s+/g, ' ')}`);
+        from = idx + pat.length; n++;
+      }
+    });
+  }
 }
-
-fs.copyFileSync('_refactor/stage/index.html', 'index.html');
-fs.copyFileSync('_refactor/stage/sw.js', 'sw.js');
-fs.cpSync('_refactor/stage/legacy', 'legacy', { recursive: true });
-fs.rmSync('_refactor/stage', { recursive: true, force: true });
-console.log('applied: index.html, sw.js and legacy/ updated');
+fs.mkdirSync('_refactor', { recursive: true });
+fs.writeFileSync('_refactor/grep.txt', out.join('\n') + '\n');
+console.log('matches:', out.length);
