@@ -24,3 +24,15 @@ html.dev-desktop .quran-list-tab{ font-size:.95rem; padding:12px 6px; }
   html.dev-desktop .qfab-menu{ left:76px; }
   html.dev-desktop .qfab-pill{ left:78px; }
 }
+
+/* qtbar-desktop-fix */
+/* شريط التسميع العايم: في وضع الكمبيوتر كان لازق يمين الشاشة (direction:rtl بيتجاهل left) فيدخل تحت شريط الصفحات الجانبي. هنا بيتحط جنب الزرار السداسي زي qfab-pill */
+html.dev-desktop .qtbar{
+  --qtb-left:calc(max(18px, calc((100vw - var(--rail-w) - 1200px) / 2 - 10px)) + 64px);
+  left:var(--qtb-left); right:auto;
+  width:max(260px, min(440px, calc(100vw - var(--rail-w) - var(--qtb-left) - 18px)));
+  max-width:none;
+}
+@media (max-width:760px){
+  html.dev-desktop .qtbar{ --qtb-left:78px; }
+}
