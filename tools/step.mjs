@@ -1,5 +1,5 @@
-// Read-only analysis of the main app script (legacy/js/017-script-inline.js).
-// Writes _refactor/report-main-script.md and _refactor/main-statements.tsv. No app file is modified.
+// Read-only: cuts the main script into sections at its own banner comments (order preserved)
+// and writes _refactor/chunks.md (human table) + _refactor/chunks.json (offsets for the later split).
 import fs from 'node:fs';
 import { execSync } from 'node:child_process';
 import { createRequire } from 'node:module';
@@ -8,7 +8,6 @@ const OUT = '_refactor';
 fs.mkdirSync(OUT, { recursive: true });
 
 function main() {
-  // acorn goes to /tmp so nothing is added to the repo
   execSync('npm install --prefix /tmp/acorn --no-audit --no-fund acorn@8.14.0', { stdio: 'inherit' });
   const acorn = createRequire('/tmp/acorn/')('acorn');
 
@@ -17,74 +16,92 @@ function main() {
   const comments = [];
   const ast = acorn.parse(src, {
     ecmaVersion: 'latest', sourceType: 'script', locations: true, allowReturnOutsideFunction: true,
-    onComment: (block, text, start, end, sl) => { if (/[=\-\u2500\u2501#*~]{4,}/.test(text)) comments.push({ line: sl.line, text: text.trim().replace(/\s+/g, ' ').slice(0, 110) }); },
+    onComment: (block, text, start, end, sl) => comments.push({ start, end, line: sl.line, text }),
   });
-
-  const kb = (n) => (n / 1024).toFixed(1) + ' KB';
-  const rows = [];
-  const types = {};
-  const declNames = (n) => {
+  const BANNER = /[=\-\u2500\u2501#*~]{4,}/;
+  const kb = (n) => (n / 1024).toFixed(1);
+  const names = (n) => {
     if (n.type === 'FunctionDeclaration' || n.type === 'ClassDeclaration') return [n.id.name];
-    if (n.type === 'VariableDeclaration') return n.declarations.flatMap((d) => (d.id.type === 'Identifier' ? [d.id.name] : [d.id.type]));
+    if (n.type === 'VariableDeclaration') return n.declarations.flatMap((d) => (d.id.type === 'Identifier' ? [d.id.name] : []));
     return [];
   };
-  const snippet = (n) => src.slice(n.start, Math.min(n.end, n.start + 90)).replace(/\s+/g, ' ');
-  let directive = '';
-  for (const n of ast.body) {
-    const names = declNames(n);
-    const kind = n.type === 'ExpressionStatement' && n.directive ? 'Directive' : n.type;
-    if (kind === 'Directive') directive = n.directive;
-    types[kind] = (types[kind] || 0) + 1;
-    rows.push({ kind, names, size: n.end - n.start, l1: n.loc.start.line, l2: n.loc.end.line, snip: names.length ? names.join(',').slice(0, 80) : snippet(n) });
-  }
-  fs.writeFileSync(`${OUT}/main-statements.tsv`, ['lines\tsize\tkind\tname_or_start'].concat(rows.map((r) => `${r.l1}-${r.l2}\t${r.size}\t${r.kind}\t${r.snip}`)).join('\n') + '\n');
+  const stmts = ast.body.map((n) => ({ start: n.start, end: n.end, sl: n.loc.start.line, el: n.loc.end.line, size: n.end - n.start, names: names(n), kind: n.type }));
 
-  // group by name prefix (first camelCase word)
-  const pref = (name) => { const m = /^[a-z]+|^[A-Z][a-z]+|^[A-Z]+(?![a-z])/.exec(name.replace(/^[_$]+/, '')); return (m ? m[0] : name).toLowerCase(); };
-  const groups = new Map();
-  for (const r of rows) for (const nm of r.names) {
-    if (!/^[A-Za-z_$]/.test(nm)) continue;
-    const p = pref(nm);
-    const g = groups.get(p) || { n: 0, bytes: 0, l1: 1e9, l2: 0, runs: 0, last: -9, sample: [] };
-    g.n++; g.bytes += r.size / r.names.length; g.l1 = Math.min(g.l1, r.l1); g.l2 = Math.max(g.l2, r.l2);
-    if (r.l1 - g.last > 120) g.runs++;
-    g.last = r.l2;
-    if (g.sample.length < 4) g.sample.push(nm);
-    groups.set(p, g);
+  // top-level comments only, assigned to the gap before the next statement
+  const gaps = new Map();
+  let j = 0;
+  for (const c of comments) {
+    while (j < stmts.length && stmts[j].end <= c.start) j++;
+    if (j < stmts.length && stmts[j].start <= c.start) continue; // inside a statement
+    if (!gaps.has(j)) gaps.set(j, []);
+    gaps.get(j).push(c);
   }
-  const top = [...groups.entries()].sort((a, b) => b[1].bytes - a[1].bytes).slice(0, 60);
+
+  // chunk boundaries
+  let chunks = [];
+  const mk = (i, start, title) => ({ i0: i, i1: i, start, end: 0, title });
+  chunks.push(mk(0, 0, ''));
+  const clean = (c) => c.text.replace(/[=\-\u2500\u2501#*~]{3,}/g, ' ').replace(/\s+/g, ' ').trim();
+  for (const [i, cs] of [...gaps.entries()].sort((a, b) => a[0] - b[0])) {
+    if (!cs.some((c) => BANNER.test(c.text))) continue;
+    const title = cs.map(clean).filter(Boolean).join(' | ').slice(0, 140);
+    if (i === 0) { chunks[0].title = title; continue; }
+    chunks.push(mk(i, cs[0].start, title));
+  }
+  for (let k = 0; k < chunks.length; k++) {
+    chunks[k].i1 = (k + 1 < chunks.length ? chunks[k + 1].i0 : stmts.length) - 1;
+    chunks[k].end = k + 1 < chunks.length ? chunks[k + 1].start : src.length;
+  }
+  // merge tiny chunks (< 3 KB) into the previous one
+  const merged = [];
+  for (const c of chunks) {
+    const prev = merged[merged.length - 1];
+    if (prev && c.end - c.start < 3072) { prev.i1 = c.i1; prev.end = c.end; prev.merged = (prev.merged || 0) + 1; continue; }
+    merged.push(c);
+  }
+  chunks = merged;
+
+  const pref = (name) => { const m = /^[a-z]+|^[A-Z][a-z]+|^[A-Z]+(?![a-z])/.exec(name.replace(/^[_$]+/, '')); return (m ? m[0] : name).toLowerCase(); };
+  const lineOf = (off) => src.slice(0, off).split('\n').length;
+  const rows = [], json = [];
+  chunks.forEach((c, n) => {
+    const text = src.slice(c.start, c.end);
+    const ss = stmts.slice(c.i0, c.i1 + 1);
+    const pf = new Map();
+    let fns = 0, load = 0;
+    for (const s of ss) {
+      if (s.kind === 'FunctionDeclaration') fns++;
+      if (!s.names.length) load++;
+      for (const nm of s.names) pf.set(pref(nm), (pf.get(pref(nm)) || 0) + s.size / s.names.length);
+    }
+    const topPf = [...pf.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, v]) => `${k}`).join(',');
+    const ids = new Map();
+    for (const m of text.matchAll(/getElementById\(\s*['"]([\w-]+)['"]\s*\)/g)) ids.set(m[1], (ids.get(m[1]) || 0) + 1);
+    const topIds = [...ids.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k]) => k).join(',');
+    const first = ss.flatMap((s) => s.names).slice(0, 4).join(',');
+    const sl = lineOf(c.start), el = lineOf(c.end - 1);
+    const title = (c.title || '').slice(0, 70) + (c.merged ? ` (+${c.merged})` : '');
+    rows.push(`| ${n} | ${sl}-${el} | ${kb(c.end - c.start)} | ${fns}/${load} | ${title} | ${topPf} | ${topIds} | ${first} |`);
+    json.push({ n, start: c.start, end: c.end, sl, el, size: c.end - c.start, title: c.title || '' });
+  });
 
   const R = [];
-  R.push('# Main script analysis');
+  R.push('# Main script sections (cut at its own banners, original order)');
+  R.push(`chunks: ${chunks.length}; file ${kb(src.length)} KB`);
+  R.push('columns: #, lines, KB, functions/load-time statements, banner title, top name prefixes, most used element ids, first declared names');
   R.push('');
-  R.push(`file: ${FILE}, ${kb(src.length)}, ${src.split('\n').length} lines`);
-  R.push(`directive: ${directive || '(none)'}`);
-  R.push(`top-level statements: ${rows.length} -> ` + Object.entries(types).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k}:${v}`).join(', '));
-  R.push('');
-  R.push('## Top-level name groups (first camelCase word), by size');
-  R.push('| prefix | decls | size | first line | last line | scattered runs | samples |');
-  R.push('|---|---|---|---|---|---|---|');
-  for (const [p, g] of top) R.push(`| ${p} | ${g.n} | ${kb(g.bytes)} | ${g.l1} | ${g.l2} | ${g.runs} | ${g.sample.join(', ')} |`);
-  R.push('');
-  R.push('## Load-time statements bigger than 1.5 KB (run immediately, not just declarations)');
-  for (const r of rows) if (!r.names.length && r.kind !== 'Directive' && r.size > 1536) R.push(`- lines ${r.l1}-${r.l2} ${kb(r.size)} ${r.kind}: ${r.snip}`);
-  R.push('');
-  const small = rows.filter((r) => !r.names.length && r.kind !== 'Directive' && r.size <= 1536).length;
-  R.push(`(plus ${small} smaller load-time statements)`);
-  R.push('');
-  R.push('## Biggest single declarations');
-  for (const r of rows.filter((x) => x.names.length).sort((a, b) => b.size - a.size).slice(0, 40)) R.push(`- lines ${r.l1}-${r.l2} ${kb(r.size)} ${r.kind}: ${r.snip}`);
-  R.push('');
-  R.push(`## Comment banners (${comments.length})`);
-  for (const c of comments.slice(0, 400)) R.push(`- line ${c.line}: ${c.text}`);
-  fs.writeFileSync(`${OUT}/report-main-script.md`, R.join('\n') + '\n');
-  console.log('ok');
+  R.push('| # | lines | KB | fn/load | title | prefixes | ids | first names |');
+  R.push('|---|---|---|---|---|---|---|---|');
+  R.push(...rows);
+  fs.writeFileSync(`${OUT}/chunks.md`, R.join('\n') + '\n');
+  fs.writeFileSync(`${OUT}/chunks.json`, JSON.stringify(json));
+  console.log('chunks', chunks.length);
 }
 
 try {
   main();
 } catch (e) {
-  fs.writeFileSync(`${OUT}/error-main-script.txt`, String((e && e.stack) || e) + '\n');
+  fs.writeFileSync(`${OUT}/error-chunks.txt`, String((e && e.stack) || e) + '\n');
   console.error(e);
   process.exit(1);
 }
