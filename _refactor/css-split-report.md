@@ -1,0 +1,15 @@
+verified: pieces rebuild the original CSS files, each piece parses on its own
+- core/styles/base.css 26.3 KB 
+- pages/more/ai-coach/chat/chat.css 37.1 KB الشريط السفلي بتاع الكتابة: ثابت فوق الكيبورد على طول، مش تابع لسكرول أو ارتفاع الصفحة
+- pages/tasks/smart-priority/smart-priority.css 13.7 KB مودال أولوية واحدة (في نص الشاشة)
+- pages/tasks/pickers/pickers.css 9.4 KB قائمة الاختيارات جوه نافذة اختيار التصنيف/التكرار
+- pages/notes/audio/audio.css 5.8 KB شريط تقدّم الصوت (السماعة) وشريط مستوى الصوت (الفوليوم) الاتنين بيتلوّنوا من اليمين للشمال
+- pages/notes/image-editor/image-editor.css 9.6 KB لوحة تعديل الصورة داخل الملاحظات — منظمة في صفوف بعناوين واضحة بدل زحمة الأزرار
+- core/splash/splash.css 3.1 KB 
+- pages/reports/reports.css 6.0 KB 
+- pages/reports/tabs/tabs.css 12.2 KB 
+- pages/more/settings/settings.css 19.6 KB 
+- pages/more/quran/assets/quran-vars.css 188.9 KB قسم القرآن الكريم — تنسيقات CSS (مدمجة)
+- pages/more/quran/quran.css 30.9 KB الخلفية الخارجية بتتبع الوضع النهاري كمان (html مش جوه data-theme بتاع body)
+- pages/more/quran/tasmee/tasmee.css 5.9 KB التسميع
+- pages/more/quran/panels.css 62.8 KB نافذة التحميل والنتيجة

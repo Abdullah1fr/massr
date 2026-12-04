@@ -1,0 +1,347 @@
+/* pages/tasks/pickers/pickers.css — قائمة الاختيارات جوه نافذة اختيار التصنيف/التكرار */
+/* قائمة الاختيارات جوه نافذة اختيار التصنيف/التكرار */
+        .picker-modal-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            max-height: 320px;
+            overflow-y: auto;
+            margin-top: 4px;
+            text-align: right;
+        }
+
+        .picker-option {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--input-bg);
+            border: 1.5px solid var(--card-border);
+            border-radius: 10px;
+            padding: 10px 12px;
+            cursor: pointer;
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            transition: border-color 0.15s ease, background 0.15s ease;
+        }
+
+        .picker-option:active {
+            background: var(--accent-glow);
+        }
+
+        .picker-option.selected {
+            border-color: var(--accent);
+            background: var(--accent-glow);
+            color: var(--accent);
+        }
+
+        .picker-option-icon {
+            font-size: 1.1rem;
+            flex: 0 0 auto;
+        }
+
+        .picker-option-check {
+            margin-inline-start: auto;
+            color: var(--accent);
+            font-size: 0.85rem;
+            flex: 0 0 auto;
+            visibility: hidden;
+        }
+
+        .picker-option.selected .picker-option-check {
+            visibility: visible;
+        }
+
+        .picker-option-empty {
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 0.78rem;
+            padding: 16px 0;
+        }
+
+        /* ============================= */
+        /* تصنيفات المهام */
+        /* ============================= */
+        .chips-container {
+            display: flex;
+            gap: 5px;
+            overflow-x: auto;
+            padding-bottom: 6px;
+            margin-bottom: 10px;
+            scrollbar-width: none;
+        }
+
+        .chips-container::-webkit-scrollbar {
+            display: none;
+        }
+
+        .chip {
+            background: var(--input-bg);
+            border: 1px solid var(--card-border);
+            color: var(--text-secondary);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: 0.15s ease;
+        }
+
+        .chip.active {
+            background: var(--accent);
+            color: var(--btn-text);
+            border-color: var(--accent);
+            font-weight: 700;
+            box-shadow: var(--shadow-sm);
+        }
+
+        /* ============================= */
+        /* قائمة المهام */
+        /* ============================= */
+        .task-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-height: 380px;
+            overflow-y: auto;
+        }
+
+        .task-card {
+            background: var(--input-bg);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius-md) var(--radius-md) var(--radius-md) 3px;
+            padding: 11px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            transition: border-color 0.15s ease, transform 0.1s ease;
+        }
+
+        .task-card.completed {
+            opacity: 0.7;
+        }
+
+        .task-main {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            justify-content: space-between;
+            flex-wrap: wrap;
+        }
+
+        .task-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex: 1 1 100%;
+            min-width: 0;
+        }
+
+        .task-actions-row {
+            display: flex;
+            gap: 5px;
+            align-items: center;
+            flex: 1 1 100%;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+        }
+
+        .task-title {
+            font-size: 0.88rem;
+            font-weight: 600;
+            word-break: break-word;
+        }
+
+        .completed .task-title {
+            text-decoration: line-through;
+            color: var(--text-secondary);
+        }
+
+        .task-meta {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            flex-wrap: wrap;
+            margin-top: 3px;
+        }
+
+        .tag-badge {
+            padding: 2px 6px;
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.06);
+            font-size: 0.68rem;
+        }
+
+        /* ============================= */
+        /* تنسيقات مؤقت التركيز */
+        /* ============================= */
+        .timer-active-task {
+            font-size: 0.8rem;
+            background: var(--accent-glow);
+            color: var(--accent);
+            padding: 6px 10px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            text-align: center;
+            display: none;
+            font-weight: 600;
+        }
+
+        .pomo-modes {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .pomo-btn {
+            background: var(--input-bg);
+            border: 1px solid var(--card-border);
+            color: var(--text-secondary);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.15s ease;
+        }
+
+        .pomo-btn.active {
+            background: var(--accent);
+            color: var(--btn-text);
+            border-color: var(--accent);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .timer-inputs {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 10px;
+        }
+
+        .time-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .time-box label {
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            margin-bottom: 2px;
+        }
+
+        .time-box input,
+        .time-box select {
+            width: 52px;
+            padding: 6px;
+            border-radius: 8px;
+            border: 1px solid var(--accent);
+            background: var(--input-bg);
+            color: var(--accent);
+            font-size: 1.05rem;
+            font-weight: 700;
+            text-align: center;
+            outline: none;
+        }
+
+        /* منتقي وقت المنبه والتاريخ المخصص (بديل input[type=time]/[type=date] الأصلي بتاع
+           النظام) — صناديق أرقام عادية تقدر تكتب فيها مباشرة، مرسومة بالكامل بـ CSS التطبيق
+           (مش نافذة نظام منفصلة) فبتطلع بنفس اللون الغامق دايمًا ومفيش أي picker غريب بيفتح */
+        .alarm-time-picker {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .alarm-time-picker .time-sep {
+            color: var(--text-secondary);
+            font-weight: 700;
+            margin-top: 14px;
+        }
+
+        .timer-display {
+            font-size: 2.8rem;
+            font-weight: 800;
+            text-align: center;
+            background: linear-gradient(135deg, var(--text-primary), var(--accent) 160%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin: 8px 0;
+            letter-spacing: 2px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* ============================= */
+        /* صوت الخلفية */
+        /* ============================= */
+        .audio-custom-section {
+            margin-top: 14px;
+            padding: 12px;
+            background: var(--input-bg);
+            border-radius: 12px;
+            border: 1px solid var(--card-border);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .audio-custom-title {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+        }
+
+        .audio-btn-upload {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px dashed var(--accent);
+            color: var(--text-primary);
+            padding: 8px;
+            border-radius: 8px;
+            font-size: 0.78rem;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .audio-file-name {
+            font-size: 0.72rem;
+            color: var(--accent);
+            text-align: center;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .vol-control {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+
+        .audio-seek-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 2px;
+        }
+        .audio-time-label {
+            font-size: 0.66rem;
+            color: var(--text-secondary);
+            font-variant-numeric: tabular-nums;
+            min-width: 32px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+        

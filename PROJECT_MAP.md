@@ -127,3 +127,26 @@
 | core/pdf/pdf-viewer.html | 2.5 |
 | pages/more/ai-coach/image-viewer/add-to-note.html | 1.1 |
 | pages/more/backup/google-drive/google-drive.html | 3.4 |
+
+## ملفات CSS
+
+بتتحمّل بنفس الترتيب الأصلي (ترتيب الـ CSS مهم، فسيبه زي ما هو في index.html).
+
+| الملف | الحجم (KB) | بيعمل إيه |
+|---|---|---|
+| core/styles/base.css | 26.3 |  |
+| pages/more/ai-coach/chat/chat.css | 37.1 | الشريط السفلي بتاع الكتابة: ثابت فوق الكيبورد على طول، مش تابع لسكرول أو ارتفاع الصفحة |
+| pages/tasks/smart-priority/smart-priority.css | 13.7 | مودال أولوية واحدة (في نص الشاشة) |
+| pages/tasks/pickers/pickers.css | 9.4 | قائمة الاختيارات جوه نافذة اختيار التصنيف/التكرار |
+| pages/notes/audio/audio.css | 5.8 | شريط تقدّم الصوت (السماعة) وشريط مستوى الصوت (الفوليوم) الاتنين بيتلوّنوا من اليمين للشمال |
+| pages/notes/image-editor/image-editor.css | 9.6 | لوحة تعديل الصورة داخل الملاحظات — منظمة في صفوف بعناوين واضحة بدل زحمة الأزرار |
+| core/splash/splash.css | 3.1 |  |
+| pages/reports/reports.css | 6.0 |  |
+| pages/reports/tabs/tabs.css | 12.2 |  |
+| pages/more/settings/settings.css | 19.6 |  |
+| pages/more/quran/assets/quran-vars.css | 188.9 | قسم القرآن الكريم — تنسيقات CSS (مدمجة) |
+| pages/more/quran/quran.css | 30.9 | الخلفية الخارجية بتتبع الوضع النهاري كمان (html مش جوه data-theme بتاع body) |
+| pages/more/quran/tasmee/tasmee.css | 5.9 | التسميع |
+| pages/more/quran/panels.css | 62.8 | نافذة التحميل والنتيجة |
+
+ملفات legacy/css/ الباقية دي ترقيعات وبيانات مضمّنة (خطوط وصور) هتتدمج أو تتنقل في مرحلة التنظيف.

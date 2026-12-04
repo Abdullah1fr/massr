@@ -1,0 +1,98 @@
+/* pages/notes/audio/audio.css — شريط تقدّم الصوت (السماعة) وشريط مستوى الصوت (الفوليوم) الاتنين بيتلوّنوا من اليمين للشمال */
+/* شريط تقدّم الصوت (السماعة) وشريط مستوى الصوت (الفوليوم) الاتنين بيتلوّنوا من اليمين
+           للشمال (RTL) عشان يماشوا اتجاه الواجهة */
+        .audio-seek-row input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            flex: 1;
+            height: 4px;
+            border-radius: 3px;
+            direction: rtl;
+            --range-fill: 0%;
+            background: linear-gradient(to left, var(--accent) 0%, var(--accent) var(--range-fill), var(--card-border) var(--range-fill), var(--card-border) 100%);
+            outline: none;
+            cursor: pointer;
+        }
+        .vol-control input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            flex: 1;
+            height: 4px;
+            border-radius: 3px;
+            direction: rtl;
+            --range-fill: 0%;
+            background: linear-gradient(to left, var(--accent) 0%, var(--accent) var(--range-fill), var(--card-border) var(--range-fill), var(--card-border) 100%);
+            outline: none;
+            cursor: pointer;
+        }
+        .audio-seek-row input[type="range"]::-webkit-slider-thumb,
+        .vol-control input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 14px; height: 14px; border-radius: 50%;
+            background: var(--accent-gradient);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+            cursor: pointer;
+        }
+        .audio-seek-row input[type="range"]::-moz-range-thumb,
+        .vol-control input[type="range"]::-moz-range-thumb {
+            width: 14px; height: 14px; border-radius: 50%; border: none;
+            background: var(--accent-gradient);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+            cursor: pointer;
+        }
+        .audio-transport-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            margin-top: 2px;
+        }
+        .audio-transport-btn {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            color: var(--text-primary);
+            border-radius: 10px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 7px 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 3px;
+            transition: transform 0.12s ease;
+        }
+        .audio-transport-btn:active { transform: scale(0.93); }
+        .audio-transport-btn#audioPlayPauseBtn {
+            background: var(--accent-gradient);
+            color: var(--btn-text);
+            border: none;
+            font-size: 0.85rem;
+            width: 38px; height: 38px;
+            border-radius: 50%;
+            justify-content: center;
+            padding: 0;
+        }
+
+        /* ============================= */
+        /* تنسيقات الملاحظات (مختصرة) */
+        /* ============================= */
+        .notes-layout { display: flex; flex-direction: column; gap: 10px; }
+        .notes-sidebar { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+        .note-tab { background: var(--input-bg); border: 1px solid var(--card-border); color: var(--text-secondary); padding: 6px 12px; border-radius: 8px; font-size: 0.78rem; cursor: pointer; white-space: nowrap; display: flex; align-items: center; gap: 6px; }
+        .note-tab.active { background: var(--accent-glow); color: var(--accent); border-color: var(--accent); font-weight: 700; }
+        .note-editor-area { background: var(--input-bg); border: 1px solid var(--card-border); border-radius: var(--radius-md) var(--radius-md) var(--radius-md) 3px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+        .editor-toolbar { display: flex; flex-direction: column; gap: 8px; background: var(--card-bg); padding: 10px; border-radius: 12px; border: 1px solid var(--card-border); }
+        .editor-toolbar-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+        .editor-toolbar-label { font-size: 0.64rem; color: var(--text-secondary); font-weight: 700; white-space: nowrap; display: flex; align-items: center; gap: 3px; margin-inline-end: 2px; opacity: 0.85; }
+        .editor-tool-btn { background: var(--input-bg); border: 1px solid var(--card-border); color: var(--text-primary); padding: 5px 9px; border-radius: 7px; font-size: 0.75rem; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; transition: transform 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease; }
+        .editor-tool-btn:hover { border-color: var(--accent); transform: translateY(-1px); box-shadow: 0 2px 8px rgba(0,0,0,0.18); }
+        .editor-tool-btn:active { transform: translateY(0); box-shadow: none; }
+        .editor-toolbar-pdf-group { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; background: var(--accent-glow); border: 1px solid var(--accent); border-radius: 9px; padding: 6px 8px; }
+        .editor-toolbar-pdf-group .editor-tool-btn { background: var(--card-bg); }
+        .editor-toolbar-divider { width: 1px; height: 20px; background: var(--card-border); margin: 0 2px; flex-shrink: 0; }
+        .note-editable-box { width: 100%; min-height: 250px; max-height: 400px; overflow-y: auto; border: none; background: transparent; color: var(--text-primary); font-size: 0.95rem; line-height: 1.6; outline: none; text-align: right; }
+        .note-editable-box img { max-width: 100%; height: auto; border-radius: 8px; margin: 6px 0; display: block; cursor: pointer; transition: outline 0.15s; }
+        .note-editable-box img.selected-note-img { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+        

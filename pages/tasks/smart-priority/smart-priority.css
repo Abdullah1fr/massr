@@ -1,0 +1,480 @@
+/* pages/tasks/smart-priority/smart-priority.css — مودال أولوية واحدة (في نص الشاشة) */
+/* ---- مودال أولوية واحدة (في نص الشاشة) ---- */
+        .smart-priority-modal-content {
+            max-width: 400px;
+            text-align: right;
+            animation: smartModalPopIn 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .modal.closing .smart-priority-modal-content {
+            animation: smartModalPopOut 0.18s ease forwards;
+        }
+
+        @keyframes smartModalPopIn {
+            from { opacity: 0; transform: scale(0.86) translateY(8px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        @keyframes smartModalPopOut {
+            from { opacity: 1; transform: scale(1) translateY(0); }
+            to { opacity: 0; transform: scale(0.9) translateY(6px); }
+        }
+
+        .smart-priority-modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+
+        .smart-priority-modal-header h3 { margin: 0; }
+
+        .smart-priority-add-btn, .smart-priority-close-btn {
+            background: var(--input-bg);
+            border: 1px solid var(--card-border);
+            color: var(--text-primary);
+            width: 32px; height: 32px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 0.9rem;
+            display: flex; align-items: center; justify-content: center;
+        }
+
+        .smart-priority-add-btn { color: var(--accent); border-color: var(--accent); }
+
+        .smart-priority-modal-hint {
+            font-size: 0.64rem;
+            color: var(--text-secondary);
+            margin-bottom: 10px;
+        }
+
+        .smart-modal-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-height: 60vh;
+            overflow-y: auto;
+        }
+
+        .smart-modal-task-row {
+            background: var(--input-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 10px;
+            padding: 9px 10px;
+            transition: box-shadow 0.15s ease;
+        }
+
+        .smart-modal-task-row.dragging {
+            box-shadow: 0 10px 24px rgba(0,0,0,0.35);
+            opacity: 0.85;
+        }
+
+        .smart-modal-task-main {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+        }
+
+        .smart-drag-handle {
+            cursor: grab;
+            color: var(--text-secondary);
+            font-size: 1rem;
+            padding: 2px 4px;
+            touch-action: none;
+            user-select: none;
+            line-height: 1.5;
+        }
+
+        .smart-modal-task-info { flex: 1; min-width: 0; cursor: pointer; }
+
+        .smart-modal-task-title {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 3px;
+        }
+
+        .smart-modal-task-meta {
+            font-size: 0.64rem;
+            color: var(--text-secondary);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px 10px;
+        }
+
+        .smart-task-ai-reason {
+            font-size: 0.66rem;
+            color: var(--accent);
+            margin-top: 4px;
+            line-height: 1.4;
+        }
+
+        .smart-modal-task-actions {
+            display: flex;
+            gap: 6px;
+            margin-top: 8px;
+            flex-wrap: wrap;
+        }
+
+        .smart-modal-action-btn {
+            flex: 1;
+            background: none;
+            border: 1px solid var(--card-border);
+            color: var(--text-primary);
+            border-radius: 8px;
+            padding: 6px 8px;
+            font-size: 0.66rem;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .smart-modal-action-danger {
+            color: var(--danger);
+            border-color: rgba(239,68,68,0.3);
+        }
+
+        .smart-modal-priority-picker {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 8px;
+        }
+
+        .smart-modal-priority-picker button {
+            background: none;
+            border: 1px dashed var(--chip-color, var(--accent));
+            color: var(--chip-color, var(--accent));
+            border-radius: 20px;
+            padding: 5px 10px;
+            font-size: 0.64rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .smart-ai-suggest-chip {
+            display: block;
+            width: 100%;
+            margin-top: 8px;
+            padding: 6px 10px;
+            border-radius: 10px;
+            border: 1px dashed var(--accent);
+            background: var(--accent-glow);
+            color: var(--accent);
+            font-size: 0.66rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .smart-group-empty {
+            font-size: 0.68rem;
+            color: var(--text-secondary);
+            text-align: center;
+            padding: 14px 4px 16px;
+        }
+
+
+        .template-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            background: var(--input-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 10px;
+            padding: 8px 10px;
+            gap: 8px;
+        }
+
+        .now-clock-display {
+            background: var(--input-bg);
+            color: var(--text-secondary);
+            border: 1px solid var(--card-border);
+            padding: 10px 12px;
+            border-radius: var(--radius-sm);
+            font-size: 0.78rem;
+            flex: 1;
+            text-align: center;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* ============================= */
+        /* التقويم الأسبوعي (منظر عمودي: سبت، حد، اثنين...) */
+        /* ============================= */
+        .week-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+
+        .week-day-card {
+            position: relative;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius-md) var(--radius-md) var(--radius-md) 4px;
+            padding: 10px 6px 8px;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 5px;
+            min-height: 132px;
+        }
+
+        .week-day-card.is-today {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 1px var(--accent), var(--shadow-sm);
+            background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 12%, var(--card-bg)), var(--card-bg) 60%);
+        }
+
+        .week-day-card.has-plan::after {
+            content: '';
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--accent);
+            box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 25%, transparent);
+        }
+
+        .week-day-card.is-past {
+            opacity: 0.5;
+            filter: grayscale(0.4);
+        }
+
+        .week-day-card.is-past .week-day-card-action {
+            background: color-mix(in srgb, var(--text-secondary) 10%, transparent);
+            color: var(--text-secondary);
+            box-shadow: none;
+        }
+
+        .week-day-card-today-tag {
+            position: absolute;
+            top: -7px;
+            right: 50%;
+            transform: translateX(50%);
+            font-size: 0.52rem;
+            font-weight: 800;
+            color: var(--btn-text);
+            background: var(--accent-gradient);
+            border-radius: 20px;
+            padding: 2px 9px;
+            white-space: nowrap;
+            box-shadow: var(--btn-shadow);
+        }
+
+        .week-day-card-name {
+            font-size: 0.78rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            margin-top: 2px;
+        }
+
+        .week-day-card-date-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+        }
+
+        .week-day-card-date {
+            font-size: 0.6rem;
+            color: var(--text-secondary);
+        }
+
+        .planner-jump-row {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 16px;
+        }
+
+        .planner-jump-row input {
+            flex: 1;
+            min-width: 0;
+            font-size: 0.88rem;
+            font-weight: 700;
+            text-align: center;
+            padding: 13px 4px;
+            background: var(--input-bg);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius-sm) var(--radius-sm) var(--radius-sm) 3px;
+            color: var(--text-primary);
+        }
+
+        .planner-jump-row input::placeholder {
+            color: var(--text-secondary);
+            font-weight: 500;
+            font-size: 0.68rem;
+        }
+
+        .planner-jump-row .btn {
+            flex: 0 0 auto;
+            padding: 0 16px;
+            font-size: 0.78rem;
+        }
+
+        .week-day-card-summary {
+            font-size: 0.56rem;
+            color: var(--accent);
+            font-weight: 700;
+            min-height: 11px;
+            line-height: 1.2;
+        }
+
+        .week-day-card-action {
+            margin-top: auto;
+            width: 100%;
+            font-size: 0.62rem;
+            padding: 7px 3px;
+            border-radius: var(--radius-sm) var(--radius-sm) var(--radius-sm) 3px;
+            border: none;
+            cursor: pointer;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            transition: transform 0.15s ease, filter 0.15s ease;
+        }
+
+        .week-day-card-action:active {
+            transform: translateY(1px) scale(0.98);
+            filter: brightness(0.96);
+        }
+
+        .week-day-card-action.is-empty {
+            background: color-mix(in srgb, var(--text-secondary) 16%, transparent);
+            color: var(--text-primary);
+            border: 1px solid var(--card-border);
+        }
+
+        .week-day-card-action.is-filled {
+            background: var(--accent-gradient);
+            color: var(--btn-text);
+            box-shadow: var(--btn-shadow);
+        }
+
+        @media (max-width: 340px) {
+            .week-day-card-name { font-size: 0.72rem; }
+            .week-day-card-date { font-size: 0.56rem; }
+        }
+
+        /* تمييز مؤقت للعنصر اللي المستخدم اتنقل له من شبكة "المزيد" */
+        .nav-highlight-flash {
+            animation: navHighlightFlash 1.8s ease;
+        }
+
+        @keyframes navHighlightFlash {
+            0% { box-shadow: 0 0 0 4px var(--accent-glow); border-color: var(--accent); }
+            70% { box-shadow: 0 0 0 4px var(--accent-glow); border-color: var(--accent); }
+            100% { box-shadow: none; }
+        }
+
+        /* ============================= */
+        /* نماذج الإدخال العامة */
+        /* ============================= */
+        input[type="text"],
+        input[type="datetime-local"],
+        input[type="number"],
+        input[type="time"],
+        select,
+        textarea {
+            background: var(--input-bg);
+            color: var(--text-primary);
+            border: 1px solid var(--card-border);
+            padding: 10px 12px;
+            border-radius: var(--radius-sm);
+            font-size: 0.85rem;
+            outline: none;
+            width: 100%;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+
+        input[type="text"] {
+            flex: 1;
+        }
+
+        /* ============================= */
+        /* نموذج إضافة المهام */
+        /* ============================= */
+        .task-form {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .input-row {
+            display: flex;
+            gap: 6px;
+        }
+
+        .task-options-row {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .task-options-row select,
+        .task-options-row input {
+            flex: 1;
+            min-width: 90px;
+        }
+
+        /* زرار بديل الـ <select> الأصلي لما نستبدله بنافذة اختيار مخصصة (تصنيفات/تكرار) —
+           بياخد نفس شكل وأبعاد الـ select العادي عشان الصف يفضل متسق بصريًا */
+        .task-options-row .picker-btn {
+            flex: 1;
+            min-width: 90px;
+        }
+
+        .picker-btn {
+            background: var(--input-bg);
+            color: var(--text-primary);
+            border: 1px solid var(--card-border);
+            padding: 10px 10px;
+            border-radius: var(--radius-sm);
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            white-space: nowrap;
+            overflow: hidden;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+        }
+
+        .picker-btn:active {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+
+        .picker-btn-text {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .picker-btn-chevron {
+            color: var(--text-secondary);
+            font-size: 0.65rem;
+            margin-inline-start: 2px;
+        }
+
+        

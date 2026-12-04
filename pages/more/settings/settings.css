@@ -1,0 +1,209 @@
+/* pages/more/settings/settings.css */
+
+        .settings-btn { background: var(--card-bg); border: 1px solid var(--card-border); color: var(--text-primary); width: 33px; height: 33px; border-radius: 50%; cursor: pointer; font-size: 0.95rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .settings-section { text-align: right; margin-bottom: 14px; }
+        .settings-section-title { font-size: 0.8rem; font-weight: 800; color: var(--accent); margin-bottom: 8px; }
+        .settings-section-desc { font-size: 0.7rem; color: var(--text-secondary); margin-bottom: 10px; line-height: 1.5; }
+        .settings-row { display:flex; gap:8px; }
+        .settings-row .btn { flex:1; font-size:0.75rem; padding:9px; }
+
+        /* قايمة الإعدادات على شكل شاشة إعدادات الأندرويد: كروت مجمّعة، كل صف فيه
+           أيقونة ملونة + اسم واضح + سهم يفتح تفاصيل الإعداد ده تحته */
+        .settings-group-label { font-size: 0.68rem; font-weight: 700; color: var(--text-secondary); margin: 18px 4px 8px; }
+        .settings-group-label:first-of-type { margin-top: 0; }
+        .settings-list-group { background: color-mix(in srgb, var(--text-secondary) 7%, transparent); border: 1px solid var(--card-border); border-radius: 16px; overflow: hidden; margin-bottom: 4px; }
+        .settings-list-item { display: flex; align-items: center; gap: 12px; padding: 13px 14px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+        .settings-list-item:not(:last-child) { border-bottom: 1px solid var(--card-border); }
+        .settings-list-item:active { background: color-mix(in srgb, var(--text-secondary) 12%, transparent); }
+        .settings-list-icon { width: 30px; height: 30px; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 1rem; flex-shrink: 0; box-shadow: 0 2px 6px rgba(0,0,0,0.25); }
+        .settings-list-label { flex: 1; font-size: 0.82rem; font-weight: 700; color: var(--text-primary); text-align: right; }
+        .settings-list-badge { font-size: 0.68rem; color: var(--text-secondary); font-weight: 600; }
+        .settings-list-chevron { color: var(--text-secondary); font-size: 1rem; flex-shrink: 0; transition: transform 0.2s ease; }
+        .settings-list-item.expanded .settings-list-chevron { transform: rotate(-90deg); }
+        .settings-section.settings-collapsible { display: none; padding: 4px 6px 16px; margin-bottom: 0; border-bottom: 1px solid var(--card-border); }
+        .settings-list-group .settings-section.settings-collapsible:last-child { border-bottom: none; }
+        .settings-section.settings-collapsible.open { display: block; }
+        .goal-input-row { display:flex; align-items:center; gap:8px; background:var(--input-bg); border:1px solid var(--card-border); border-radius:10px; padding:8px 10px; }
+        .goal-input-row input { border:none; background:transparent; text-align:center; width:60px; padding:2px; }
+
+        .task-repeat-interval-row { display:none; gap:6px; align-items:center; }
+        .task-repeat-interval-row.show { display:flex; }
+        .task-repeat-interval-row span { font-size:0.72rem; color:var(--text-secondary); white-space:nowrap; }
+
+        .task-extra-actions { display:flex; justify-content:flex-end; gap:2px; margin-top: -2px; }
+        .subtasks-toggle-btn { background:none; border:none; color:var(--text-secondary); font-size:0.7rem; font-weight:700; cursor:pointer; padding:3px 6px; display:flex; align-items:center; gap:4px; }
+        .subtasks-toggle-btn:hover { color:var(--accent); }
+        .subtasks-panel { display:none; flex-direction:column; gap:6px; margin-top:4px; padding:8px; background:rgba(255,255,255,0.03); border-radius:8px; border:1px dashed var(--card-border); }
+        .subtask-item { display:flex; align-items:center; gap:6px; font-size:0.78rem; }
+        .subtask-item span { flex:1; word-break:break-word; }
+        .subtask-item.done span { text-decoration:line-through; color:var(--text-secondary); }
+        .subtask-add-row { display:flex; gap:6px; margin-top:2px; }
+        .subtask-add-row input { padding:6px 8px; font-size:0.75rem; }
+        .subtask-add-row button { padding:6px 10px; font-size:0.72rem; }
+
+        .goal-progress-box { margin-top: 12px; }
+        .goal-progress-header { display:flex; justify-content:space-between; align-items:center; font-size:0.75rem; color:var(--text-secondary); margin-bottom:6px; font-weight:700; }
+        .goal-progress-header button { background:none; border:none; color:var(--accent); font-size:0.7rem; cursor:pointer; font-weight:700; }
+
+        .heatmap-scroll { overflow-x: auto; padding-bottom: 6px; scrollbar-width: thin; }
+        .heatmap-grid { display:flex; flex-direction:row-reverse; gap:3px; width:max-content; }
+        .heatmap-week { display:flex; flex-direction:column; gap:3px; }
+        .heatmap-cell { width:11px; height:11px; border-radius:2px; border:1px solid var(--card-border); }
+        .heatmap-legend { display:flex; align-items:center; gap:5px; justify-content:flex-end; margin-top:10px; font-size:0.65rem; color:var(--text-secondary); }
+        .heatmap-legend .heatmap-cell { width:10px; height:10px; }
+
+        /* خريطة التركيز الحرارية بالأشهر */
+        .heatmap-months-wrap { display:flex; flex-direction:row; gap:12px; overflow-x:auto; padding-bottom:6px; scrollbar-width: thin; }
+        .heatmap-month-block { background: var(--input-bg); border:1px solid var(--card-border); border-radius:12px; padding:10px; flex:0 0 auto; width:230px; }
+        .heatmap-month-title { font-size:0.78rem; font-weight:800; color:var(--accent); margin-bottom:8px; text-align:right; }
+        .heatmap-month-grid { display:grid; grid-template-columns: repeat(7, 1fr); gap:4px; direction:ltr; }
+        .heatmap-weekday-label { font-size:0.55rem; color:var(--text-secondary); text-align:center; font-weight:700; }
+        .heatmap-day-cell { aspect-ratio:1; border-radius:5px; border:1px solid var(--card-border); display:flex; align-items:center; justify-content:center; font-size:0.55rem; font-weight:700; color:var(--text-primary); position:relative; }
+        .heatmap-day-cell.empty { visibility:hidden; }
+        .heatmap-day-cell.future { opacity:0.35; }
+        .heatmap-day-cell.today-cell { outline:2px solid var(--accent); outline-offset:1px; }
+
+        /* اختيار لون التطبيق */
+        .color-swatches { display:flex; gap:10px; flex-wrap:wrap; justify-content:flex-end; }
+        .color-swatch { width:34px; height:34px; border-radius:50%; cursor:pointer; border:2px solid transparent; display:flex; align-items:center; justify-content:center; font-size:0.9rem; color:#fff; position:relative; flex-direction:column; }
+        .color-swatch.selected { border-color: var(--text-primary); transform:scale(1.1); }
+        .color-swatch-label { position:absolute; top:38px; font-size:0.55rem; color:var(--text-secondary); white-space:nowrap; }
+
+        /* تابات لون التطبيق */
+        .theme-tabs { display:flex; gap:6px; margin-bottom:14px; flex-wrap:wrap; }
+        .theme-tab-btn { flex:1; min-width:70px; background:var(--input-bg); border:1px solid var(--card-border); color:var(--text-secondary); padding:7px 6px; border-radius:10px; font-size:0.7rem; font-weight:700; cursor:pointer; transition:0.2s; }
+        .theme-tab-btn.active { background:var(--accent); color:var(--btn-text); border-color:var(--accent); }
+        .theme-tab-panel { display:none; }
+        .theme-tab-panel.active { display:block; }
+        .color-swatches-labeled { display:flex; gap:16px; flex-wrap:wrap; justify-content:flex-start; padding-bottom:8px; }
+
+        /* تاب اللون المخصص */
+        .custom-color-grid { display:flex; flex-direction:column; gap:10px; max-height: 380px; overflow-y: auto; padding-inline-end: 2px; }
+        .custom-color-row { display:flex; align-items:center; justify-content:space-between; gap:10px; background:var(--input-bg); border:1px solid var(--card-border); border-radius:10px; padding:8px 12px; }
+        .custom-color-row span { font-size:0.78rem; font-weight:600; }
+        .custom-color-row input[type="color"] { width:40px; height:32px; border:none; border-radius:8px; background:none; cursor:pointer; padding:0; flex-shrink:0; }
+        .custom-color-row input[type="text"].custom-color-hex { width:78px; min-width:0; background:var(--card-bg); border:1px solid var(--card-border); color:var(--text-primary); border-radius:8px; padding:6px 8px; font-size:0.72rem; text-align:center; direction:ltr; }
+
+        /* شارات الإنجاز */
+        .badges-grid { display:grid; grid-template-columns: repeat(3, 1fr); gap:10px; }
+        .badge-item { background:var(--input-bg); border:1px solid var(--card-border); border-radius:12px; padding:10px 6px; text-align:center; display:flex; flex-direction:column; align-items:center; gap:4px; }
+        .badge-item.locked { opacity:0.35; filter:grayscale(1); }
+        .badge-icon { font-size:1.4rem; }
+        .badge-name { font-size:0.65rem; font-weight:700; color:var(--text-primary); }
+        .badge-desc { font-size:0.58rem; color:var(--text-secondary); }
+
+        /* المقارنة الأسبوعية */
+        .week-compare-box { display:flex; align-items:center; gap:8px; padding:10px 12px; border-radius:10px; background:var(--input-bg); border:1px solid var(--card-border); font-size:0.78rem; font-weight:700; margin-top:8px; }
+
+        /* اقتراح تقسيم المهمة بعد التأجيل */
+        .split-suggestion { display:flex; align-items:center; justify-content:space-between; gap:8px; background: rgba(245, 158, 11, 0.1); border:1px solid var(--warning); border-radius:10px; padding:7px 10px; margin-top:6px; font-size:0.68rem; font-weight:700; color: var(--warning); }
+        .split-suggestion button { background:var(--warning); color:#1a1200; border:none; border-radius:8px; padding:5px 8px; font-size:0.65rem; font-weight:800; cursor:pointer; white-space:nowrap; }
+
+        /* وضع التركيز */
+        body.focus-mode-active .top-header,
+        body.focus-mode-active .bottom-nav,
+        body.focus-mode-active #section-timer .pomo-modes,
+        body.focus-mode-active #section-timer .audio-custom-section,
+        body.focus-mode-active #section-timer .goal-progress-box,
+        body.focus-mode-active #section-timer .session-info,
+        body.focus-mode-active #section-timer .timer-inputs,
+        body.focus-mode-active .card-header,
+        body.focus-mode-active #section-tasks,
+        body.focus-mode-active #section-notes,
+        body.focus-mode-active #section-analytics {
+            display: none !important;
+        }
+        body.focus-mode-active .app-container { padding-bottom: 20px; }
+        body.focus-mode-active .timer-display { font-size: 2.6rem; margin: 20px 0; }
+        .focus-mode-btn { width:100%; margin-top:10px; }
+        .focus-exit-btn { display:none !important; }
+        body.focus-mode-active .focus-exit-btn { display:flex !important; width:100%; margin-top:10px; }
+        body.focus-mode-active .focus-mode-btn { display:none; }
+        .focus-mode-label { display:none; text-align:center; font-weight:800; font-size:1rem; color:var(--accent); margin-bottom:6px; }
+        body.focus-mode-active .focus-mode-label { display:block; }
+
+        /* إعدادات التذكير اليومي */
+        .notif-toggle-row { display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; }
+        .switch { position:relative; display:inline-block; width:42px; height:24px; flex-shrink:0; }
+        .switch input { opacity:0; width:0; height:0; }
+        .switch-slider { position:absolute; cursor:pointer; inset:0; background:var(--input-bg); border:1px solid var(--card-border); border-radius:24px; transition:.2s; }
+        .switch-slider::before { content:""; position:absolute; height:18px; width:18px; right:2px; bottom:2px; background:#fff; border-radius:50%; transition:.2s; }
+        .switch input:checked + .switch-slider { background:var(--accent); }
+        .switch input:checked + .switch-slider::before { transform:translateX(-18px); }
+        #notifTimeRow { display:flex; align-items:center; gap:8px; }
+        #notifTimeInput { flex:1; background:var(--input-bg); border:1px solid var(--card-border); color:var(--text-primary); border-radius:8px; padding:8px; font-family:inherit; }
+
+        .pwa-install-btn { display:none; }
+
+        /* البحث الموحد (المهام + الملاحظات) */
+        .global-search-wrap { position: relative; margin: 2px 0 10px; }
+        .global-search-wrap input { padding-right: 38px; }
+        .global-search-wrap .search-icon { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: var(--text-secondary); pointer-events: none; }
+        .global-search-results { position: absolute; top: calc(100% + 6px); left: 0; right: 0; background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 12px; max-height: 320px; overflow-y: auto; z-index: 50; box-shadow: 0 10px 30px rgba(0,0,0,0.25); display: none; }
+        .global-search-results.open { display: block; }
+        .global-search-item { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-bottom: 1px solid var(--card-border); cursor: pointer; text-align: right; }
+        .global-search-item:last-child { border-bottom: none; }
+        .global-search-item:hover, .global-search-item:active { background: var(--accent-glow); }
+        .global-search-item .gs-title { font-size: 0.82rem; font-weight: 700; color: var(--text-primary); }
+        .global-search-item .gs-meta { font-size: 0.68rem; color: var(--text-secondary); }
+        .global-search-empty { padding: 14px; text-align: center; font-size: 0.75rem; color: var(--text-secondary); }
+
+        @keyframes searchHitFlash {
+            0% { box-shadow: 0 0 0 3px var(--accent); }
+            100% { box-shadow: 0 0 0 0 transparent; }
+        }
+        .search-hit-flash { animation: searchHitFlash 1.6s ease-out; }
+
+        /* بانر الملاحظة المرتبطة بمهمة */
+        .linked-task-banner { display:none; align-items:center; justify-content:space-between; gap:8px; background: var(--accent-glow); border: 1px solid var(--accent); color: var(--accent); border-radius: 10px; padding: 8px 10px; margin-bottom: 10px; font-size: 0.75rem; font-weight: 700; flex-wrap: wrap; }
+
+        /* مزامنة الأجهزة عبر QR */
+        .sync-tabs { display:flex; gap:6px; margin-bottom:12px; }
+        .sync-tab-btn { flex:1; background:var(--input-bg); border:1px solid var(--card-border); color:var(--text-secondary); padding:8px 6px; border-radius:10px; font-size:0.75rem; font-weight:700; cursor:pointer; }
+        .sync-tab-btn.active { background:var(--accent); color:var(--btn-text); border-color:var(--accent); }
+        .sync-panel { display:none; }
+        .sync-panel.active { display:block; }
+        .sync-qr-box { display:flex; align-items:center; justify-content:center; background:#fff; border-radius:12px; padding:14px; margin: 10px 0; min-height: 180px; }
+        .sync-code-box { text-align:center; font-family: monospace; font-size:0.85rem; background:var(--input-bg); border:1px solid var(--card-border); border-radius:10px; padding:8px; word-break:break-all; margin-bottom:10px; }
+        .sync-status { text-align:center; font-size:0.78rem; color:var(--text-secondary); margin-top:8px; min-height: 18px; }
+        .sync-pin-box { text-align:center; font-family: monospace; font-size:1.1rem; letter-spacing:4px; font-weight:800; color: var(--accent); background:var(--input-bg); border:1px solid var(--card-border); border-radius:10px; padding:8px; margin-bottom:10px; }
+        .sync-scan-camera-wrap { position:relative; border-radius:12px; overflow:hidden; background:#000; display:none; margin:10px 0; }
+        .sync-scan-camera-wrap.active { display:block; }
+        .sync-scan-camera-wrap video { width:100%; display:block; max-height:260px; object-fit:cover; }
+        .sync-scan-frame { position:absolute; inset:15%; border:2px solid var(--accent); border-radius:12px; box-shadow: 0 0 0 999px rgba(0,0,0,0.35); pointer-events:none; }
+        .sync-divider { display:flex; align-items:center; gap:8px; margin:10px 0; color:var(--text-secondary); font-size:0.7rem; }
+        .sync-divider::before, .sync-divider::after { content:''; flex:1; height:1px; background:var(--card-border); }
+
+        /* شاشة قفل التطبيق بكلمة مرور */
+        .app-lock-screen { position:fixed; inset:0; z-index:9999; background:var(--bg-main); display:none; align-items:center; justify-content:center; padding:20px; }
+        /* مودال استرجاع كلمة مرور القفل لازم يظهر فوق شاشة "التطبيق مقفول" نفسها (z-index أعلى من 9999)،
+           لأنه بيتفتح وهي لسه ظاهرة على الشاشة — من غيرها المودال بيفتح فعليًا بس فضل مخبي وراها */
+        #forgotPasswordModal, #recoveryCodeModal { z-index: 10000; }
+        .app-lock-screen.show { display:flex; }
+        .app-lock-box { width:100%; max-width:340px; text-align:center; }
+        .app-lock-icon { font-size:2.6rem; margin-bottom:10px; }
+        .app-lock-title { font-size:1.05rem; font-weight:800; color:var(--text-primary); margin-bottom:16px; }
+        .app-lock-input { width:100%; text-align:center; font-size:1.1rem; letter-spacing:3px; padding:12px; border-radius:12px; border:1px solid var(--card-border); background:var(--input-bg); color:var(--text-primary); }
+        .app-lock-error { color:var(--danger); font-size:0.75rem; min-height:18px; margin-top:8px; }
+        .lock-setup-row { display:flex; flex-direction:column; gap:8px; margin-top:8px; }
+        .lock-setup-row input { padding:9px; border-radius:10px; border:1px solid var(--card-border); background:var(--input-bg); color:var(--text-primary); text-align:center; }
+
+        /* النسخ الاحتياطي السحابي على جوجل درايف - تصميم يشبه شاشة نسخ واتساب الاحتياطي */
+        .gdrive-status-row { display:flex; align-items:center; justify-content:space-between; background:var(--input-bg); border:1px solid var(--card-border); border-radius:10px; padding:9px 10px; margin-bottom:10px; font-size:0.75rem; }
+        .gdrive-dot { width:9px; height:9px; border-radius:50%; background:var(--danger); display:inline-block; margin-left:6px; }
+        .gdrive-dot.connected { background:var(--success); }
+        .gdrive-banner { background: var(--accent-glow); border:1px solid var(--accent); border-radius:12px; padding:10px 12px; font-size:0.72rem; color:var(--text-primary); margin-bottom:14px; line-height:1.6; text-align:right; }
+        .gdrive-info-line { font-size:0.75rem; color:var(--text-secondary); text-align:right; margin-bottom:6px; }
+        .gdrive-info-line b { color: var(--text-primary); font-weight:700; }
+        .gdrive-main-btn { width:100%; background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 78%, black)); color:var(--btn-text); border:none; border-radius:24px; padding:12px; font-size:0.85rem; font-weight:800; cursor:pointer; margin:14px 0; box-shadow: var(--btn-shadow); }
+        .gdrive-main-btn:disabled { opacity:0.6; }
+        .gdrive-section-row { display:flex; align-items:center; justify-content:space-between; padding:12px 0; border-top:1px solid var(--card-border); text-align:right; }
+        .gdrive-section-row:first-of-type { border-top:none; }
+        .gdrive-section-row .gdrive-label { font-size:0.82rem; font-weight:700; color:var(--text-primary); }
+        .gdrive-section-row .gdrive-sub { font-size:0.7rem; color:var(--text-secondary); margin-top:3px; }
+        .gdrive-account-icon { width:34px; height:34px; border-radius:50%; background:var(--accent); color:var(--btn-text); display:flex; align-items:center; justify-content:center; font-weight:800; flex-shrink:0; }
+        .gdrive-account-row { display:flex; align-items:center; gap:10px; padding:12px 0; border-top:1px solid var(--card-border); text-align:right; }
+        .gdrive-freq-select { background:var(--input-bg); border:1px solid var(--card-border); color:var(--text-primary); border-radius:8px; padding:5px 8px; font-size:0.72rem; }
+        .gdrive-link-btn { background:none; border:none; color: var(--accent); font-size:0.78rem; font-weight:700; cursor:pointer; padding:0; }
+
+        

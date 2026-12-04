@@ -1,0 +1,864 @@
+/* core/styles/base.css */
+
+        /* ============================= */
+        /* المتغيرات الأساسية */
+        /* ============================= */
+        :root {
+            --bg-main: #060911;
+            --card-bg: #0f1626;
+            --card-border: rgba(255, 176, 32, 0.14);
+            --text-primary: #f5f7fb;
+            --text-secondary: #7c88a8;
+            --accent: #ffb020;
+            --accent-dark: #d99000;
+            --accent-gradient: linear-gradient(135deg, #ffc253, #d99000);
+            --accent-glow: rgba(255, 176, 32, 0.20);
+            --danger: #ff5c5c;
+            --warning: #ffb020;
+            --info: #5b8def;
+            --success: #2fd18b;
+            --input-bg: #0a0f1c;
+            --accent-gold: #ffcf6b;
+            --btn-text: #17110a;
+            --shadow: 0 16px 38px rgba(0, 0, 0, 0.45);
+            --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.32);
+            --btn-shadow: 0 10px 24px rgba(255, 176, 32, 0.32);
+            --radius-lg: 22px;
+            --radius-md: 14px;
+            --radius-sm: 10px;
+        }
+
+        /* ============================= */
+        /* الوضع الفاتح */
+        /* ============================= */
+        [data-theme="light"] {
+            --bg-main: #e4d9ae;
+            --card-bg: #f8f1d9;
+            --card-border: rgba(90, 74, 30, 0.14);
+            --text-primary: #3a3220;
+            --text-secondary: #7a7052;
+            --accent: #2f8f78;
+            --accent-dark: #1f6e5c;
+            --accent-gradient: linear-gradient(135deg, #37a68c, #1f6e5c);
+            --accent-glow: rgba(47, 143, 120, 0.16);
+            --input-bg: #eee1b8;
+            --accent-gold: #2f8f78;
+            --btn-text: #ffffff;
+            --danger: #d1423a;
+            --warning: #d99000;
+            --info: #5b8def;
+            --success: #2f8f78;
+            --header-bg: linear-gradient(135deg, #7d735a, #55503f);
+            --nav-bg: #1c1a14;
+            --shadow: 0 10px 26px rgba(60, 48, 10, 0.14);
+            --shadow-sm: 0 4px 10px rgba(60, 48, 10, 0.10);
+            --btn-shadow: 0 8px 18px rgba(31, 110, 92, 0.30);
+        }
+
+        /* ============================= */
+        /* إعادة ضبط العناصر */
+        /* ============================= */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Tajawal', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* ============================= */
+        /* جسم التطبيق */
+        /* ============================= */
+        body {
+            background-color: var(--bg-main);
+            background-image:
+                radial-gradient(circle at 18% 0%, var(--accent-glow), transparent 40%),
+                radial-gradient(circle at 100% 30%, rgba(255,255,255,0.03), transparent 35%);
+            background-attachment: fixed;
+            color: var(--text-primary);
+            padding: 12px;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+            transition: background-color 0.3s, color 0.3s;
+            overflow-x: hidden;
+        }
+
+        /* لما مدرب الذكاء الاصطناعي شغال: نقفل سكرول الصفحة بالكامل عشان الكارت والترحيب يفضلوا ثابتين مكانهم، والسكرول يبقى بس جوه صندوق الرسائل */
+        body.ai-chat-page-lock {
+            overflow: hidden;
+            height: 100vh;
+            height: 100dvh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            width: 100%;
+        }
+
+        /* ============================= */
+        /* الحاوية الرئيسية */
+        /* ============================= */
+        .app-container {
+            width: 100%;
+            max-width: 480px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            padding-bottom: calc(100px + env(safe-area-inset-bottom, 0px));
+        }
+
+        /* في الصفحات الفرعية بيتشال شريط التنقل السفلي، فمفيش داعي نسيب مساحة فاضية مكانه تحت */
+        body.subpage-no-nav .app-container {
+            padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+        }
+
+        /* ============================= */
+        /* الرأس العلوي */
+        /* ============================= */
+        .top-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            padding: 6px 4px 10px;
+        }
+
+        /* ============================= */
+        /* الشريط الحي للتاريخ والوقت - أعلى التطبيق */
+        /* ============================= */
+        .top-clock-bar {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 9px 12px;
+            margin: 4px 4px 2px;
+            border-radius: var(--radius-sm);
+            background: var(--accent-gradient);
+            box-shadow: var(--btn-shadow);
+            color: #fff;
+            font-size: 0.8rem;
+            font-weight: 800;
+            letter-spacing: 0.2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .top-clock-bar .top-clock-icon {
+            flex-shrink: 0;
+            color: #fff;
+        }
+
+        /* ============================= */
+        /* شريط الرجوع للصفحات الفرعية (بديل الهيدر وشريط البحث) */
+        /* ============================= */
+        .subpage-back-bar {
+            display: none;
+            justify-content: flex-start;
+            align-items: center;
+            gap: 10px;
+            padding: 2px 4px 0;
+        }
+        .subpage-back-bar.show { display: flex; }
+        .subpage-back-bar-title {
+            font-size: 1rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            flex: 1;
+        }
+        .subpage-back-menu-btn {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            color: var(--text-primary);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            font-size: 1.2rem;
+            font-weight: 800;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        .subpage-back-menu {
+            position: absolute;
+            top: calc(100% + 6px);
+            left: 0;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            padding: 6px;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            min-width: 150px;
+            z-index: 60;
+        }
+        .subpage-back-menu button {
+            background: none;
+            border: none;
+            color: var(--text-primary);
+            font-size: 0.8rem;
+            font-weight: 700;
+            padding: 9px 10px;
+            border-radius: 8px;
+            text-align: right;
+            cursor: pointer;
+        }
+        .subpage-back-menu button:active { background: var(--input-bg); }
+        .subpage-back-btn {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            color: var(--text-primary);
+            font-weight: 800;
+            font-size: 0.85rem;
+            padding: 8px 16px;
+            border-radius: 999px;
+            cursor: pointer;
+        }
+
+        .top-clock-bar .top-clock-time {
+            font-variant-numeric: tabular-nums;
+        }
+
+        .brand-title {
+            font-size: 1.15rem;
+            font-weight: 900;
+            letter-spacing: 0.2px;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            min-width: 0;
+        }
+
+        .brand-title::before {
+            content: '';
+            flex-shrink: 0;
+            width: 34px;
+            height: 34px;
+            border-radius: 11px 11px 11px 3px;
+            background: var(--accent-gradient);
+            box-shadow: var(--btn-shadow);
+        }
+
+        .brand-title span {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        /* ============================= */
+        /* زر تغيير الوضع */
+        /* ============================= */
+        .theme-btn {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            color: var(--text-primary);
+            padding: 7px 14px;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            font-size: 0.75rem;
+            font-weight: 600;
+            white-space: nowrap;
+            box-shadow: var(--shadow-sm);
+            transition: 0.2s;
+        }
+
+        .theme-btn:active {
+            transform: scale(0.96);
+        }
+
+        /* ============================= */
+        /* البطاقات */
+        /* ============================= */
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--radius-lg) var(--radius-lg) var(--radius-lg) 4px;
+            padding: 18px 16px;
+            border: 1px solid var(--card-border);
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 100%;
+            height: 3px;
+            background: var(--accent-gradient);
+            opacity: 0.85;
+        }
+
+        .card-header {
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            margin-bottom: 14px;
+            font-weight: 700;
+            letter-spacing: 0.1px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* ============================= */
+        /* الأقسام */
+        /* ============================= */
+        .view-section {
+            display: none;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .view-section.active {
+            display: flex;
+        }
+
+        /* ============================= */
+        /* الأزرار */
+        /* ============================= */
+        .btn-group {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            background: var(--accent-gradient);
+            color: var(--btn-text);
+            border: none;
+            padding: 11px 20px;
+            border-radius: var(--radius-sm) var(--radius-sm) var(--radius-sm) 3px;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 0.85rem;
+            letter-spacing: 0.2px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            box-shadow: var(--btn-shadow);
+            transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+        }
+
+        .btn:active {
+            transform: translateY(1px) scale(0.98);
+            box-shadow: var(--shadow-sm);
+            filter: brightness(0.96);
+        }
+
+        .btn-secondary {
+            background: color-mix(in srgb, var(--text-secondary) 14%, transparent);
+            color: var(--text-primary);
+            border: 1px solid var(--card-border);
+            box-shadow: none;
+        }
+
+        .btn-secondary:active {
+            box-shadow: none;
+            background: color-mix(in srgb, var(--text-secondary) 22%, transparent);
+        }
+
+        .btn-danger {
+            background: rgba(239, 68, 68, 0.12);
+            color: var(--danger);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            font-size: 0.75rem;
+            padding: 6px 10px;
+            box-shadow: none;
+        }
+
+        .btn-info {
+            background: rgba(59, 130, 246, 0.12);
+            color: var(--info);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            box-shadow: none;
+        }
+
+        .icon-btn {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-size: 0.9rem;
+            padding: 4px 6px;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1px;
+            line-height: 1;
+            transition: color 0.15s ease, background 0.15s ease;
+        }
+
+        .icon-btn:hover,
+        .icon-btn:active {
+            color: var(--accent);
+            background: var(--accent-glow);
+        }
+
+        .icon-btn-label {
+            font-size: 0.52rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        /* ============================= */
+        /* شريط التنقل السفلي */
+        /* ============================= */
+        .bottom-nav {
+            position: fixed;
+            bottom: 14px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: calc(100% - 24px);
+            max-width: 456px;
+            background: var(--card-bg);
+            border: 1.5px solid var(--accent);
+            border-radius: 22px;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding: 8px 6px;
+            gap: 4px;
+            z-index: 1000;
+            backdrop-filter: blur(14px);
+            box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45), 0 0 0 6px var(--accent-glow);
+        }
+
+        .nav-item {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 0.68rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3px;
+            cursor: pointer;
+            flex: 1;
+            font-weight: 600;
+            padding: 7px 2px;
+            border-radius: 14px;
+            transition: color 0.2s ease, background 0.2s ease;
+        }
+
+        .nav-item span:first-child {
+            font-size: 1.15rem;
+            transition: transform 0.2s ease;
+        }
+
+        .nav-item.active {
+            color: var(--btn-text);
+            background: var(--accent-gradient);
+            box-shadow: var(--btn-shadow);
+        }
+
+        .nav-item.active span:first-child {
+            transform: translateY(-1px);
+        }
+
+        .nav-item-more {
+            flex: 0 0 auto;
+            width: 54px;
+            height: 54px;
+            border-radius: 50%;
+            background: var(--accent-gradient);
+            color: var(--btn-text);
+            transform: translateY(-14px);
+            box-shadow: var(--btn-shadow), 0 6px 16px rgba(0, 0, 0, 0.35);
+            padding: 0;
+            border: 3px solid var(--card-bg);
+            gap: 0;
+        }
+
+        .nav-item-more span:first-child {
+            font-size: 1.3rem;
+        }
+
+        .nav-item-more .icon-btn-label,
+        .nav-item-more span:last-child {
+            font-size: 0.5rem;
+            font-weight: 700;
+        }
+
+        .nav-item-more.active {
+            background: var(--accent-gradient);
+            box-shadow: var(--btn-shadow), 0 0 0 6px var(--accent-glow);
+        }
+
+        /* ============================= */
+        /* صفحة المزيد — شبكة المزايا */
+        /* ============================= */
+        .more-features-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+        }
+
+        .more-feature-tile {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 50%;
+            aspect-ratio: 1 / 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            text-align: center;
+            cursor: pointer;
+            box-shadow: var(--shadow);
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+            padding: 8px;
+        }
+
+        .more-feature-tile:hover,
+        .more-feature-tile:active {
+            transform: translateY(-3px);
+            border-color: var(--accent);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .more-feature-tile .more-feature-icon {
+            font-size: 1.5rem;
+        }
+
+        .more-feature-tile .more-feature-label {
+            font-size: 0.62rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            line-height: 1.2;
+        }
+
+        /* ============================= */
+        /* التنبيهات (منبّهات) — تصميم احترافي */
+        /* ============================= */
+        .alarm-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius-md);
+            padding: 14px 16px;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 10px;
+            position: relative;
+            overflow: hidden;
+            border-right: 3px solid var(--accent);
+            transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+        }
+
+        .alarm-card.alarm-disabled {
+            opacity: 0.55;
+            border-right-color: var(--text-secondary);
+        }
+
+        .alarm-card-clickable { cursor: pointer; }
+        .alarm-card-clickable:active { transform: scale(0.98); }
+
+        .alarm-card-time {
+            font-size: 1.3rem;
+            font-weight: 900;
+            font-variant-numeric: tabular-nums;
+            color: var(--text-primary);
+            background: var(--accent-glow);
+            padding: 6px 12px;
+            border-radius: var(--radius-sm);
+            flex-shrink: 0;
+            text-align: center;
+        }
+
+        .alarm-card-info { flex: 1; min-width: 0; }
+
+        .alarm-card-label {
+            font-size: 0.85rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .alarm-card-meta {
+            font-size: 0.68rem;
+            color: var(--text-secondary);
+            margin-top: 5px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .alarm-card-badge {
+            background: var(--accent-glow);
+            color: var(--accent);
+            padding: 3px 9px;
+            border-radius: 20px;
+            font-weight: 700;
+            border: 1px solid transparent;
+        }
+
+        .alarm-card-badge.badge-muted {
+            background: var(--input-bg);
+            color: var(--text-secondary);
+            border-color: var(--card-border);
+        }
+
+        .alarm-card-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .alarm-card-icon-btn {
+            background: var(--input-bg);
+            border: 1px solid var(--card-border);
+            color: var(--text-primary);
+            width: 32px;
+            height: 32px;
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 0.88rem;
+            flex-shrink: 0;
+            transition: background 0.15s ease, transform 0.15s ease;
+        }
+
+        .alarm-card-icon-btn:active { transform: scale(0.92); }
+
+        .alarm-empty-state {
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 0.82rem;
+            padding: 30px 10px;
+            border: 1px dashed var(--card-border);
+            border-radius: var(--radius-md);
+            background: var(--card-bg);
+        }
+
+        .alarm-sound-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 6px;
+        }
+
+        .alarm-sound-chip {
+            background: var(--input-bg);
+            border: 1px solid var(--card-border);
+            color: var(--text-secondary);
+            padding: 7px 12px;
+            border-radius: 20px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.15s ease, color 0.15s ease, transform 0.15s ease;
+        }
+
+        .alarm-sound-chip:active { transform: scale(0.95); }
+
+        .alarm-sound-chip.active {
+            background: var(--accent-gradient);
+            color: var(--btn-text);
+            border-color: transparent;
+            box-shadow: var(--btn-shadow);
+        }
+
+        /* زرار "إيقاف الصوت" اللي بيظهر بس وقت ما فيه معاينة صوت شغالة فعليًا */
+        .sound-preview-stop-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            width: 100%;
+            margin-top: 10px;
+            padding: 9px 12px;
+            border-radius: var(--radius-sm);
+            border: 1px solid rgba(255, 92, 92, 0.35);
+            background: rgba(255, 92, 92, 0.12);
+            color: var(--danger);
+            font-size: 0.75rem;
+            font-weight: 800;
+            cursor: pointer;
+            animation: soundPreviewPulse 1.4s ease-in-out infinite;
+        }
+
+        @keyframes soundPreviewPulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.65; }
+        }
+
+        /* تجميع الأقسام الفرعية داخل صفحة "التنبيهات" في بطاقات مفصولة بوضوح عن بعض */
+        .alarm-subsection {
+            margin-top: 20px;
+            padding-top: 18px;
+            border-top: 1px solid var(--card-border);
+        }
+
+        .alarm-task-search-results {
+            position: relative;
+            margin-top: 4px;
+            max-height: 180px;
+            overflow-y: auto;
+            background: var(--input-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 10px;
+        }
+
+        .alarm-task-search-result-item {
+            padding: 9px 12px;
+            font-size: 0.78rem;
+            cursor: pointer;
+            border-bottom: 1px solid var(--card-border);
+        }
+
+        .alarm-task-search-result-item:last-child {
+            border-bottom: none;
+        }
+
+        .alarm-task-search-result-item:hover {
+            background: var(--accent);
+            color: var(--btn-text);
+        }
+
+        .alarm-task-linked-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 6px;
+            padding: 6px 12px;
+            border-radius: 20px;
+            background: var(--accent-gradient);
+            color: var(--btn-text);
+            font-size: 0.72rem;
+            font-weight: 700;
+        }
+
+        .alarm-ringing-modal .modal-content {
+            text-align: center;
+        }
+
+        .alarm-ringing-icon {
+            font-size: 3rem;
+            animation: alarmRingShake 0.7s infinite;
+            margin-bottom: 6px;
+        }
+
+        @keyframes alarmRingShake {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(-12deg); }
+            75% { transform: rotate(12deg); }
+        }
+
+        /* ============================= */
+        /* مدرب الذكاء الاصطناعي — شات */
+        /* ============================= */
+        .ai-chat-window {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            flex: 1;
+            min-height: 0;
+            overflow-y: auto;
+            padding: 12px 4px;
+            margin-bottom: 10px;
+        }
+
+        /* قسم مساعد الذكاء الاصطناعي بيتظبط على مقاس الشاشة نفسها (زي أي شات عادي)، من غير ما الصفحة كلها تطول وتحتاج سكرول */
+        #section-ai-assistant.view-section.active {
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        #aiChatBox {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            min-height: 0;
+            overflow: hidden;
+        }
+
+        /* ===== صندوق المحادثات المحفوظة: سكرول شغال + شكل منظم ===== */
+        #aiConversationsListBox {
+            max-height: calc(100dvh - 400px);
+            min-height: 160px;
+            overflow-y: auto;
+            overflow-x: hidden;
+            -webkit-overflow-scrolling: touch;
+            overscroll-behavior: contain;
+            touch-action: pan-y;
+            padding: 0 12px 14px;
+            border-radius: 20px;
+        }
+        #aiConversationsListBox > .chart-header {
+            position: sticky;
+            top: 0;
+            z-index: 3;
+            background: var(--card-bg);
+            margin: 0 -12px 8px;
+            padding: 14px 14px 10px;
+            border-bottom: 1px solid var(--card-border);
+        }
+        #aiConversationsListContent { display: flex; flex-direction: column; gap: 8px; padding-top: 2px; }
+        .ai-conv-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 11px 12px;
+            border-radius: 14px;
+            background: var(--input-bg, rgba(255,255,255,0.04));
+            border: 1px solid var(--card-border);
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+            transition: transform .12s ease, border-color .12s ease;
+        }
+        .ai-conv-item:active { transform: scale(0.985); }
+        .ai-conv-item.active { border-color: var(--accent, #ffb020); }
+        .ai-conv-main { flex: 1; min-width: 0; }
+        .ai-conv-title {
+            font-weight: 800;
+            font-size: 0.82rem;
+            line-height: 1.5;
+            color: var(--text-primary);
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            word-break: break-word;
+        }
+        .ai-conv-date { font-size: 0.66rem; color: var(--text-secondary); margin-top: 2px; }
+        .ai-conv-del {
+            flex-shrink: 0;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            border: 1px solid var(--card-border);
+            background: transparent;
+            color: #ff6b6b;
+            font-size: 0.95rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .ai-conv-del:active { background: rgba(255,107,107,0.15); }
+        .ai-conv-empty { padding: 18px 6px; text-align: center; line-height: 1.8; }
+
+        

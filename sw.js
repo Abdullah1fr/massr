@@ -4,7 +4,7 @@
    - طلبات الذكاء الاصطناعي ويوتيوب وفايربيز والسيرفرات التانية مابنلمسهاش، ما عدا مكتبات Firebase نفسها (ملفات JS ثابتة النسخة في الرابط) فبتتخزّن عشان الحساب يفتح أوفلاين.
    - إشعارات وهو مقفول: Web Push (سيرفر صغير بيصحّي الـ worker) + الجدول متخزّن في IndexedDB.
    لو رفعت نسخة جديدة وعايزها فورًا: غيّر رقم VERSION. */
-const VERSION = 'v85';
+const VERSION = 'v86';
 const CACHE = 'prod-platform-' + VERSION;
 /* حزمة التسميع الأوفلاين: بتحمّلها الصفحة لما المستخدم يطلبها. اسمها ثابت عشان ماتتحمّلش تاني مع تحديثات التطبيق */
 const ASR_PACK = 'tasmee-pack-v1';
@@ -18,11 +18,20 @@ const ASR_CODE = ['asr/tasmee-core.js', 'asr/weakspots.js', 'asr/tasmee.js', 'as
 /* ملفات التطبيق المستخرجة من index.html: بتتخزّن مع التطبيق عشان يفتح أوفلاين */
 const APP_CODE = [
  "legacy/js/001-aiGatewayShim.js?v=f32ba293",
- "legacy/css/002-style-inline.css?v=d884b55f",
- "legacy/css/003-style-inline.css?v=b5008daf",
- "legacy/css/004-style-inline.css?v=2786e212",
- "legacy/css/005-style-inline.css?v=c064eb8f",
- "legacy/css/006-style-inline.css?v=3dc2ef3e",
+ "core/styles/base.css?v=5a793499",
+ "pages/more/ai-coach/chat/chat.css?v=1cc32247",
+ "pages/tasks/smart-priority/smart-priority.css?v=d50485f3",
+ "pages/tasks/pickers/pickers.css?v=ace769b1",
+ "pages/notes/audio/audio.css?v=365bb26d",
+ "pages/notes/image-editor/image-editor.css?v=e7792bf0",
+ "core/splash/splash.css?v=c5926d90",
+ "pages/reports/reports.css?v=9eaf801e",
+ "pages/reports/tabs/tabs.css?v=cd6cb516",
+ "pages/more/settings/settings.css?v=6237c421",
+ "pages/more/quran/assets/quran-vars.css?v=a4240c18",
+ "pages/more/quran/quran.css?v=bf6f882a",
+ "pages/more/quran/tasmee/tasmee.css?v=8e6af0c4",
+ "pages/more/quran/panels.css?v=d7535c7a",
  "legacy/css/007-tw-mark-fonts.css?v=88197ea4",
  "legacy/css/008-desktop-shell.css?v=35c9b3a7",
  "legacy/css/009-aiCoachIconStyle.css?v=2d39ac32",
