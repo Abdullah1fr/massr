@@ -4,7 +4,7 @@
    - طلبات الذكاء الاصطناعي ويوتيوب وفايربيز والسيرفرات التانية مابنلمسهاش، ما عدا مكتبات Firebase نفسها (ملفات JS ثابتة النسخة في الرابط) فبتتخزّن عشان الحساب يفتح أوفلاين.
    - إشعارات وهو مقفول: Web Push (سيرفر صغير بيصحّي الـ worker) + الجدول متخزّن في IndexedDB.
    لو رفعت نسخة جديدة وعايزها فورًا: غيّر رقم VERSION. */
-const VERSION = 'v82';
+const VERSION = 'v83';
 const CACHE = 'prod-platform-' + VERSION;
 /* حزمة التسميع الأوفلاين: بتحمّلها الصفحة لما المستخدم يطلبها. اسمها ثابت عشان ماتتحمّلش تاني مع تحديثات التطبيق */
 const ASR_PACK = 'tasmee-pack-v1';
@@ -15,6 +15,54 @@ const CDN_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com', 'cdnjs.cloudflar
 /* كود التسميع (صغير): بيتخزّن مع التطبيق عشان يشتغل من غير نت */
 const ASR_CODE = ['asr/tasmee-core.js', 'asr/weakspots.js', 'asr/tasmee.js', 'asr/tasmee-worker.js', 'asr/tajweed-mel.js', 'asr/tajweed-ctc.js'];
 /* شاشة المكالمة وكارت التنفيذ والاختبار التفاعلي: بتتخزّن مع التطبيق (بنفس الروابط اللي في index.html) */
+/* ملفات التطبيق المستخرجة من index.html: بتتخزّن مع التطبيق عشان يفتح أوفلاين */
+const APP_CODE = [
+ "legacy/js/001-aiGatewayShim.js?v=f32ba293",
+ "legacy/css/002-style-inline.css?v=d884b55f",
+ "legacy/css/003-style-inline.css?v=b5008daf",
+ "legacy/css/004-style-inline.css?v=2786e212",
+ "legacy/css/005-style-inline.css?v=c064eb8f",
+ "legacy/css/006-style-inline.css?v=3dc2ef3e",
+ "legacy/css/007-tw-mark-fonts.css?v=88197ea4",
+ "legacy/css/008-desktop-shell.css?v=35c9b3a7",
+ "legacy/css/009-aiCoachIconStyle.css?v=2d39ac32",
+ "legacy/css/010-desktop-fluid.css?v=cb654dfa",
+ "legacy/css/011-desktop-quran.css?v=ef55ccb7",
+ "legacy/css/012-desktop-app.css?v=49c9a976",
+ "legacy/css/013-desktop-quran2.css?v=fc038661",
+ "legacy/css/014-aixCss.css?v=5f6864d6",
+ "legacy/css/015-style-inline.css?v=bbc49ace",
+ "legacy/js/016-script-inline.js?v=a52ee57b",
+ "legacy/js/017-script-inline.js?v=5cc0188d",
+ "legacy/js/018-webPushSchedule.js?v=2072e2f8",
+ "legacy/css/019-aiShellStyle.css?v=6aff424f",
+ "legacy/css/020-aiShellStyle2.css?v=a6945978",
+ "legacy/js/021-aiShellScript.js?v=edc5c4f5",
+ "legacy/js/022-aiPowerTools.js?v=13611f33",
+ "legacy/js/023-aiPower2.js?v=06921055",
+ "legacy/css/024-aiPolish.css?v=dc51f066",
+ "legacy/css/025-desktop-ai-narrow.css?v=133bb80e",
+ "legacy/css/026-desktop-ai-narrow2.css?v=cba54737",
+ "legacy/js/027-desktop-ai-narrow2-js.js?v=9af93062",
+ "legacy/css/028-desktop-ai-titlebar.css?v=971a4b9b",
+ "legacy/js/029-desktop-theme-sync.js?v=5f979316",
+ "legacy/js/030-aiTools30.js?v=3edcc584",
+ "legacy/js/031-aiAgentCore.js?v=bbde169e",
+ "legacy/js/032-appModulesRegistry.js?v=cfe6e610",
+ "legacy/css/033-aiInchatCss.css?v=78d5be03",
+ "legacy/js/034-socialGuardScript.js?v=a6ed21f4",
+ "legacy/js/035-deviceLinkScript.js?v=b680757b",
+ "legacy/css/036-proStyle.css?v=8f47d666",
+ "legacy/css/037-amStyle.css?v=20855939",
+ "legacy/js/038-amScript.js?v=7566af6c",
+ "legacy/css/039-v7Style.css?v=d2fe7a8b",
+ "legacy/js/040-v7Script.js?v=261f502f",
+ "legacy/js/041-aiDictScript.js?v=fd0ab415",
+ "legacy/js/042-aiReadAloudScript.js?v=19c4835f",
+ "legacy/js/043-acctRestoreScript.js?v=fb2e7f06",
+ "legacy/js/044-aixJs.js?v=345a6886",
+ "legacy/js/data/quran-offline-data.js?v=25316b6c"
+];
 const COACH_CODE = ['coach/call.css?v=1', 'coach/call.js?v=1', 'coach/live.js?v=2', 'coach/activity.js?v=1', 'coach/figure.js?v=1', 'coach/bookfig.js?v=1', 'coach/quiz.js?v=2', 'universalsearch.js?v=11'];
 /* الكاشات القديمة للتسميع: بننقل منها ملفات الأوفلاين اللي لسه مستخدمة (لو متحمّلة) ونمسحها بالباقي */
 async function migrateAsr() {
@@ -40,7 +88,7 @@ self.addEventListener('install', e => {
     .then(c => c.addAll(CORE.map(u => new Request(u, { cache: 'reload' })))
       /* مكتبات القراءة/الرسم المحلية: محاولة تخزين من غير ما تفشّل التثبيت لو الملف مش مرفوع */
       .then(() => Promise.all(LIBS.map(u => c.add(new Request(u, { cache: 'reload' })).catch(() => { })))))
-    .then(() => caches.open(CACHE).then(c => Promise.all(ASR_CODE.concat(COACH_CODE).map(u => c.add(new Request('./' + u, { cache: 'reload' })).catch(() => { })))))
+    .then(() => caches.open(CACHE).then(c => Promise.all(ASR_CODE.concat(COACH_CODE, APP_CODE).map(u => c.add(new Request('./' + u, { cache: 'reload' })).catch(() => { })))))
     .then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
