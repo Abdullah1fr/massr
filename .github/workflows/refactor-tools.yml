@@ -1,0 +1,48 @@
+name: refactor-tools
+on:
+  push:
+    branches: [refactor/phase-1-extract]
+    paths:
+      - tools/step.mjs
+      - .github/workflows/refactor-tools.yml
+permissions:
+  contents: write
+  checks: write
+  pull-requests: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Apply step
+        run: node tools/step.mjs
+      - name: Commit result
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "no changes"
+          else
+            git commit -m "refactor: apply verified split of index.html"
+            git push
+          fi
+      - name: Deploy preview channel
+        id: deploy
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SANJIZ }}
+          projectId: sanjiz
+          channelId: refactor-preview
+          expires: 7d
+      - name: Save preview URL
+        run: |
+          mkdir -p _refactor
+          echo "${{ steps.deploy.outputs.urls }}" > _refactor/preview-url.txt
+          git add _refactor/preview-url.txt
+          git commit -m "chore: save preview url" || true
+          git push
