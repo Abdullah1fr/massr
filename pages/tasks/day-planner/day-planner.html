@@ -1,0 +1,46 @@
+    <!-- نافذة تخطيط اليوم: زي فتح التطبيق في يوم معيّن قدّامك — تضيف مهام، تتحفظ، وتظهر تلقائيًا في المهام لما يجي معادها -->
+    <!-- نافذة تخطيط اليوم: نفس فكرة التطبيق بس مصغّر لقسمين بس (المهام + الملاحظات) مربوطين بيوم معيّن -->
+    <div class="modal" id="dayPlannerModal" onclick="if(event.target===this) closeDayPlanner()">
+        <div class="modal-content">
+            <h3 style="color:var(--accent); margin-bottom:4px;" id="dayPlannerTitle">—</h3>
+            <div class="settings-section-desc" style="margin-bottom:12px;">ضيف مهام وملاحظات لليوم ده وادوس حفظ — هتظهر لوحدها في "المهام" و"الملاحظات" أول ما يجي اليوم ده فعليًا، وتقدر تعدّل عليها في أي وقت لحد ما يجي معادها.</div>
+
+            <div style="display:flex; gap:8px; margin-bottom:14px;">
+                <button class="btn" id="plannerTabTasksBtn" style="flex:1;" onclick="switchPlannerTab('tasks')">📝 المهام</button>
+                <button class="btn btn-secondary" id="plannerTabNotesBtn" style="flex:1;" onclick="switchPlannerTab('notes')">📖 الملاحظات</button>
+            </div>
+
+            <!-- قسم المهام -->
+            <div id="plannerTasksPane">
+                <div class="task-options-row" style="margin-bottom:8px;">
+                    <input type="text" id="plannerTaskTitle" placeholder="اسم المهمة..." style="flex:2;" onkeypress="if(event.key==='Enter'){ addPlannedTask(); }">
+                </div>
+                <div class="task-options-row" style="margin-bottom:10px; gap:6px;">
+                    <select id="plannerTaskCategory" style="flex:1;"></select>
+                    <select id="plannerTaskPriority" style="flex:1;">
+                        <option value="pri-highest">🔴 مهم جدًا</option>
+                        <option value="pri-high">🟠 مهم</option>
+                        <option value="pri-medium" selected>🟡 متوسط</option>
+                        <option value="pri-low">🔵 منخفض</option>
+                    </select>
+                </div>
+                <button class="btn" style="width:100%; margin-bottom:14px;" onclick="addPlannedTask()">➕ إضافة مهمة للخطة</button>
+                <div id="dayPlannerList" style="display:flex; flex-direction:column; gap:8px; max-height:34vh; overflow-y:auto;"></div>
+            </div>
+
+            <!-- قسم الملاحظات -->
+            <div id="plannerNotesPane" style="display:none;">
+                <div class="task-options-row" style="margin-bottom:8px;">
+                    <input type="text" id="plannerNoteTitle" placeholder="عنوان الملاحظة..." style="flex:1;">
+                </div>
+                <textarea id="plannerNoteContent" placeholder="اكتب ملاحظتك هنا..." rows="4" style="width:100%; margin-bottom:10px; background:var(--input-bg); color:var(--text-primary); border:1px solid var(--card-border); border-radius:var(--radius-sm); padding:8px; font-family:inherit; resize:vertical;"></textarea>
+                <button class="btn" id="plannerNoteSubmitBtn" style="width:100%; margin-bottom:14px;" onclick="addOrUpdatePlannedNote()">➕ إضافة ملاحظة للخطة</button>
+                <div id="dayPlannerNotesList" style="display:flex; flex-direction:column; gap:8px; max-height:34vh; overflow-y:auto;"></div>
+            </div>
+
+            <div class="btn-group" style="margin-top:14px;">
+                <button class="btn" onclick="saveDayPlannerAndClose()">حفظ ✅</button>
+                <button class="btn btn-secondary" onclick="closeDayPlanner()">إغلاق</button>
+            </div>
+        </div>
+    </div>

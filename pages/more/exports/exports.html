@@ -1,0 +1,23 @@
+        <!-- التصديرات: كل حاجة ليها علاقة بتصدير المهام والتقارير في مكان واحد -->
+        <!-- (تصدير الملاحظات PDF ودمج ملفات PDF فضلوا في مكانهم جوه محرر الملاحظات) -->
+        <section class="view-section" id="section-exports">
+            <div class="section-subtitle" style="margin-bottom:16px; margin-top:4px;">كل خيارات تصدير المهام والتقارير في مكان واحد</div>
+
+            <div class="chart-box">
+                <div class="chart-header">📥 تصدير المهام</div>
+                <div class="settings-section-desc" style="margin-bottom:10px;">تصدير قائمة المهام كملف PDF يشمل عنوان المهمة والتصنيف والأولوية والحالة.</div>
+                <div class="btn-group">
+                    <button class="btn" onclick="exportTasksToPDF('today')">📥 تصدير مهام اليوم</button>
+                    <button class="btn btn-secondary" onclick="exportTasksToPDF('week')">📥 تصدير مهام الأسبوع</button>
+                </div>
+            </div>
+
+            <div class="chart-box">
+                <div class="chart-header">📥 تصدير تقرير</div>
+                <div class="settings-section-desc" style="margin-bottom:10px;">تقرير PDF يشمل إجمالي ساعات التركيز، عدد المهام المكتملة، ملخص يومي، توزيع المهام حسب التصنيف، وقائمة بالمهام المُنجزة.</div>
+                <div class="btn-group">
+                    <button class="btn" onclick="exportProductivityReport(7)">📥 تقرير آخر 7 أيام</button>
+                    <button class="btn btn-secondary" onclick="exportProductivityReport(30)">📥 تقرير آخر 30 يوم</button>
+                </div>
+            </div>
+        </section>

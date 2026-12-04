@@ -1,0 +1,103 @@
+        <!-- قسم جدول المهام -->
+        <section class="view-section" id="section-taskTable">
+            <!-- شاشة قائمة الجداول -->
+            <div id="taskTableListView">
+                <div class="section-subtitle" style="margin-bottom:14px; margin-top:4px;">اعمل جداول لمهامك، ولّدها بالذكاء الاصطناعي أو ابدأ فاضية، وحدد طابعها وألوانها وصدّرها</div>
+                <button class="btn" style="width:100%; margin-bottom:16px;" onclick="openNewTaskTableModal()">➕ جدول جديد</button>
+                <div id="taskTableListContainer"></div>
+            </div>
+
+            <!-- شاشة تحرير جدول واحد -->
+            <div id="taskTableEditorView" style="display:none;">
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:12px; flex-wrap:wrap;">
+                    <button class="btn btn-secondary" onclick="closeTaskTableEditor()">◀ رجوع للجداول</button>
+                    <input type="text" id="taskTableNameInput" style="flex:1; min-width:120px; padding:8px 10px; border-radius:8px; border:1px solid var(--card-border); background:var(--input-bg); color:var(--text-primary);" placeholder="اسم الجدول" oninput="renameCurrentTaskTable(this.value)">
+                </div>
+
+                <div class="chart-box" style="margin-bottom:14px;">
+                    <div class="chart-header">🎭 طابع الجدول</div>
+                    <div class="tbl-theme-picker" id="taskTableThemePicker">
+                        <div class="tbl-theme-opt" data-theme-name="heritage" onclick="setTaskTableTheme('heritage')"><span class="tbl-theme-opt-emoji">📜</span>تراثي</div>
+                        <div class="tbl-theme-opt" data-theme-name="modern" onclick="setTaskTableTheme('modern')"><span class="tbl-theme-opt-emoji">▫️</span>عصري</div>
+                        <div class="tbl-theme-opt" data-theme-name="notebook" onclick="setTaskTableTheme('notebook')"><span class="tbl-theme-opt-emoji">📓</span>دفتر</div>
+                    </div>
+                    <div class="tbl-style-variant-row">
+                        <span>شكل الخانات كبسولة (pill)</span>
+                        <label class="tbl-switch">
+                            <input type="checkbox" id="taskTablePillToggle" onchange="setTaskTablePillStyle(this.checked)">
+                            <span class="tbl-switch-slider"></span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="chart-box" style="margin-bottom:14px;">
+                    <div class="chart-header">🎨 ألوان الجدول</div>
+                    <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
+                        <div class="custom-color-row" style="gap:6px;">
+                            <span style="font-size:0.82rem;">خلفية الجدول</span>
+                            <input type="color" id="taskTableBgColor" value="#ffffff" oninput="setTaskTableBgColor(this.value)">
+                        </div>
+                        <div class="custom-color-row" style="gap:6px;">
+                            <span style="font-size:0.82rem;">لون رأس الجدول</span>
+                            <input type="color" id="taskTableHeaderColor" value="#c9873f" oninput="setTaskTableHeaderColor(this.value)">
+                        </div>
+                        <div class="custom-color-row" style="gap:6px;">
+                            <span style="font-size:0.82rem;">لون الخطوط</span>
+                            <input type="color" id="taskTableBorderColor" value="#c9873f" oninput="setTaskTableBorderColor(this.value)">
+                        </div>
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn btn-secondary" onclick="addTaskTableRow()">➕ صف</button>
+                        <button class="btn btn-secondary" onclick="removeTaskTableRow()">➖ صف</button>
+                        <button class="btn btn-secondary" onclick="addTaskTableCol()">➕ عمود</button>
+                        <button class="btn btn-secondary" onclick="removeTaskTableCol()">➖ عمود</button>
+                    </div>
+                    <div style="font-size:0.72rem; color:var(--text-secondary); margin-top:8px;">💡 اضغط ضغطة مطوّلة على أي خانة عشان تلوّنها لوحدها، أو تضيف/تحذف صفها وعمودها مباشرة</div>
+                </div>
+
+                <div class="chart-box" style="margin-bottom:14px;">
+                    <div class="chart-header">📏 مقاس عمود محدد</div>
+                    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                        <select id="taskTableColSelect" onchange="loadTaskTableColWidth()" style="flex:1; min-width:100px;"></select>
+                        <input type="number" id="taskTableColWidthInput" min="40" max="600" step="5" style="width:90px;" oninput="setTaskTableColWidth(this.value)">
+                        <span style="font-size:0.78rem; color:var(--text-secondary);">px</span>
+                    </div>
+                </div>
+
+                <div class="tbl-outer-wrap">
+                    <div id="taskTableGridWrap"></div>
+                </div>
+
+                <div class="btn-group" style="margin-top:16px;">
+                    <button class="btn" onclick="exportTaskTableToPDF()">📥 تصدير PDF</button>
+                    <button class="btn btn-secondary" onclick="exportTaskTableToImage()">🖼️ تصدير صورة</button>
+                    <button class="btn btn-secondary" style="color:#e53e3e;" onclick="deleteCurrentTaskTable()">🗑️ حذف الجدول</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- قائمة السياق لخانة جدول المهام (تظهر بالضغط الطويل) -->
+        <div class="tbl-cell-menu-backdrop" id="taskTableCellMenuBackdrop" onclick="closeTaskTableCellMenu()"></div>
+        <div class="tbl-cell-menu" id="taskTableCellMenu">
+            <input type="color" id="taskTableCellColorInput" style="position:absolute; width:1px; height:1px; opacity:0; pointer-events:none;" onchange="setTaskTableCellColor(this.value)">
+            <div class="tbl-menu-title">🎨 لون الخانة</div>
+            <button id="taskTableApplyLastColorBtn" onclick="applyLastTaskTableCellColor()" style="display:none;">✅ تطبيق آخر لون <span class="tbl-last-swatch" id="taskTableLastColorSwatch"></span></button>
+            <button onclick="document.getElementById('taskTableCellColorInput').click()">🎨 لون مخصص</button>
+            <button onclick="setTaskTableCellColor(null)">🧽 إزالة اللون</button>
+            <div class="tbl-menu-sep"></div>
+            <div class="tbl-menu-title">شكل الخانة</div>
+            <div class="tbl-shape-row">
+                <button onclick="setTaskTableCellShape('pill')"><span class="tbl-shape-ico s-pill"></span>بيضاوي</button>
+                <button onclick="setTaskTableCellShape('square')"><span class="tbl-shape-ico s-square"></span>مربع</button>
+                <button onclick="setTaskTableCellShape('rect')"><span class="tbl-shape-ico s-rect"></span>مستطيل</button>
+                <button onclick="setTaskTableCellShape('none')"><span class="tbl-shape-ico s-none"></span>عادي</button>
+            </div>
+            <div class="tbl-menu-sep"></div>
+            <button onclick="taskTableCellMenuAction('merge')">🔗 دمج مع خانات تانية</button>
+            <button id="taskTableUnmergeBtn" onclick="taskTableCellMenuAction('unmerge')" style="display:none;">✂️ فك الدمج</button>
+            <div class="tbl-menu-sep"></div>
+            <button onclick="taskTableCellMenuAction('addRowAfter')">➕ إضافة صف بعده</button>
+            <button onclick="taskTableCellMenuAction('addColAfter')">➕ إضافة عمود بعده</button>
+            <button class="tbl-danger-item" onclick="taskTableCellMenuAction('delRow')">🗑️ حذف الصف</button>
+            <button class="tbl-danger-item" onclick="taskTableCellMenuAction('delCol')">🗑️ حذف العمود</button>
+        </div>

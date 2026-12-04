@@ -1,0 +1,11 @@
+    <!-- نافذة اقتراح أهم مهمة دلوقتي -->
+    <div class="modal" id="mostImportantModal" onclick="if(event.target===this) closeMostImportantModal()">
+        <div class="modal-content">
+            <h3 style="color:var(--accent); margin-bottom:10px;">🎯 أهم حاجة دلوقتي</h3>
+            <div id="mostImportantBody" style="text-align:right; font-size:0.85rem; line-height:1.8; color:var(--text-primary);"></div>
+            <div class="btn-group" style="margin-top:14px; flex-direction:column;">
+                <button class="btn" id="mostImportantStartBtn" onclick="startMostImportantTask()">⏱️ ابدأ المؤقت الآن</button>
+                <button class="btn btn-secondary" onclick="closeMostImportantModal()">إغلاق</button>
+            </div>
+        </div>
+    </div>

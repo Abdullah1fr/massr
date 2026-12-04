@@ -1,0 +1,122 @@
+        <!-- مدرب الذكاء الاصطناعي: شات بيقدر يقرا ويعدّل مهامك وملاحظاتك عن طريق Gemini API -->
+        <section class="view-section" id="section-ai-assistant">
+            <div class="section-subtitle" id="aiSectionSubtitle" style="margin-bottom:4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">اسأله عن مهامك، أو خليه يضيفلك مهمة أو ملاحظة مباشرة</div>
+
+            <!-- قائمة المحادثات السابقة المحفوظة (بتتفتح/تتقفل بزرار "📂 السابقة") -->
+            <div id="aiConversationsListBox" class="chart-box" style="display:none; margin-bottom:14px;">
+                <div class="chart-header" style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                    <span>📂 المحادثات المحفوظة</span>
+                    <button class="btn btn-secondary" style="font-size:0.65rem; padding:5px 8px; color:#ff6b6b;" onclick="deleteAllAIConversations()">🗑️ حذف الكل</button>
+                </div>
+                <div id="aiConversationsListContent" class="settings-section-desc"></div>
+            </div>
+
+            <!-- حالة: مفيش مفتاح Gemini API متسجل -->
+            <div id="aiNoKeyBox" class="chart-box" style="display:none;">
+                <div class="chart-header">🔑 محتاج مفتاح Gemini API الأول</div>
+                <div class="settings-section-desc" style="margin-bottom:10px;">
+                    المساعد محتاج مفتاح Gemini API. سجّل دخول بحسابك وضيف مفتاحك من الإعدادات، وهيتحفظ على حسابك بأمان.
+                </div>
+                <button class="btn" style="width:100%;" onclick="closeSectionOpenSettings()">⚙️ فتح الإعدادات وإضافة مفتاح</button>
+            </div>
+
+            <!-- حالة: فيه مفتاح مسجّل ومحتاج نوصل للحد الأقصى -->
+            <div id="aiLimitReachedBox" class="chart-box" style="display:none;">
+                <div class="chart-header">⚠️ وصلت للحد الأقصى</div>
+                <div class="settings-section-desc">استهلكت الحد المسموح به من كل المفاتيح المتاحة. سجّل مفتاح شخصي جديد من الإعدادات لو حابب تكمل.</div>
+            </div>
+
+            <!-- حالة: الشات شغال -->
+            <div id="aiChatBox" style="display:none;">
+                <div class="ai-chat-empty-state" id="aiChatEmptyState" style="display:none;">
+                    <div id="aiChatEmptyGreeting" style="display:flex; flex-direction:column; align-items:center; gap:12px; width:100%;">
+                        <div class="ai-chat-empty-spark">
+                            <span class="ai-ico-ci"></span>
+                        </div>
+                        <div class="ai-chat-empty-title" id="aiChatEmptyTitle">إيه اللي في بالك دلوقتي؟</div>
+                        <div class="ai-chat-empty-sub">اسألني عن مهامك، أو دوس على <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" width="13" height="13" style="vertical-align:-2px;"><rect x="3" y="10" width="2.4" height="4" rx="1.2" fill="currentColor"/><rect x="7.4" y="6" width="2.4" height="12" rx="1.2" fill="currentColor"/><rect x="11.8" y="2.5" width="2.4" height="19" rx="1.2" fill="currentColor"/><rect x="16.2" y="6" width="2.4" height="12" rx="1.2" fill="currentColor"/><rect x="20.6" y="10" width="2.4" height="4" rx="1.2" fill="currentColor"/></svg> وهتكلمني بصوتك على طول زي أي مكالمة</div>
+                    </div>
+                    <!-- أول ما المستخدم يدخل الشات لأول مرة، بيستقبله المساعد برسالة فعلية يسأله فيها عن اسمه، بدل فورم منفصل -->
+                    <div class="ai-chat-name-form" id="aiChatNameForm" style="display:none;">
+                        <div class="ai-msg ai-msg-bot" style="align-self:stretch;">
+                            <div class="ai-msg-avatar-row">
+                                <div class="ai-msg-avatar">
+                                    <span class="ai-ico-ci"></span>
+                                </div>
+                                <span class="ai-msg-bot-name">مدرب الإنتاجية</span>
+                            </div>
+                            أهلاً بيك 👋 قبل ما نبدأ، حابب أنادّيك إيه؟
+                        </div>
+                        <div class="ai-chat-name-input-row">
+                            <input type="text" id="aiChatNameInput" placeholder="اكتب اسمك هنا..." onkeydown="if(event.key==='Enter'){saveAIUserName();}">
+                            <button type="button" class="btn" onclick="saveAIUserName()">➤</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="ai-chat-window" id="aiChatMessages" style="padding-bottom:150px;"></div>
+            </div>
+
+            <!-- الشريط السفلي بتاع الكتابة: ثابت (position:fixed) فوق الكيبورد مباشرة زي أي شات عادي، مش تابع لطول الصفحة -->
+            <div class="ai-chat-bottom-bar" id="aiChatBottomBar" style="display:none;">
+                <div class="ai-attach-tray" id="aiPendingImageRow" style="display:none;"></div>
+                <div class="ai-rec-note" id="aiRecNote" style="display:none;"></div>
+                <div class="ai-rec-strip" id="aiRecStrip" style="display:none;">
+                    <div class="ai-rec-text empty" id="aiRecText" dir="auto"></div>
+                    <div class="ai-rec-controls">
+                        <button type="button" class="ai-rec-cancel" onclick="aiMicCancel()" title="إلغاء وإهمال الكلام">✕</button>
+                        <div class="ai-rec-wave" id="aiRecWave"></div>
+                        <button type="button" class="ai-rec-stop" onclick="aiMicConfirm()" title="إيقاف التسجيل" aria-label="إيقاف التسجيل"><span></span></button>
+                        <button type="button" class="ai-rec-send" onclick="aiMicSendNow()" title="تفريغ الكلام وإرساله للمساعد فورًا" aria-label="إرسال"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+                    </div>
+                </div>
+                <div class="ai-chat-input-row" id="aiChatInputRow" style="position:relative;">
+                    <input type="file" id="aiFilesInput" accept="*/*" style="display:none;" onchange="handleAIImageSelected(event)">
+                    <input type="file" id="aiGalleryFileInput" accept="image/*" multiple style="display:none;" onchange="handleAIImageSelected(event)">
+                    <input type="file" id="aiCameraFileInput" accept="image/*" capture="environment" style="display:none;" onchange="handleAIImageSelected(event)">
+                    <input type="text" id="aiChatInput" placeholder="اسأل مدرب الإنتاجية" onkeydown="if(event.key==='Enter'){sendAIChatMessage();}" oninput="updateAIChatInputRowState()">
+                    <div class="ai-chat-input-icons-row">
+                        <button type="button" class="ai-icon-btn ai-chat-attach-btn" title="ارفق صورة أو ملف" onclick="toggleAIAttachMenu()">+</button>
+                        <button type="button" class="ai-thinking-btn" id="aiThinkingBtn" title="مستوى التفكير" onclick="toggleAIThinkingPreference()">🧠 تفكير: تلقائي</button>
+                        <div class="ai-chat-input-spacer"></div>
+                        <button type="button" class="ai-icon-btn" id="aiMicBtn" title="تكلم بدل الكتابة" onclick="toggleAIVoiceInput()">🎙️</button>
+                        <button type="button" class="ai-icon-btn ai-voice-call-btn" id="aiVoiceCallBtn" title="اتكلم مع المساعد (مكالمة صوتية حقيقية)" onclick="aiVoiceCallBtnTap()">
+                            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" width="20" height="20">
+                                <rect x="3" y="10" width="2.4" height="4" rx="1.2" fill="currentColor"/>
+                                <rect x="7.4" y="6" width="2.4" height="12" rx="1.2" fill="currentColor"/>
+                                <rect x="11.8" y="2.5" width="2.4" height="19" rx="1.2" fill="currentColor"/>
+                                <rect x="16.2" y="6" width="2.4" height="12" rx="1.2" fill="currentColor"/>
+                                <rect x="20.6" y="10" width="2.4" height="4" rx="1.2" fill="currentColor"/>
+                            </svg>
+                        </button>
+                        <button type="button" class="btn" id="aiChatSendBtn" onclick="sendAIChatMessage()">➤</button>
+                        <button type="button" class="btn" id="aiStopBtn" onclick="stopAIResponse()" title="إيقاف الرد">■</button>
+                    </div>
+                </div>
+                <div class="ai-chat-footer-note" id="aiRequestCounter"></div>
+            </div>
+        </section>
+
+        <!-- شيت المرفقات الخاص بمدرب الذكاء الاصطناعي: بره صف الإدخال عشان الـ position:fixed يشتغل بحرية -->
+        <div class="ai-attach-sheet-overlay" id="aiAttachSheetOverlay" onclick="if(event.target===this) closeAIAttachMenu();">
+            <div class="ai-attach-sheet" id="aiAttachSheet">
+                <div class="ai-attach-sheet-handle"></div>
+                <div class="ai-attach-sheet-header">
+                    <span>إضافة للمحادثة</span>
+                    <button type="button" class="ai-attach-sheet-close" onclick="closeAIAttachMenu()">✕</button>
+                </div>
+                <div class="ai-attach-sheet-options">
+                    <button type="button" class="ai-attach-sheet-option" onclick="closeAIAttachMenu(); openAICameraCapture();">
+                        <span class="ai-attach-sheet-icon">📷</span>
+                        <span>الكاميرا</span>
+                    </button>
+                    <button type="button" class="ai-attach-sheet-option" onclick="closeAIAttachMenu(); document.getElementById('aiGalleryFileInput').click();">
+                        <span class="ai-attach-sheet-icon">🖼️</span>
+                        <span>الصور</span>
+                    </button>
+                    <button type="button" class="ai-attach-sheet-option" onclick="closeAIAttachMenu(); document.getElementById('aiFilesInput').click();">
+                        <span class="ai-attach-sheet-icon">📁</span>
+                        <span>ملفات</span>
+                    </button>
+                </div>
+            </div>
+        </div>

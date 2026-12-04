@@ -1,0 +1,33 @@
+    <!-- نافذة تجهيز/حفظ ملف PDF -->
+    <div class="modal" id="pdfExportModal" onclick="if(event.target===this) closePdfExportModal()">
+        <div class="modal-content">
+            <div id="pdfExportProgressView">
+                <h3 style="color:var(--accent); margin-bottom:10px;">📄 جاري تجهيز الملف</h3>
+                <p style="font-size:0.8rem; color:var(--text-secondary); margin-bottom:16px;">جاري تجهيز الملف للحفظ على الجهاز...</p>
+                <div style="background:var(--input-bg); border-radius:20px; height:10px; overflow:hidden; border:1px solid var(--card-border);">
+                    <div id="pdfExportProgressBar" style="height:100%; width:0%; background:var(--accent); border-radius:20px; transition: width 0.2s ease;"></div>
+                </div>
+            </div>
+            <div id="pdfExportConfirmView" style="display:none;">
+                <h3 style="color:var(--accent); margin-bottom:10px;">✅ الملف جاهز</h3>
+                <p style="font-size:0.8rem; color:var(--text-secondary); margin-bottom:16px;">تم تجهيز ملف PDF بنجاح، عايز تحفظه على الجهاز؟</p>
+                <div class="btn-group">
+                    <button class="btn" onclick="confirmPdfSave()">💾 حفظ الملف</button>
+                    <button class="btn btn-secondary" onclick="cancelPdfSave()">↩️ تراجع</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة اختيار عدة ملاحظات لدمجها في ملف PDF واحد -->
+    <div class="modal" id="multiExportModal" onclick="if(event.target===this) closeMultiExportModal()">
+        <div class="modal-content">
+            <h3 style="color:var(--accent); margin-bottom:10px;">🗂️ تصدير عدة صفحات في PDF واحد</h3>
+            <p style="font-size:0.75rem; color:var(--text-secondary); margin-bottom:12px;">اختار الصفحات اللي عايزها، بترتيب دوسك عليها هيبقى ترتيبها في الملف. كل صفحة هتاخد صفحة مستقلة في الـ PDF.</p>
+            <div id="multiExportList" style="display:flex; flex-direction:column; gap:6px; max-height:280px; overflow-y:auto; text-align:right; margin-bottom:14px;"></div>
+            <div class="btn-group">
+                <button class="btn" onclick="confirmMultiExport()">📄 تصدير المحدد</button>
+                <button class="btn btn-secondary" onclick="closeMultiExportModal()">إلغاء</button>
+            </div>
+        </div>
+    </div>

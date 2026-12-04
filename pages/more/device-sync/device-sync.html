@@ -1,0 +1,39 @@
+    <!-- نافذة مزامنة الأجهزة عبر QR (اتصال مباشر Peer-to-Peer) -->
+    <div class="modal" id="syncModal" onclick="if(event.target===this) closeSyncModal()">
+        <div class="modal-content">
+            <h3 style="color:var(--accent); margin-bottom:10px;">🔗 نقل البيانات بين الأجهزة</h3>
+            <div class="sync-tabs">
+                <button class="sync-tab-btn active" id="syncTabBtn-show" onclick="switchSyncTab('show')">📤 عرض QR (إرسال)</button>
+                <button class="sync-tab-btn" id="syncTabBtn-scan" onclick="switchSyncTab('scan')">📥 استقبال</button>
+            </div>
+
+            <div class="sync-panel active" id="syncPanel-show">
+                <div class="settings-section-desc">افتح الجهاز التاني على تاب "استقبال"، وامسح الكود ده بالكاميرا أو اكتبه يدويًا. الكود بيتغير كل مرة ومحدود بوقت قصير عشان الأمان.</div>
+                <div class="sync-qr-box" id="syncQrBox">
+                    <span style="color:#666; font-size:0.8rem;">جاري التجهيز...</span>
+                </div>
+                <div class="sync-code-box" id="syncCodeText">—</div>
+                <div class="sync-status" id="syncShowStatus"></div>
+            </div>
+
+            <div class="sync-panel" id="syncPanel-scan">
+                <div class="settings-section-desc">امسح الكود بالكاميرا من الجهاز الأول، أو اكتبه يدويًا.</div>
+                <button class="btn" style="width:100%;" id="syncCameraToggleBtn" onclick="toggleSyncCamera()">📷 فتح الكاميرا ومسح الكود</button>
+                <div class="sync-scan-camera-wrap" id="syncCameraWrap">
+                    <video id="syncCameraVideo" playsinline muted autoplay></video>
+                    <div class="sync-scan-frame"></div>
+                </div>
+                <canvas id="syncCameraCanvas" style="display:none;"></canvas>
+                <div class="sync-divider">أو اكتب الكود يدويًا</div>
+                <div class="task-options-row">
+                    <input type="text" id="syncManualCode" placeholder="اكتب الكود هنا..." autocomplete="off" style="text-align:center; font-family:monospace;">
+                </div>
+                <button class="btn" style="width:100%; margin-top:6px;" onclick="startSyncConnection()">🔗 اتصال</button>
+                <div class="sync-status" id="syncScanStatus"></div>
+            </div>
+
+            <div class="btn-group" style="margin-top:14px;">
+                <button class="btn btn-secondary" onclick="closeSyncModal()">إغلاق</button>
+            </div>
+        </div>
+    </div>

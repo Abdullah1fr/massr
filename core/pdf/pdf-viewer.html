@@ -1,0 +1,38 @@
+    <!-- عارض ملفات PDF: بيفتح أي ملف PDF (صور اتحولت لـ PDF / ملف من الجهاز / ملف مرفق بالشات مع الذكاء الاصطناعي) -->
+    <div class="modal" id="pdfViewerModal" onclick="if(event.target===this) closePdfViewer()">
+        <div style="position:relative; width:100%; height:100%; display:flex; flex-direction:column;" onclick="event.stopPropagation()">
+            <div class="markup-toolbar">
+                <button type="button" class="markup-close-btn" title="إغلاق" onclick="closePdfViewer()">✕</button>
+                <span id="pdfViewerFileName">ملف.pdf</span>
+                <button type="button" class="markup-tool-btn" style="background:var(--accent,#f5a623); color:#141a2e; font-weight:800;" onclick="savePdfViewerFile()">⬇️ حفظ على الجهاز</button>
+            </div>
+            <div id="pdfViewerStage">
+                <iframe id="pdfViewerFrame" src="about:blank" title="عارض PDF"></iframe>
+            </div>
+        </div>
+    </div>
+
+    <!-- مودال "فتح PDF" من صفحة المزيد: تحويل صور لـ PDF، أو فتح ملف PDF من الجهاز -->
+    <div class="modal" id="pdfFeatureModal" onclick="if(event.target===this) closePdfFeatureModal()">
+        <div class="modal-content">
+            <h3 style="color:var(--accent); margin-bottom:4px;">📄 فتح PDF</h3>
+            <p class="section-subtitle" style="margin-bottom:6px;">اختار إيه اللي عايز تعمله</p>
+            <button type="button" class="pdf-feature-option" onclick="triggerImagesToPdfPick()">
+                <span class="pdf-feature-option-icon">🖼️</span>
+                <span>
+                    تحويل صور إلى PDF
+                    <span class="pdf-feature-option-desc">اختار صورة أو أكتر، وهنعملها ملف PDF واحد تقدر تعاينه وتحفظه</span>
+                </span>
+            </button>
+            <button type="button" class="pdf-feature-option" onclick="triggerDevicePdfPick()">
+                <span class="pdf-feature-option-icon">📂</span>
+                <span>
+                    فتح ملف PDF من الجهاز
+                    <span class="pdf-feature-option-desc">اختار أي ملف PDF محفوظ عندك وهيتفتح هنا في التطبيق مباشرة</span>
+                </span>
+            </button>
+            <button type="button" class="btn btn-secondary" style="width:100%; margin-top:14px;" onclick="closePdfFeatureModal()">إغلاق</button>
+        </div>
+    </div>
+    <input type="file" id="devicePdfPickInput" accept=".pdf,application/pdf" style="display:none;" onchange="handleDevicePdfSelected(event)">
+    <input type="file" id="imagesToPdfPickInput" accept="image/*" multiple style="display:none;" onchange="handleImagesToPdfSelected(event)">

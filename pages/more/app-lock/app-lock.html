@@ -1,0 +1,14 @@
+    <!-- شاشة قفل التطبيق بكلمة مرور -->
+    <div id="appLockScreen" class="app-lock-screen">
+        <div class="app-lock-box">
+            <div class="app-lock-icon">🔒</div>
+            <div class="app-lock-title">التطبيق مقفول</div>
+            <button id="appLockBiometricBtn" class="btn" style="width:100%; display:none; margin-bottom:10px;" onclick="triggerBiometricUnlock(false)">🔓 افتح بالبصمة / قفل الجهاز</button>
+            <div id="appLockPasswordArea" style="display:none;">
+                <input type="password" id="appLockInput" class="app-lock-input" placeholder="كلمة المرور" autocomplete="off" onkeydown="if(event.key==='Enter') tryUnlockApp()">
+                <button class="btn" style="width:100%; margin-top:12px;" onclick="tryUnlockApp()">فتح 🔓</button>
+                <button class="btn btn-secondary" style="width:100%; margin-top:8px;" onclick="openForgotPasswordModal()">نسيت كلمة المرور؟</button>
+            </div>
+            <div class="app-lock-error" id="appLockError"></div>
+        </div>
+    </div>

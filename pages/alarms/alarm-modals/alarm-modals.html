@@ -1,0 +1,132 @@
+    <!-- نافذة إضافة/تعديل منبه -->
+    <div class="modal" id="alarmEditModal" onclick="if(event.target===this) closeAlarmEditModal()">
+        <div class="modal-content">
+            <h3 style="color:var(--accent); margin-bottom:12px;" id="alarmEditModalTitle">⏰ منبه جديد</h3>
+            <input type="hidden" id="alarmEditIdInput" value="">
+
+            <div class="task-form">
+                <input type="text" id="alarmLabelInput" placeholder="اسم المنبه (هيتكتب لما يرن)" maxlength="60">
+
+                <div class="task-options-row" style="justify-content:center; flex-wrap:wrap;">
+                    <span style="font-size:0.8rem;">الوقت:</span>
+                    <div class="alarm-time-picker">
+                        <div class="time-box"><label>ساعة</label><input type="number" id="alarmHourInput" min="0" max="23" inputmode="numeric" maxlength="2" oninput="clampAlarmTimeField(this,0,23)"></div>
+                        <span class="time-sep">:</span>
+                        <div class="time-box"><label>دقيقة</label><input type="number" id="alarmMinuteInput" min="0" max="59" inputmode="numeric" maxlength="2" oninput="clampAlarmTimeField(this,0,59)"></div>
+                        <span class="time-sep">:</span>
+                        <div class="time-box"><label>ثانية</label><input type="number" id="alarmSecondInput" min="0" max="59" inputmode="numeric" maxlength="2" oninput="clampAlarmTimeField(this,0,59)"></div>
+                    </div>
+                </div>
+                <div class="task-options-row" style="justify-content:center; flex-wrap:wrap;">
+                    <span style="font-size:0.8rem;">تاريخ محدد (اختياري):</span>
+                    <div class="alarm-time-picker">
+                        <div class="time-box"><label>يوم</label><input type="number" id="alarmDayInput" min="1" max="31" inputmode="numeric" maxlength="2" placeholder="--"></div>
+                        <span class="time-sep">/</span>
+                        <div class="time-box"><label>شهر</label><input type="number" id="alarmMonthInput" min="1" max="12" inputmode="numeric" maxlength="2" placeholder="--"></div>
+                        <span class="time-sep">/</span>
+                        <div class="time-box"><label>سنة</label><input type="number" id="alarmYearInput" min="2024" max="2100" inputmode="numeric" maxlength="4" placeholder="----" style="width:66px;"></div>
+                        <button type="button" class="btn btn-secondary" style="font-size:0.65rem; padding:5px 8px; margin-top:14px;" onclick="clearAlarmDateFields()">✖️ مسح</button>
+                    </div>
+                </div>
+                <div class="settings-section-desc" style="margin-top:-6px;">سيب حقل التاريخ فاضي عشان المنبه يرن أول ما يوصل الوقت ده حسب التكرار تحت. حدده لو عايزه يرن في يوم بعينه بس.</div>
+
+                <div>
+                    <span style="font-size:0.8rem;">التكرار:</span>
+                    <div class="alarm-sound-row" id="alarmRepeatModeRow" style="margin-top:6px;">
+                        <div class="alarm-sound-chip" data-mode="once" onclick="chooseAlarmRepeatMode('once')">1️⃣ مرة واحدة</div>
+                        <div class="alarm-sound-chip" data-mode="daily" onclick="chooseAlarmRepeatMode('daily')">🔁 يومي</div>
+                        <div class="alarm-sound-chip" data-mode="custom" onclick="chooseAlarmRepeatMode('custom')">⚙️ مخصص</div>
+                    </div>
+                    <div id="alarmRepeatCustomBox" style="display:none; margin-top:8px;">
+                        <div class="alarm-sound-row" id="alarmRepeatSubModeRow" style="margin-bottom:8px;">
+                            <div class="alarm-sound-chip" data-submode="interval" onclick="chooseAlarmRepeatSubMode('interval')">📆 كل X يوم</div>
+                            <div class="alarm-sound-chip" data-submode="weekdays" onclick="chooseAlarmRepeatSubMode('weekdays')">🗓️ أيام محددة</div>
+                        </div>
+                        <div id="alarmRepeatIntervalBox" style="display:none;">
+                            <div class="task-options-row" style="justify-content:center; align-items:center;">
+                                <span style="font-size:0.8rem;">يتكرر كل</span>
+                                <input type="number" id="alarmRepeatIntervalInput" min="1" value="2" style="max-width:80px; flex:none; text-align:center;">
+                                <span style="font-size:0.8rem;">يوم</span>
+                            </div>
+                        </div>
+                        <div id="alarmRepeatWeekdaysBox" style="display:none;">
+                            <div class="alarm-sound-row" id="alarmRepeatWeekdaysChips"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="position:relative;">
+                    <span style="font-size:0.8rem;">اربطه بمهمة (اختياري):</span>
+                    <input type="hidden" id="alarmLinkedTaskId" value="">
+                    <input type="text" id="alarmTaskSearchInput" placeholder="اكتب اسم المهمة للبحث..." autocomplete="off" style="margin-top:6px;" oninput="onAlarmTaskSearchInput()" onfocus="onAlarmTaskSearchInput()">
+                    <div id="alarmTaskSearchResults" class="alarm-task-search-results" style="display:none;"></div>
+                    <button type="button" class="btn btn-secondary" style="margin-top:6px; font-size:0.68rem; padding:5px 10px;" onclick="clearAlarmLinkedTask()">✖️ بدون ربط بمهمة</button>
+                    <label style="display:flex; align-items:center; gap:8px; margin-top:8px; font-size:0.78rem; cursor:pointer;">
+                        <input type="checkbox" id="alarmAutoCompleteTaskInput" checked style="width:16px; height:16px; flex:none;">
+                        علّم المهمة "منجزة" تلقائيًا لما أوقف رنين المنبه (لو مش متحدد، هتوقف المنبه بس والمهمة تفضل زي ما هي وانت اللي تحددها بنفسك)
+                    </label>
+                </div>
+
+                <div>
+                    <span style="font-size:0.8rem;">النغمة:</span>
+                    <div class="alarm-sound-row" id="alarmSoundChipsRow"></div>
+                    <button type="button" class="sound-preview-stop-btn" style="display:none;" onclick="stopAllSoundPreviews()">⏹️ إيقاف الصوت</button>
+                    <input type="file" id="alarmCustomSoundFileInput" accept="audio/*" style="display:none;" onchange="handleAlarmCustomSoundFile(event)">
+                </div>
+            </div>
+
+            <div class="btn-group" style="margin-top:14px;">
+                <button class="btn" onclick="saveAlarmFromModal()">حفظ المنبه ✅</button>
+                <button class="btn btn-secondary" onclick="closeAlarmEditModal()">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة إضافة/تعديل ملاحظة "ذكّرني بحاجة" -->
+    <div class="modal" id="selfNoteEditModal" onclick="if(event.target===this) closeSelfNoteEditModal()">
+        <div class="modal-content">
+            <h3 style="color:var(--accent); margin-bottom:12px;" id="selfNoteEditModalTitle">🗒️ ملاحظة جديدة</h3>
+            <input type="hidden" id="selfNoteEditIdInput" value="">
+
+            <div class="task-form">
+                <textarea id="selfNoteTextInput" placeholder="اكتب اللي عايز تفتكره..." maxlength="300" rows="3"></textarea>
+
+                <div class="task-options-row" style="justify-content:center; flex-wrap:wrap;">
+                    <span style="font-size:0.8rem;">التاريخ:</span>
+                    <div class="alarm-time-picker">
+                        <div class="time-box"><label>يوم</label><input type="number" id="selfNoteDayInput" min="1" max="31" inputmode="numeric" maxlength="2" placeholder="--"></div>
+                        <span class="time-sep">/</span>
+                        <div class="time-box"><label>شهر</label><input type="number" id="selfNoteMonthInput" min="1" max="12" inputmode="numeric" maxlength="2" placeholder="--"></div>
+                        <span class="time-sep">/</span>
+                        <div class="time-box"><label>سنة</label><input type="number" id="selfNoteYearInput" min="2024" max="2100" inputmode="numeric" maxlength="4" placeholder="----" style="width:66px;"></div>
+                    </div>
+                </div>
+                <div class="task-options-row" style="justify-content:center; flex-wrap:wrap;">
+                    <span style="font-size:0.8rem;">الوقت:</span>
+                    <div class="alarm-time-picker">
+                        <div class="time-box"><label>ساعة</label><input type="number" id="selfNoteHourInput" min="0" max="23" inputmode="numeric" maxlength="2" oninput="clampAlarmTimeField(this,0,23)"></div>
+                        <span class="time-sep">:</span>
+                        <div class="time-box"><label>دقيقة</label><input type="number" id="selfNoteMinuteInput" min="0" max="59" inputmode="numeric" maxlength="2" oninput="clampAlarmTimeField(this,0,59)"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="btn-group" style="margin-top:14px;">
+                <button class="btn" onclick="saveSelfNoteFromModal()">حفظ الملاحظة ✅</button>
+                <button class="btn btn-secondary" onclick="closeSelfNoteEditModal()">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة رنين المنبه — بتظهر جوه التطبيق لما يوصل ميعاد المنبه (والتطبيق فاتح) -->
+    <div class="modal alarm-ringing-modal" id="alarmRingingModal">
+        <div class="modal-content">
+            <div class="alarm-ringing-icon">⏰</div>
+            <div style="font-size:1.15rem; font-weight:900; color:var(--accent); margin-bottom:4px;" id="alarmRingingLabel"></div>
+            <div style="color:var(--text-secondary); font-size:0.85rem; margin-bottom:6px;" id="alarmRingingTime"></div>
+            <div style="font-size:0.82rem; margin-bottom:14px;" id="alarmRingingTaskLine"></div>
+            <div class="btn-group">
+                <button class="btn" style="width:100%;" onclick="stopRingingAlarm()">إيقاف المنبه ✅</button>
+            </div>
+        </div>
+    </div>

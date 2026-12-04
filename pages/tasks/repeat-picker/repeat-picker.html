@@ -1,0 +1,20 @@
+    <div class="modal" id="customRepeatModal" onclick="if(event.target===this) closeCustomRepeatModal()">
+        <div class="modal-content">
+            <h3 style="color:var(--accent); margin-bottom:10px;">🔁 تكرار مخصص</h3>
+            <div class="settings-section-desc" style="margin-bottom:14px;">حدد كل قد إيه تتكرر المهمة، وعدد المرات اللي عايزها تتكرر. بعد ما العدد يخلص، المهمة هتتوقف عن التكرار تلقائيًا.</div>
+            <div class="task-options-row" style="justify-content:center; margin-bottom:10px;">
+                <span>تتكرر كل</span>
+                <input type="number" id="customRepeatIntervalInput" min="1" value="2" style="max-width:70px;">
+                <span>يوم</span>
+            </div>
+            <div class="task-options-row" style="justify-content:center; margin-bottom:6px;">
+                <span>عدد مرات التكرار</span>
+                <input type="number" id="customRepeatCountInput" min="1" value="5" style="max-width:70px;">
+                <span>مرة</span>
+            </div>
+            <div class="btn-group" style="margin-top:14px;">
+                <button class="btn" onclick="saveCustomRepeatModal()">حفظ ✅</button>
+                <button class="btn btn-secondary" onclick="closeCustomRepeatModal()">إلغاء</button>
+            </div>
+        </div>
+    </div>

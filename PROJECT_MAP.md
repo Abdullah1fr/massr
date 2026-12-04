@@ -78,3 +78,52 @@
 | pages/more/quran/tafsir-audio/tafsir-audio.js | 52.0 | القراءة الصوتية للتفسير والترجمة — صوت Gemini (أصوات رجالي بس) + حفظ كل مقطع في IndexedDB  |
 | pages/more/quran/tajweed/settings-and-explain.js | 75.6 | إعدادات التجويد |
 | pages/more/quran/audio/player-bar.js | 26.4 | الإعدادات العامة |
+
+## ملفات HTML
+
+ملف index.html بقى بيتبني تلقائيًا من src/index.template.html + ملفات HTML دي (بسكربت tools/build.mjs). عدّل في الملفات دي مش في index.html، وبعدين شغّل: node tools/build.mjs
+
+| الملف | الحجم (KB) |
+|---|---|
+| core/splash/splash.html | 0.6 |
+| pages/more/app-lock/app-lock.html | 1.0 |
+| core/shell/header.html | 2.8 |
+| pages/tasks/tasks.html | 6.2 |
+| pages/timer/timer.html | 6.1 |
+| pages/notes/notes.html | 11.9 |
+| pages/reports/reports.html | 8.7 |
+| pages/more/quran/quran.html | 28.9 |
+| pages/more/more.html | 5.2 |
+| pages/more/task-table/task-table.html | 7.7 |
+| pages/tasks/week-calendar/week-calendar.html | 1.5 |
+| pages/more/exports/exports.html | 1.5 |
+| pages/alarms/alarms.html | 5.4 |
+| pages/more/matrix/matrix.html | 0.9 |
+| pages/more/ai-coach/ai-coach.html | 9.9 |
+| pages/more/quran/player-bar.html | 2.8 |
+| core/shell/bottom-nav.html | 0.9 |
+| pages/more/quran/sheets.html | 25.2 |
+| pages/more/settings/settings.html | 23.1 |
+| pages/more/task-table/new-table-modal.html | 2.8 |
+| pages/reports/day-detail/day-detail.html | 0.6 |
+| pages/tasks/postpone/postpone.html | 3.1 |
+| pages/tasks/day-planner/day-planner.html | 3.4 |
+| pages/tasks/smart-priority/smart-priority.html | 1.0 |
+| pages/tasks/reminders/reminders.html | 2.4 |
+| pages/alarms/alarm-modals/alarm-modals.html | 9.9 |
+| pages/reports/daily-goal/daily-goal.html | 0.9 |
+| pages/more/account/password-recovery.html | 5.8 |
+| pages/tasks/repeat-picker/repeat-picker.html | 1.3 |
+| pages/more/ai-coach/name-gate/name-gate.html | 1.2 |
+| pages/tasks/templates/templates.html | 0.8 |
+| pages/tasks/pickers/pickers.html | 3.0 |
+| pages/timer/timer-modal/timer-modal.html | 1.5 |
+| pages/tasks/most-important/most-important.html | 0.7 |
+| pages/notes/pdf-export/pdf-export.html | 2.3 |
+| core/pdf/pdf-size.html | 2.1 |
+| pages/more/device-sync/device-sync.html | 2.4 |
+| core/downloads/downloads.html | 2.5 |
+| pages/more/ai-coach/image-viewer/image-viewer.html | 2.7 |
+| core/pdf/pdf-viewer.html | 2.5 |
+| pages/more/ai-coach/image-viewer/add-to-note.html | 1.1 |
+| pages/more/backup/google-drive/google-drive.html | 3.4 |

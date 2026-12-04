@@ -1,0 +1,13 @@
+    <div class="modal" id="templateNameModal" onclick="if(event.target===this) closeTemplateNameModal()">
+        <div class="modal-content">
+            <h3 style="color:var(--accent); margin-bottom:10px;">💾 احفظ كقالب</h3>
+            <div class="settings-section-desc" style="margin-bottom:14px;">هيتحفظ اسم المهمة والتصنيف والأهمية بس (من غير الموعد)، عشان تقدر تستخدمه تاني بسرعة.</div>
+            <div class="task-options-row" style="margin-bottom:6px;">
+                <input type="text" id="templateNameInput" placeholder="اسم القالب...">
+            </div>
+            <div class="btn-group" style="margin-top:10px;">
+                <button class="btn" onclick="saveTemplateWithName()">حفظ ✅</button>
+                <button class="btn btn-secondary" onclick="closeTemplateNameModal()">إلغاء</button>
+            </div>
+        </div>
+    </div>

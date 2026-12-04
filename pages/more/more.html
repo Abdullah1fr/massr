@@ -1,0 +1,54 @@
+        <!-- صفحة المزيد -->
+        <section class="view-section" id="section-more">
+            <div class="section-title">✨ المزيد</div>
+            <div class="section-subtitle" style="margin-bottom:16px;">كل المزايا الإضافية في مكان واحد</div>
+
+            <div class="more-features-grid">
+                <div class="more-feature-tile" onclick="goToRepeatSetting()">
+                    <div class="more-feature-icon">🔁</div>
+                    <div class="more-feature-label">تكرار المهام</div>
+                </div>
+                <div class="more-feature-tile" onclick="goToSubtaskExample()">
+                    <div class="more-feature-icon">🧩</div>
+                    <div class="more-feature-label">مهام فرعية</div>
+                </div>
+                <div class="more-feature-tile" onclick="goToWeeklyStats()">
+                    <div class="more-feature-icon">📈</div>
+                    <div class="more-feature-label">إحصائيات أسبوعية</div>
+                </div>
+                <div class="more-feature-tile" onclick="switchTab('matrix')">
+                    <div class="more-feature-icon">🧠</div>
+                    <div class="more-feature-label">البوصلة الذكية</div>
+                </div>
+                <div class="more-feature-tile" onclick="switchTab('exports')">
+                    <div class="more-feature-icon">📤</div>
+                    <div class="more-feature-label">التصديرات</div>
+                </div>
+                <div class="more-feature-tile" onclick="switchTab('weekgrid')">
+                    <div class="more-feature-icon">🗓️</div>
+                    <div class="more-feature-label">خطط أسبوعك على مدار السنة</div>
+                </div>
+                <div class="more-feature-tile" onclick="openAIAssistantEntry()">
+                    <div class="more-feature-icon"><span class="ai-ico-sq"></span></div>
+                    <div class="more-feature-label">مدرب الإنتاجية</div>
+                </div>
+                <!-- مكان تسجيل أقسام الملفات المنفصلة (social.js وغيره): كل ملف بيضيف زرّه بنفسه عن طريق registerAppTile، ولو الملف اتشال الزر بيختفي -->
+                <div id="appModuleTiles" style="display:contents"></div>
+                <div class="more-feature-tile" onclick="switchTab('alarms')">
+                    <div class="more-feature-icon">⏰</div>
+                    <div class="more-feature-label">التنبيهات</div>
+                </div>
+                <div class="more-feature-tile" onclick="openPdfViewerFeature()">
+                    <div class="more-feature-icon">📄</div>
+                    <div class="more-feature-label">فتح PDF</div>
+                </div>
+                <div class="more-feature-tile" onclick="switchTab('quran')">
+                    <div class="more-feature-icon"><img class="quran-icon-img" src="data:image/png;base64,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" alt="القرآن الكريم"></div>
+                    <div class="more-feature-label">القرآن الكريم</div>
+                </div>
+                <div class="more-feature-tile" onclick="switchTab('taskTable')">
+                    <div class="more-feature-icon">📊</div>
+                    <div class="more-feature-label">جدول المهام</div>
+                </div>
+            </div>
+        </section>

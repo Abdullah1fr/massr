@@ -1,0 +1,28 @@
+    <!-- نافذة انتهاء المؤقت -->
+    <div class="modal" id="timerModal" onclick="if(event.target===this) this.style.display='none'">
+        <div class="modal-content">
+            <h3 style="color:var(--accent); margin-bottom:8px;">🎉 أحسنت!</h3>
+            <p id="timerModalMsg" style="font-size:0.85rem; color:var(--text-secondary); margin-bottom:14px;">انتهت جلسة التركيز وتم تسجيل وقتك بنجاح.</p>
+            <div id="timerModalTaskConfirm" style="display:none;"></div>
+            <div class="timer-inputs" style="margin: 10px 0 6px;">
+                <div class="time-box">
+                    <label>ساعات</label>
+                    <input type="number" id="extendH" min="0" max="23" value="0">
+                </div>
+                <span>:</span>
+                <div class="time-box">
+                    <label>دقائق</label>
+                    <input type="number" id="extendM" min="0" max="59" value="5">
+                </div>
+                <span>:</span>
+                <div class="time-box">
+                    <label>ثواني</label>
+                    <input type="number" id="extendS" min="0" max="59" value="0">
+                </div>
+            </div>
+            <div class="btn-group" style="flex-direction:column; margin-top:8px;">
+                <button class="btn" onclick="finishSessionCustomExtend()">⏱️ تمديد بالمدة دي</button>
+                <button class="btn btn-secondary" onclick="finishSession(0)">✅ إغلاق وتسجيل</button>
+            </div>
+        </div>
+    </div>

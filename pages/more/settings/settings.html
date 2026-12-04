@@ -1,0 +1,292 @@
+    <!-- نافذة الإعدادات: النسخ الاحتياطي وتثبيت التطبيق والهدف اليومي -->
+    <div class="modal" id="settingsModal" onclick="if(event.target===this) closeSettingsModal()">
+        <div class="modal-content">
+            <h3 style="color:var(--accent); margin-bottom:14px;">⚙️ الإعدادات</h3>
+
+            <div class="settings-group-label">النسخ الاحتياطي والحساب</div>
+            <div class="settings-list-group">
+
+                <div class="settings-list-item" onclick="closeSettingsModal(); if(window.openMcpConnectors) openMcpConnectors(); else showToast('ميزة ربط المواقع لسه ما اتحمّلتش')">
+                    <span class="settings-list-icon" style="background:#8b5cf6;">🔌</span>
+                    <span class="settings-list-label">ربط المواقع</span>
+                    <span class="settings-list-chevron">‹</span>
+                </div>
+
+                <div class="settings-list-item" onclick="toggleSettingsItem(this)">
+                    <span class="settings-list-icon" style="background:#3b82f6;">💾</span>
+                    <span class="settings-list-label">النسخة الاحتياطية</span>
+                    <span class="settings-list-chevron">‹</span>
+                </div>
+                <div class="settings-section settings-collapsible" id="localBackupSettingsSection">
+                    <div class="settings-section-desc">بياناتك محفوظة على هذا المتصفح فقط. صدّر نسخة احتياطية بانتظام حتى لا تفقدها، أو استوردها على جهاز/متصفح آخر.</div>
+                    <div class="settings-row">
+                        <button class="btn" onclick="exportBackup()">⬇️ تصدير نسخة احتياطية</button>
+                        <button class="btn btn-secondary" onclick="document.getElementById('importBackupFile').click()">⬆️ استيراد نسخة</button>
+                    </div>
+                    <input type="file" id="importBackupFile" accept="application/json,.json" style="display:none;" onchange="importBackupFile(event)">
+                    <div class="settings-row" id="preReplaceRow" style="display:none;"><button class="btn btn-secondary" onclick="restorePreReplaceBackup()">↩️ ارجع لبياناتك قبل آخر استبدال</button></div>
+                    <div class="settings-section-desc" style="margin-top:14px;">ملفات المحادثات الكبيرة (أكبر من 8 ميجا) بتتحفظ على جهازك تلقائي وبتفضل موجودة حتى بعد ما السيرفر يمسح نسخته. النسخة الاحتياطية العادية (JSON) مابتشملهاش، فصدّرها هنا كملف ZIP.</div>
+                    <div class="settings-row">
+                        <button class="btn" onclick="exportChatFilesZip()">⬇️ تصدير ملفات المحادثات (ZIP)</button>
+                        <button class="btn btn-secondary" onclick="document.getElementById('importChatFilesZip').click()">⬆️ استيراد ملفات المحادثات</button>
+                    </div>
+                    <input type="file" id="importChatFilesZip" accept=".zip,application/zip" style="display:none;" onchange="importChatFilesZip(event)">
+                </div>
+
+                <div class="settings-list-item" onclick="toggleSettingsItem(this)">
+                    <span class="settings-list-icon" style="background:#8b5cf6;">👤</span>
+                    <span class="settings-list-label">حساب المستخدم بالإيميل</span>
+                    <span class="settings-list-chevron">‹</span>
+                </div>
+                <div class="settings-section settings-collapsible" id="emailAccountSection">
+                    <div class="settings-section-desc" id="emailAccountDesc">
+                        سجّل بحساب جوجل عشان بياناتك تترفع تلقائيًا للسحابة، وترجعلك أوتوماتيك لو غيّرت جهاز أو مسحت التطبيق. التسجيل اختياري — بس لو مسجلتش، بياناتك محفوظة على جهازك بس وممكن تضيع لو اتمسح التطبيق أو ضاع الجهاز.
+                    </div>
+
+                    <!-- الحالة: مش مسجل دخول -->
+                    <div id="emailAuthLoggedOutBox">
+                        <div class="settings-section-desc" style="color:#c9930f; background:rgba(255,193,7,0.08); border:1px solid rgba(255,193,7,0.3); border-radius:8px; padding:8px 10px;">
+                            ⚠️ لسه مسجلتش. بياناتك حاليًا محفوظة على الجهاز ده بس.
+                        </div>
+                        <button class="btn" style="width:100%; margin-top:10px; background:#fff; color:#3c4043; border:1px solid #dadce0; font-weight:700;" onclick="handleGoogleLogin()">
+                            <svg width="18" height="18" viewBox="0 0 48 48" style="vertical-align:middle; margin-left:8px;"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/><path fill="#FBBC05" d="M10.5 28.7A14.5 14.5 0 0 1 9.5 24c0-1.6.3-3.2.8-4.7l-7.9-6.1A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.9 2.3-8.4 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>
+                            المتابعة بحساب جوجل
+                        </button>
+                        <div class="settings-section-desc" style="margin-top:6px;">حساب جوجل واحد = حساب واحد في التطبيق (بياناتك، النسخ الاحتياطي، والمنافسة والأصدقاء كلها على نفس الحساب).</div>
+                        <details style="margin-top:10px;">
+                            <summary style="font-size:0.78rem; cursor:pointer; opacity:.8;">عندي حساب قديم بالإيميل وكلمة المرور</summary>
+                            <input type="email" id="emailAuthEmailInput" placeholder="بريدك الإلكتروني (لو جيميل اكتب اسمه بس)" autocomplete="email" style="width:100%; margin-top:8px;">
+                            <input type="password" id="emailAuthPassInput" placeholder="كلمة المرور" autocomplete="current-password" style="width:100%; margin-top:8px;">
+                            <button class="btn btn-secondary" style="width:100%; margin-top:8px;" onclick="handleEmailLogin()">🔑 دخول بالإيميل</button>
+                            <button class="btn btn-secondary" style="width:100%; margin-top:8px; font-size:0.75rem;" onclick="handleForgotPassword()">نسيت كلمة المرور؟</button>
+                        </details>
+                        <div id="emailAuthMsg" style="font-size:0.75rem; margin-top:6px; min-height: 1em;"></div>
+                    </div>
+
+                    <!-- الحالة: مسجل دخول -->
+                    <div id="emailAuthLoggedInBox" style="display:none;">
+                        <div class="settings-section-desc">
+                            ✅ مسجل بحساب: <b id="emailAuthCurrentEmail"></b><br>
+                            بياناتك بتترفع للسحابة تلقائيًا. آخر مزامنة: <span id="emailAuthLastSync">—</span>
+                        </div>
+                        <button class="btn" style="width:100%;" onclick="manualCloudSyncNow()">☁️ مزامنة الآن يدويًا</button>
+                        <button class="btn btn-secondary" style="width:100%; margin-top:8px;" onclick="handleEmailLogout()">🚪 تسجيل الخروج</button>
+                    </div>
+                </div>
+
+                <div class="settings-list-item" onclick="toggleSettingsItem(this)">
+                    <span class="settings-list-icon" style="background:#8b5cf6;">📲</span>
+                    <span class="settings-list-label">ربط الأجهزة (مزامنة تلقائية)</span>
+                    <span class="settings-list-chevron">‹</span>
+                </div>
+                <div class="settings-section settings-collapsible">
+                    <div id="dlSettingsBody"></div>
+                </div>
+
+                <div class="settings-list-item" onclick="toggleSettingsItem(this)">
+                    <span class="settings-list-icon" style="background:#22c55e;">🔗</span>
+                    <span class="settings-list-label">نقل البيانات بين جهازين</span>
+                    <span class="settings-list-chevron">‹</span>
+                </div>
+                <div class="settings-section settings-collapsible">
+                    <div class="settings-section-desc">نقل مباشر لبياناتك بين جهازين (مهام، ملاحظات، تصنيفات) من غير رفعها لأي سيرفر. الكود مؤمّن برمز سري مؤقت ومشفّر، وصلاحيته دقيقتين بس.</div>
+                    <button class="btn" style="width:100%;" onclick="openSyncModal()">🔗 نقل البيانات الآن</button>
+                </div>
+
+                <div class="settings-list-item" onclick="toggleSettingsItem(this)">
+                    <span class="settings-list-icon" style="background:#0ea5e9;">☁️</span>
+                    <span class="settings-list-label">نسخة احتياطية على جوجل درايف</span>
+                    <span class="settings-list-chevron">‹</span>
+                </div>
+                <div class="settings-section settings-collapsible" id="gdriveBackupSettingsSection">
+                    <div class="settings-section-desc">اربط حساب جوجل وخلي بياناتك (المهام، الملاحظات، الإحصائيات) محفوظة تلقائيًا في السحابة - بالظبط زي نسخ واتساب الاحتياطي، حتى لو التطبيق اتمسح أو الهاتف ضاع.</div>
+                    <button class="btn" style="width:100%;" onclick="openGdriveBackupModal()">☁️ فتح النسخ الاحتياطي</button>
+                </div>
+
+            </div>
+
+            <div class="settings-group-label">الأمان</div>
+            <div class="settings-list-group">
+
+                <div class="settings-list-item" onclick="toggleSettingsItem(this)">
+                    <span class="settings-list-icon" style="background:#16a34a;">🔒</span>
+                    <span class="settings-list-label">قفل بكلمة المرور</span>
+                    <span class="settings-list-chevron">‹</span>
+                </div>
+                <div class="settings-section settings-collapsible" id="appLockSettingsSection">
+                    <div class="settings-section-desc">لما تفعّل القفل، هيطلب منك التطبيق كلمة المرور دي في كل مرة تفتحه. كلمة المرور بتتخزن مشفّرة على جهازك بس (مش كنص صريح). لازم تكون 6 خانات على الأقل وتحتوي على حرف ورقم ورمز.</div>
+                    <div class="notif-toggle-row">
+                        <span style="font-size:0.8rem;">تفعيل القفل</span>
+                        <label class="switch">
+                            <input type="checkbox" id="appLockToggle" onchange="onAppLockToggleChange(this.checked)">
+                            <span class="switch-slider"></span>
+                        </label>
+                    </div>
+                    <div id="appLockSetupRow" class="lock-setup-row" style="display:none;">
+                        <input type="email" id="appLockEmailInput" placeholder="إيميل حساب جوجل بتاعك (للتحقق لو نسيت كلمة المرور)" autocomplete="email" style="width:100%; margin-bottom:8px;">
+                        <input type="password" id="appLockNewPass" placeholder="كلمة مرور جديدة (6 خانات، حرف+رقم+رمز)" autocomplete="off">
+                        <input type="password" id="appLockConfirmPass" placeholder="تأكيد كلمة المرور" autocomplete="off">
+                        <button class="btn" onclick="saveNewAppLockPassword()">💾 حفظ كلمة المرور</button>
+                    </div>
+                    <div id="appLockChangeRow" style="display:none; margin-top:8px;">
+                        <button class="btn btn-secondary" style="width:100%;" onclick="showChangeAppLockForm()">🔑 تغيير كلمة المرور</button>
+                        <button class="btn btn-secondary" style="width:100%; margin-top:8px;" onclick="generateAndShowRecoveryCode()">🆕 توليد كود استرجاع جديد</button>
+                    </div>
+                </div>
+
+                <div class="settings-list-item" onclick="toggleSettingsItem(this)">
+                    <span class="settings-list-icon" style="background:#14b8a6;">🔓</span>
+                    <span class="settings-list-label">قفل ببصمة الإصبع</span>
+                    <span class="settings-list-chevron">‹</span>
+                </div>
+                <div class="settings-section settings-collapsible" id="biometricLockSettingsSection">
+                    <div class="settings-section-desc">افتح التطبيق ببصمة إصبعك بدل ما تكتب كلمة المرور في كل مرة. التحقق بيتم من نظام الجهاز نفسه مباشرة، والتطبيق مش بيشوف أو يخزن أي بيانات بصمة خالص. لو جهازك مفيهوش مستشعر بصمة أو مسجلتش بصمة عليه، هيظهرلك تنبيه بكده لما تحاول تفعّل الخيار.</div>
+                    <div class="notif-toggle-row">
+                        <span style="font-size:0.8rem;">تفعيل الفتح بالبصمة</span>
+                        <label class="switch">
+                            <input type="checkbox" id="biometricLockToggle" onchange="onBiometricLockToggleChange(this.checked)">
+                            <span class="switch-slider"></span>
+                        </label>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="settings-group-label">المظهر والشاشة الرئيسية</div>
+            <div class="settings-list-group">
+
+                <div class="settings-list-item" onclick="toggleSettingsItem(this)">
+                    <span class="settings-list-icon" style="background:#2563eb;">📱</span>
+                    <span class="settings-list-label">اختصارات الشاشة الرئيسية</span>
+                    <span class="settings-list-badge" id="homeShortcutsCountLabel">0/4</span>
+                    <span class="settings-list-chevron">‹</span>
+                </div>
+                <div class="settings-section settings-collapsible" id="homeShortcutsSettingsSection">
+                    <div class="settings-section-desc">اختار لحد 4 أقسام تظهر لك لما تعمل ضغطة مطوّلة على أيقونة التطبيق في الشاشة الرئيسية — زي اختصارات يوتيوب بالظبط. عاوز تضيف قسم جديد؟ شيل واحد من المختارين الأول.</div>
+                    <div id="homeShortcutsList"></div>
+                </div>
+
+                <div class="settings-list-item" onclick="toggleSettingsItem(this)">
+                    <span class="settings-list-icon" style="background:#ec4899;">🎨</span>
+                    <span class="settings-list-label">تغيير لون التطبيق</span>
+                    <span class="settings-list-chevron">‹</span>
+                </div>
+                <div class="settings-section settings-collapsible">
+                    <div class="settings-section-desc">اختر مجموعة ثم لونًا، وهيتغيّر شكل التطبيق بالكامل فورًا (خلفية + كروت + صناديق إدخال + اللون المميز) في الوضعين الليلي والنهاري.</div>
+                    <div class="theme-tabs">
+                        <button class="theme-tab-btn" id="themeTabBtn-base" onclick="switchThemeTab('base')">الأساسي</button>
+                        <button class="theme-tab-btn" id="themeTabBtn-classic" onclick="switchThemeTab('classic')">كلاسيك</button>
+                        <button class="theme-tab-btn" id="themeTabBtn-modern" onclick="switchThemeTab('modern')">عصري</button>
+                        <button class="theme-tab-btn" id="themeTabBtn-professional" onclick="switchThemeTab('professional')">احترافي</button>
+                        <button class="theme-tab-btn" id="themeTabBtn-custom" onclick="switchThemeTab('custom')">مخصص</button>
+                    </div>
+                    <div class="theme-tab-panel" id="themeTabPanel-base">
+                        <div class="settings-section-desc" style="margin-bottom:8px;">الأول "الافتراضي" هو شكل التطبيق الأصلي اللي بينزل بيه لأي حد. والباقي ألوان أساسية تانية، كل واحد ليه طابعه (خلفية وكروت وحدود ونصوص) في الليلي والنهاري.</div>
+                        <div class="color-swatches-labeled" id="colorSwatches-base"></div>
+                    </div>
+                    <div class="theme-tab-panel" id="themeTabPanel-classic">
+                        <div class="color-swatches-labeled" id="colorSwatches-classic"></div>
+                    </div>
+                    <div class="theme-tab-panel" id="themeTabPanel-modern">
+                        <div class="color-swatches-labeled" id="colorSwatches-modern"></div>
+                    </div>
+                    <div class="theme-tab-panel" id="themeTabPanel-professional">
+                        <div class="color-swatches-labeled" id="colorSwatches-professional"></div>
+                    </div>
+                    <div class="theme-tab-panel" id="themeTabPanel-custom">
+                        <div class="theme-tabs" style="margin-bottom:12px;">
+                            <button type="button" class="theme-tab-btn" id="customVariantBtn-dark" onclick="switchCustomVariant('dark')">🌙 ألوان الوضع الليلي</button>
+                            <button type="button" class="theme-tab-btn" id="customVariantBtn-light" onclick="switchCustomVariant('light')">☀️ ألوان الوضع النهاري</button>
+                        </div>
+                        <div class="custom-color-grid" id="customColorGridContainer"></div>
+                        <div class="settings-section-desc" style="margin-top:8px;">لكل وضع (ليلي/نهاري) طقم ألوان مستقل بتاعه — بدّل بين التابين فوق عشان تظبط ألوان كل وضع لوحده، والتطبيق هيبدّل بينهم تلقائي مع زرار الوضع الليلي/النهاري. لو دايرة اختيار اللون في جهازك مش بتقبل الأبيض أو الأسود صح، اكتب الكود يدويًا في الخانة (مثلاً ffffff أو 000000) وهيتطبّق فورًا.</div>
+                    </div>
+                </div>
+
+                <div class="settings-list-item" onclick="toggleSettingsItem(this)">
+                    <span class="settings-list-icon" style="background:#6b7280;">📲</span>
+                    <span class="settings-list-label">تثبيت التطبيق</span>
+                    <span class="settings-list-chevron">‹</span>
+                </div>
+                <div class="settings-section settings-collapsible">
+                    <div class="settings-section-desc">ثبّت التطبيق كأيقونة على شاشتك الرئيسية ليعمل من غير شريط المتصفح وحتى من غير نت.</div>
+                    <button class="btn pwa-install-btn" id="installAppBtn" style="width:100%;" onclick="installApp()">📲 تثبيت التطبيق الآن</button>
+                    <div class="settings-section-desc" id="pwaFallbackHint">لو الزرار مش ظاهر، افتح قائمة المتصفح (⋮) واختر "إضافة إلى الشاشة الرئيسية".</div>
+                </div>
+
+            </div>
+
+            <div class="settings-group-label">الإنتاجية والتذكيرات</div>
+            <div class="settings-list-group">
+
+                <div class="settings-list-item" onclick="toggleSettingsItem(this)">
+                    <span class="settings-list-icon" style="background:transparent;box-shadow:none;"><span class="ai-ico-sq"></span></span>
+                    <span class="settings-list-label">مدرب الإنتاجية</span>
+                    <span class="settings-list-chevron">‹</span>
+                </div>
+                <div class="settings-section settings-collapsible">
+                    <div class="settings-section-desc">
+                        تقدر تضيف مفتاح Gemini API شخصي واحد أو أكتر (لحد 10). المفاتيح بتتحفظ على حسابك في السيرفر مشفّرة، ومش بتتكتب على الجهاز ولا في النسخ الاحتياطية. التطبيق بيجيبها من حسابك لما تفتحه ويحطها في الذاكرة بس، وبتتمسح لما تسجّل خروج أو تقفل التطبيق (بيظهر لك آخر 4 حروف بس). لو ضفت أكتر من مفتاح، المساعد بيدور عليهم طلب طلب وبيتخطّى اللي يخلص حصته، زي المفاتيح الافتراضية بالظبط.
+                    </div>
+                    <div id="aiKeysList"></div>
+                    <textarea id="aiApiKeyInput" rows="2" placeholder="الصق مفتاح Gemini API هنا (تقدر تلصق كذا مفتاح، كل واحد في سطر)" autocomplete="off" autocapitalize="off" spellcheck="false" style="width:100%;margin-top:10px;resize:vertical;-webkit-text-security:disc;font-family:inherit;"></textarea>
+                    <div style="display:flex; gap:8px; margin-top:8px;">
+                        <button class="btn" id="aiApiKeyAddBtn" style="flex:1;" onclick="saveAIApiKey()">➕ إضافة للحساب</button>
+                    </div>
+                    <div class="settings-section-desc" id="aiApiKeyStatus" style="margin-top:8px;"></div>
+                    <div class="settings-section-desc" id="aiActiveKeyLabel" style="margin-top:4px;"></div>
+                    <div class="settings-section-desc" style="margin-top:6px;">عدد الطلبات المستخدمة على المفتاح الشغال حاليًا: <b id="aiUsageCountLabel">0</b> / 1500 &nbsp; <span id="aiUsageResetLink" style="color:var(--accent); cursor:pointer; text-decoration:underline;" onclick="resetAIUsageCounter()">تصفير العداد</span></div>
+                    <div class="settings-section-desc" style="margin-top:6px;">🎨 توليد الصور، 📎 تحليل الصور، 🎙️ الإدخال الصوتي، و🧠 تحليل البوصلة الذكية كلهم شغالين بنفس المفاتيح دي من داخل التطبيق.</div>
+                </div>
+
+                <div class="settings-list-item" onclick="toggleSettingsItem(this)">
+                    <span class="settings-list-icon" style="background:#f97316;">🎯</span>
+                    <span class="settings-list-label">هدف التركيز اليومي</span>
+                    <span class="settings-list-chevron">‹</span>
+                </div>
+                <div class="settings-section settings-collapsible">
+                    <div class="goal-input-row">
+                        <span style="font-size:0.8rem;">هدفي اليومي:</span>
+                        <input type="number" id="dailyGoalInput" min="5" step="5">
+                        <span style="font-size:0.8rem;">دقيقة</span>
+                        <button class="btn" style="padding:6px 10px; font-size:0.72rem;" onclick="saveDailyGoalFromInput()">حفظ</button>
+                    </div>
+                </div>
+
+                <div class="settings-list-item" onclick="toggleSettingsItem(this)">
+                    <span class="settings-list-icon" style="background:#ef4444;">🔔</span>
+                    <span class="settings-list-label">التذكير اليومي</span>
+                    <span class="settings-list-chevron">‹</span>
+                </div>
+                <div class="settings-section settings-collapsible">
+                    <div class="settings-section-desc">هيبعتلك إشعار كل يوم في الميعاد اللي تحدده، فيه عدد مهامك المتبقية وتقدمك في هدف التركيز، عشان تفتح التطبيق وتكمل. الإشعار بيشتغل عن طريق منبّه حقيقي في نظام أندرويد، فهيوصلك حتى لو التطبيق مقفول تمامًا (بشرط إنك متعملش له Force Stop يدوي، وإنك مسمحله بالعمل في الخلفية من إعدادات توفير الطاقة).</div>
+                    <div class="notif-toggle-row">
+                        <span style="font-size:0.8rem;">تفعيل التذكير</span>
+                        <label class="switch">
+                            <input type="checkbox" id="notifEnabledToggle" onchange="onNotifToggleChange(this.checked)">
+                            <span class="switch-slider"></span>
+                        </label>
+                    </div>
+                    <div id="notifTimeRow">
+                        <span style="font-size:0.8rem;">الميعاد:</span>
+                        <input type="time" id="notifTimeInput" value="20:00" onchange="saveNotifTime()">
+                    </div>
+                </div>
+
+                <div class="settings-list-item" onclick="toggleSettingsItem(this)">
+                    <span class="settings-list-icon" style="background:#a16207;">📋</span>
+                    <span class="settings-list-label">قوالب المهام</span>
+                    <span class="settings-list-chevron">‹</span>
+                </div>
+                <div class="settings-section settings-collapsible">
+                    <div class="settings-section-desc">احفظ مهمة بتتكرر كتير (الاسم والتصنيف والأهمية) كقالب، وبعدين استخدمه لإضافة مهمة جديدة بنفس البيانات بسرعة — تحدد بس الموعد.</div>
+                    <div id="templatesListContainer"></div>
+                </div>
+
+            </div>
+
+            <div class="btn-group" style="margin-top:6px;">
+                <button class="btn btn-secondary" onclick="closeSettingsModal()">إغلاق</button>
+            </div>
+        </div>
+    </div>

@@ -1,0 +1,40 @@
+    <!-- نافذة تفاصيل يوم من خريطة التركيز الحرارية -->
+    <!-- نافذة إنشاء جدول مهام جديد -->
+    <div class="modal" id="newTaskTableModal" onclick="if(event.target===this) closeNewTaskTableModal()">
+        <div class="modal-content">
+            <h3 style="color:var(--accent); margin-bottom:14px;">📊 جدول جديد</h3>
+
+            <div class="btn-group" style="margin-bottom:14px;">
+                <button class="btn btn-secondary" id="newTaskTableModeAIBtn" onclick="setNewTaskTableMode('ai')">✨ توليد بالذكاء الاصطناعي</button>
+                <button class="btn btn-secondary" id="newTaskTableModeManualBtn" onclick="setNewTaskTableMode('manual')">✍️ يدوي</button>
+            </div>
+
+            <!-- وضع التوليد بالذكاء الاصطناعي -->
+            <div id="newTaskTableAIMode">
+                <textarea id="newTaskTableAIDescInput" placeholder="اوصف الجدول اللي عايزه... مثلاً: جدول مذاكرة أسبوعي فيه أيام الأسبوع وفترتين صباح ومساء" style="width:100%; min-height:78px; resize:vertical; padding:10px; border-radius:10px; border:1px solid var(--card-border); background:var(--input-bg); color:var(--text-primary); font-family:inherit; font-size:0.85rem; margin-bottom:12px;"></textarea>
+                <div class="btn-group">
+                    <button class="btn" id="newTaskTableAIGenerateBtn" onclick="generateTaskTableWithAI()">✨ توليد الجدول</button>
+                    <button class="btn btn-secondary" onclick="closeNewTaskTableModal()">إلغاء</button>
+                </div>
+            </div>
+
+            <!-- الوضع اليدوي -->
+            <div id="newTaskTableManualMode" style="display:none;">
+                <input type="text" id="newTaskTableNameInput" placeholder="اسم الجدول (اختياري)" style="width:100%; margin-bottom:12px;">
+                <div class="task-options-row" style="justify-content:center; align-items:center; gap:10px; margin-bottom:14px;">
+                    <div style="text-align:center;">
+                        <div style="font-size:0.78rem; color:var(--text-secondary); margin-bottom:4px;">عدد الصفوف</div>
+                        <input type="number" id="newTaskTableRowsInput" min="1" max="50" value="4" style="width:70px; text-align:center;">
+                    </div>
+                    <div style="text-align:center;">
+                        <div style="font-size:0.78rem; color:var(--text-secondary); margin-bottom:4px;">عدد الأعمدة</div>
+                        <input type="number" id="newTaskTableColsInput" min="1" max="12" value="3" style="width:70px; text-align:center;">
+                    </div>
+                </div>
+                <div class="btn-group">
+                    <button class="btn" onclick="createNewTaskTable()">✅ إنشاء</button>
+                    <button class="btn btn-secondary" onclick="closeNewTaskTableModal()">إلغاء</button>
+                </div>
+            </div>
+        </div>
+    </div>

@@ -1,0 +1,63 @@
+    <div class="modal" id="gdriveBackupModal" onclick="if(event.target===this) closeGdriveBackupModal()">
+        <div class="modal-content" style="text-align:right;">
+            <h3 style="color:var(--accent); margin-bottom:14px; text-align:center;">☁️ نسخ احتياطي على جوجل درايف</h3>
+
+            <div id="gdriveNotConfiguredBanner" class="gdrive-banner" style="display:none;">
+                ⚠️ الميزة دي محتاجة إعداد Google Client ID من مطوّر التطبيق الأول قبل ما تقدر تربط حسابك.
+            </div>
+
+            <div id="gdriveConnectArea" style="display:none;">
+                <div class="settings-section-desc">اربط حساب جوجل عشان تقدر تحفظ نسخة من بياناتك في السحابة وتسترجعها في أي وقت.</div>
+                <button class="gdrive-main-btn" onclick="connectGoogleAccount()">ربط حساب Google</button>
+            </div>
+
+            <div id="gdriveDetailsArea" style="display:none;">
+                <div class="gdrive-info-line">النسخ المحلي: <b id="gdriveLocalBackupInfo">—</b></div>
+                <div class="gdrive-info-line">آخر نسخ احتياطي: <b id="gdriveLastBackupInfo">أبدًا</b></div>
+
+                <button class="gdrive-main-btn" id="gdriveMainActionBtn" onclick="backupToGoogleDrive()">نسخ احتياطي الآن</button>
+
+                <div class="gdrive-account-row">
+                    <div class="gdrive-account-icon" id="gdriveAccountIcon">G</div>
+                    <div style="flex:1;">
+                        <div class="gdrive-label">حساب Google</div>
+                        <div class="gdrive-sub" id="gdriveAccountEmail">—</div>
+                    </div>
+                    <button class="gdrive-link-btn" onclick="connectGoogleAccount()">تغيير</button>
+                </div>
+
+                <div class="gdrive-section-row">
+                    <div>
+                        <div class="gdrive-label">إدارة مساحة التخزين في Google</div>
+                        <div class="gdrive-sub" id="gdriveStorageInfo">جاري التحميل...</div>
+                    </div>
+                    <button class="gdrive-link-btn" onclick="window.open('https://one.google.com/storage','_blank')">إدارة</button>
+                </div>
+
+                <div class="gdrive-section-row">
+                    <div>
+                        <div class="gdrive-label">النسخ الاحتياطي التلقائي</div>
+                        <div class="gdrive-sub" id="gdriveAutoBackupSub">متوقف</div>
+                    </div>
+                    <select class="gdrive-freq-select" id="gdriveAutoFreqSelect" onchange="onGdriveAutoFreqChange(this.value)">
+                        <option value="off">متوقف</option>
+                        <option value="daily">يوميًا</option>
+                        <option value="weekly">أسبوعيًا</option>
+                        <option value="monthly">شهريًا</option>
+                    </select>
+                </div>
+
+                <div class="gdrive-section-row">
+                    <div>
+                        <div class="gdrive-label">استرجاع البيانات</div>
+                        <div class="gdrive-sub">استبدال بياناتك الحالية بآخر نسخة محفوظة على جوجل درايف</div>
+                    </div>
+                    <button class="gdrive-link-btn" onclick="restoreFromGoogleDrive()">استرجاع</button>
+                </div>
+            </div>
+
+            <div class="btn-group" style="margin-top:14px;">
+                <button class="btn btn-secondary" onclick="closeGdriveBackupModal()">إغلاق</button>
+            </div>
+        </div>
+    </div>

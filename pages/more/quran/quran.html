@@ -1,0 +1,380 @@
+        <!-- =============================
+             قسم القرآن الكريم — Placeholder دلوقتي، هيتستبدل بمحتوى الميزة الكاملة وقت الدمج.
+             شوف تعليمات الدمج المرفقة لمعرفة إزاي تحط المحتوى النهائي هنا بالظبط.
+             ============================= -->
+<section class="view-section" id="section-quran">
+
+            <!-- الواجهة الرئيسية (Dashboard) -->
+            <div id="quranHomeView">
+                <div class="section-subtitle" style="margin-bottom:16px; margin-top:4px;">اقرأ واستمع لكتاب الله عزّ وجلّ</div>
+
+                <!-- كارت فتح المصحف -->
+                <div class="chart-box quran-home-card" style="margin-bottom:14px;">
+                    <div class="quran-home-card-head">
+                        <div class="quran-home-card-icon"><img class="quran-icon-img" src="data:image/png;base64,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" alt="القرآن الكريم"></div>
+                        <div class="quran-home-card-title">قراءة القرآن الكريم</div>
+                    </div>
+                    <div class="quran-home-card-desc">اقرأ من المصحف مباشرة، ضيف علامات مرجعية وملاحظات على أي آية، واستمع بصوت قارئك المفضل.</div>
+                    <button class="btn" style="width:100%; margin-top:12px;" onclick="quranOpenMushaf()">فتح المصحف</button>
+                </div>
+
+                <!-- كارت التقدم في القراءة -->
+                <div class="chart-box quran-home-card" id="quranProgressCard" style="display:none; margin-bottom:14px; cursor:pointer;" onclick="quranContinueReading()">
+                    <div class="quran-home-card-head">
+                        <div class="quran-home-card-icon">📈</div>
+                        <div class="quran-home-card-title">التقدم في القراءة</div>
+                    </div>
+                    <div class="quran-progress-date" id="quranProgressDate">—</div>
+                    <div class="quran-progress-ayah-box">
+                        <div class="quran-progress-ayah-text" id="quranProgressAyahText">—</div>
+                        <div class="quran-progress-ayah-ref" id="quranProgressAyahRef">—</div>
+                    </div>
+                    <button class="btn" style="width:100%; margin-top:12px;" onclick="event.stopPropagation(); quranContinueReading()">أكمل القراءة</button>
+                </div>
+
+                <!-- كارت علامات التوقف -->
+                <div class="chart-box quran-home-card" id="quranBookmarksHomeCard" style="margin-bottom:14px; cursor:pointer;" onclick="quranGoToLatestBookmark()">
+                    <div class="quran-home-card-head">
+                        <div class="quran-home-card-icon">📑</div>
+                        <div class="quran-home-card-title">علامات التوقف</div>
+                    </div>
+                    <div id="quranBookmarksHomeEmpty" class="quran-empty-state" style="display:none; padding:14px 0;">لسه معملتش أي علامة توقف 🔖</div>
+                    <div id="quranBookmarksHomeContent" style="display:none;">
+                        <div class="quran-progress-date" id="quranBookmarksHomeDate">—</div>
+                        <div class="quran-progress-ayah-box">
+                            <div class="quran-progress-ayah-text" id="quranBookmarksHomeText">—</div>
+                            <div class="quran-progress-ayah-ref" id="quranBookmarksHomeRef">—</div>
+                        </div>
+                    </div>
+                    <div style="display:flex; gap:10px; margin-top:12px;">
+                        <button class="btn" style="flex:1;" onclick="event.stopPropagation(); quranGoToLatestBookmark()">أخر علامة</button>
+                        <button class="btn btn-secondary" style="flex:1;" onclick="event.stopPropagation(); quranOpenBookmarksPage()">عرض الكل</button>
+                    </div>
+                </div>
+
+                <!-- كارت غلطاتي: الكلمات اللي بتغلط فيها في التسميع (asr/weakspots.js) -->
+                <div class="chart-box quran-home-card" id="quranWeakHomeCard" style="margin-bottom:14px; cursor:pointer;" onclick="QuranWeak.openPage()">
+                    <div class="quran-home-card-head">
+                        <div class="quran-home-card-icon">🎯</div>
+                        <div class="quran-home-card-title">غلطاتي في التسميع</div>
+                    </div>
+                    <div class="quran-home-card-desc" id="quranWeakHomeSum">سمّع وهتتسجّل غلطاتك هنا</div>
+                    <div style="display:flex; gap:10px; margin-top:12px;">
+                        <button class="btn" id="quranWeakHomeGo" style="flex:1;" disabled onclick="event.stopPropagation(); QuranWeak.practiceAll()">🎙️ تدرّب</button>
+                        <button class="btn btn-secondary" style="flex:1;" onclick="event.stopPropagation(); QuranWeak.openPage()">عرض الكل</button>
+                    </div>
+                </div>
+
+                <!-- كارت استماع و تنزيل -->
+                <div class="chart-box quran-home-card" style="margin-bottom:14px;">
+                    <div class="quran-home-card-head">
+                        <div class="quran-home-card-icon">🎧</div>
+                        <div class="quran-home-card-title">استماع و تنزيل</div>
+                    </div>
+                    <div class="quran-home-card-desc">استمع لأي قارئ أونلاين، أو نزّل صوته عشان تسمعه من غير نت.</div>
+                    <button class="btn" style="width:100%; margin-top:12px;" onclick="quranOpenListenDownloadPage()">فتح</button>
+                </div>
+
+                <!-- كارت آية اليوم -->
+                <div class="chart-box quran-home-card" style="margin-bottom:14px;">
+                    <div class="quran-home-card-head">
+                        <div class="quran-home-card-icon">✨</div>
+                        <div class="quran-home-card-title">آية اليوم</div>
+                    </div>
+                    <div class="quran-aod-text" id="quranAodText">⏳ جاري التحميل...</div>
+                    <div class="quran-aod-ref" id="quranAodRef"></div>
+                    <div class="quran-aod-actions">
+                        <span onclick="quranShareAyahOfDay()">مشاركة <span class="qaa-ic">🔗</span></span>
+                        <span class="qaa-divider"></span>
+                        <span onclick="quranOpenAyahOfDay()">قراءه <span class="qaa-ic">📖</span></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- عرض قايمة السور -->
+            <div id="quranListView" style="display:none;">
+                <div class="quran-reading-header">
+                    <button class="icon-btn" onclick="quranBackToHome()" style="font-size:1.1rem;">➜</button>
+                    <div class="quran-reading-title">
+                        <div class="qrt-main quran-title-fancy"><span class="qtf-orn">✦</span><span>اقرأ وتدبر</span><span class="qtf-orn">✦</span></div>
+                    </div>
+                    <button class="icon-btn" onclick="quranOpenSearchPage()" style="font-size:1.05rem;" title="بحث في القرآن">🔍</button>
+                </div>
+
+                <!-- كارت التقدم في القراءة (نفس كارت الهوم بس هنا فوق التابات) -->
+                <div class="chart-box quran-home-card" id="quranListProgressCard" style="display:none; margin:0 0 14px; cursor:pointer;" onclick="quranContinueReading()">
+                    <div class="quran-home-card-head">
+                        <div class="quran-home-card-icon">📈</div>
+                        <div class="quran-home-card-title">التقدم في القراءة</div>
+                    </div>
+                    <div class="quran-progress-date" id="quranListProgressDate">—</div>
+                    <div class="quran-progress-ayah-box">
+                        <div class="quran-progress-ayah-text" id="quranListProgressAyahText">—</div>
+                        <div class="quran-progress-ayah-ref" id="quranListProgressAyahRef">—</div>
+                    </div>
+                    <button class="btn" style="width:100%; margin-top:12px;" onclick="event.stopPropagation(); quranContinueReading()">أكمل القراءة</button>
+                </div>
+
+                <div class="quran-list-tabs">
+                    <div class="quran-list-tab active" id="quranTabBtn-surah" onclick="quranSwitchListTab('surah')">السورة</div>
+                    <div class="quran-list-tab" id="quranTabBtn-juz" onclick="quranSwitchListTab('juz')">الاجزاء</div>
+                    <div class="quran-list-tab" id="quranTabBtn-bookmarks" onclick="quranSwitchListTab('bookmarks')">علامات</div>
+                    <div class="quran-list-tab" id="quranTabBtn-notes" onclick="quranSwitchListTab('notes')">ملاحظات</div>
+                </div>
+
+                <div id="quranTabPane-surah">
+                    <div class="quran-search-wrap">
+                        <input type="text" id="quranSearchInput" placeholder="ابحث عن سورة بالاسم أو الرقم..." oninput="renderQuranSurahList()">
+                    </div>
+                    <div id="quranSurahListWrap" class="quran-surah-list">
+                        <div class="quran-empty-state">⏳ جاري تحميل قايمة السور...</div>
+                    </div>
+                </div>
+
+                <div id="quranTabPane-juz" style="display:none;">
+                    <div id="quranJuzListWrap" class="quran-surah-list"></div>
+                </div>
+
+                <div id="quranTabPane-bookmarks" style="display:none;">
+                    <div id="quranBookmarksListWrap" class="quran-surah-list"></div>
+                </div>
+
+                <div id="quranTabPane-notes" style="display:none;">
+                    <div id="quranNotesListWrap" class="quran-surah-list"></div>
+                </div>
+            </div>
+
+            <!-- صفحة البحث في القرآن (نصيًا) -->
+            <div id="quranSearchPageView" style="display:none;">
+                <div class="quran-reading-header">
+                    <button class="icon-btn" onclick="quranBackFromSearchPage()" style="font-size:1.1rem;">➜</button>
+                    <div class="quran-reading-title">
+                        <div class="qrt-main">بحث في القرآن</div>
+                    </div>
+                    <div style="width:30px;"></div>
+                </div>
+                <div class="quran-search-wrap-row">
+                    <div class="quran-search-wrap">
+                        <input type="text" id="quranFullSearchInput" placeholder="ابحث عن آية أو كلمة أو حرف..." oninput="quranRunFullSearch()">
+                    </div>
+                    <div class="quran-search-mode-btn" onclick="openQuranSearchModeSheet()" title="طريقة البحث">▾</div>
+                </div>
+                <div class="quran-search-filter-chip" id="quranSearchFilterChip" style="display:none;">
+                    <span id="quranSearchFilterChipLabel"></span>
+                    <span onclick="quranClearSearchSurahFilter()" title="إلغاء التقييد">✕</span>
+                </div>
+                <div class="quran-search-scope-note" id="quranSearchScopeNote"></div>
+                <div id="quranFullSearchResultsWrap" class="quran-surah-list">
+                    <div class="quran-empty-state">✍️ اكتب أي كلمة أو آية أو حرف عشان تبدأ البحث</div>
+                </div>
+            </div>
+
+            <!-- صفحة نتائج البحث جوه سورة واحدة (بعد ما تدوس على غلاف السورة من نتائج البحث) -->
+            <div id="quranSearchSurahResultsView" style="display:none;">
+                <div class="quran-reading-header">
+                    <button class="icon-btn" onclick="quranBackFromSearchSurahResults()" style="font-size:1.1rem;">➜</button>
+                    <div class="quran-reading-title">
+                        <div class="qrt-main" id="quranSearchSurahResultsTitle">نتائج البحث</div>
+                    </div>
+                    <div style="width:30px;"></div>
+                </div>
+                <div id="quranSearchSurahResultsWrap" class="quran-surah-list"></div>
+            </div>
+
+            <!-- صفحة عرض كل علامات التوقف -->
+            <div id="quranBookmarksPageView" style="display:none;">
+                <div class="quran-reading-header">
+                    <button class="icon-btn" onclick="quranBackFromBookmarksPage()" style="font-size:1.1rem;">➜</button>
+                    <div class="quran-reading-title">
+                        <div class="qrt-main">علامات التوقف</div>
+                    </div>
+                    <div style="width:30px;"></div>
+                </div>
+                <div class="quran-search-wrap">
+                    <input type="text" id="quranBookmarksSearchInput" placeholder="ابحث باسم السورة..." oninput="renderQuranBookmarksPageList()">
+                </div>
+                <div id="quranBookmarksPageListWrap" class="quran-surah-list"></div>
+            </div>
+
+            <!-- صفحة غلطاتي: القايمة والتدريب والحساسية بيرسمهم asr/weakspots.js -->
+            <div id="quranWeakPageView" style="display:none;">
+                <div class="quran-reading-header">
+                    <button class="icon-btn" onclick="QuranWeak.closePage()" style="font-size:1.1rem;">➜</button>
+                    <div class="quran-reading-title">
+                        <div class="qrt-main">غلطاتي في التسميع</div>
+                    </div>
+                    <div style="width:30px;"></div>
+                </div>
+                <div id="quranWeakBody" style="padding:4px 2px 24px;"></div>
+            </div>
+
+            <!-- صفحة استماع و تنزيل -->
+            <div id="quranListenDownloadPageView" style="display:none;">
+                <div class="quran-reading-header">
+                    <button class="icon-btn" onclick="quranBackFromListenDownloadPage()" style="font-size:1.1rem;">➜</button>
+                    <div class="quran-reading-title">
+                        <div class="qrt-main">استماع و تنزيل</div>
+                    </div>
+                    <div style="width:30px;"></div>
+                </div>
+
+                <div class="quran-list-tabs">
+                    <div class="quran-list-tab active" id="quranLDTabBtn-online" onclick="quranSwitchListenDownloadTab('online')">أونلاين</div>
+                    <div class="quran-list-tab" id="quranLDTabBtn-offline" onclick="quranSwitchListenDownloadTab('offline')">أوفلاين</div>
+                </div>
+
+                <div id="quranLDTabPane-online">
+                    <div class="quran-search-wrap">
+                        <input type="text" id="quranOnlineReciterSearchInput" placeholder="ابحث عن قارئ..." oninput="renderQuranOnlineReciterList()">
+                    </div>
+                    <div id="quranOnlineReciterListWrap"></div>
+                </div>
+
+                <div id="quranLDTabPane-offline" style="display:none;">
+                    <div id="quranOfflineReciterListWrap" class="quran-surah-list"></div>
+                </div>
+            </div>
+
+            <!-- صفحة تفاصيل القارئ (تنزيل) -->
+            <div id="quranReciterDownloadPageView" style="display:none;">
+                <div class="quran-reading-header">
+                    <button class="icon-btn" onclick="quranBackFromReciterDownloadPage()" style="font-size:1.1rem;">➜</button>
+                    <div class="quran-reading-title" style="display:flex; align-items:center; justify-content:center; gap:8px;">
+                        <img id="quranReciterDownloadPhoto" class="quran-recdl-photo" style="display:none;" alt="">
+                        <div class="qrt-main" id="quranReciterDownloadName">—</div>
+                    </div>
+                    <div style="width:30px;"></div>
+                </div>
+                <div class="chart-box quran-home-card" id="quranReciterFullDlCard" style="margin-bottom:14px;">
+                    <div class="quran-home-card-desc">دوس على أي سورة تحت عشان تسمعها — هتشتغل أونلاين تلقائيًا لو مش متحمّلة، أو من غير نت لو نزّلتها.</div>
+                    <button class="btn btn-secondary" id="quranReciterFullDlBtn" style="width:100%; margin-top:12px;" onclick="quranDownloadReciterFull()">⬇️ تنزيل القرآن كامل</button>
+                    <div id="quranReciterDlProgressWrap" style="display:none; margin-top:12px;"></div>
+                </div>
+                <div id="quranReciterSurahListWrap" class="quran-surah-list"></div>
+            </div>
+
+            <!-- عرض القراءة -->
+            <div id="quranReadingView" style="display:none;">
+                <button class="quran-header-toggle-btn" id="quranHeaderToggleBtn" onclick="quranHeaderToggleBtnClick(event)" title="أدوات القراءة" aria-label="أدوات القراءة" aria-expanded="false">
+                    <svg viewBox="0 0 100 100">
+                        <path d="M50,0 L88,24 L88,70 L50,98 L12,70 L12,24 Z" fill="#c6a04a" stroke-linejoin="round"/>
+                        <path d="M50,8 L81,26 L81,68 L50,90 L19,68 L19,26 Z" fill="#faf3e2" stroke-linejoin="round"/>
+                        <g class="qhtb-chev">
+                        <path d="M38,54 L50,38 L62,54" fill="none" stroke="#1c4a3d" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M38,66 L50,50 L62,66" fill="none" stroke="#1c4a3d" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+                        </g>
+                    </svg>
+                    <span class="qhtb-next-label" id="quranHeaderToggleBtnLabel"></span>
+                </button>
+                <div class="qfab-backdrop" id="qfabBackdrop" onclick="quranFabClose()"></div>
+                <div class="qfab-menu" id="qfabMenu">
+                    <div class="qfab-modes" id="qfabModes">
+                        <span>التسميع</span>
+                        <button data-m="train" onclick="quranTestPickMode('train')">تدريب</button>
+                        <button data-m="test" onclick="quranTestPickMode('test')">اختبار</button>
+                    </div>
+                    <div class="qfab-dock">
+                        <button class="qfab-item" onclick="quranFabGoEnd()" title="آخر السورة">
+                            <span class="qfab-ic"><svg viewBox="0 0 24 24"><path d="M6 5l6 6 6-6"/><path d="M6 11l6 6 6-6"/><path d="M6 21h12"/></svg></span>
+                            <span class="qfab-txt">آخر السورة</span>
+                        </button>
+                        <button class="qfab-item" id="qfabSpeedBtn" onclick="quranFabSpeedOpen()" title="تمرير تلقائي">
+                            <span class="qfab-ic"><svg viewBox="0 0 24 24"><path d="M4 18a9 9 0 1 1 16 0"/><path d="M12 14l4-5"/><circle cx="12" cy="14.5" r="1.2"/></svg></span>
+                            <span class="qfab-txt">تمرير</span>
+                        </button>
+                        <button class="qfab-item" id="qfabHideBtn" onclick="quranHideToggle()" title="إخفاء / إظهار نص الآيات">
+                            <span class="qfab-ic"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/><path class="qfab-slash" d="M4 4l16 16"/></svg></span>
+                            <span class="qfab-txt" id="qfabHideTxt">إخفاء</span>
+                        </button>
+                        <button class="qfab-item" id="qfabMicBtn" onclick="quranTestToggle()" aria-label="تسميع — ضغطة مطوّلة للتبديل بين أونلاين وأوفلاين">
+                            <span class="qfab-ic"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg></span>
+                            <span class="qfab-txt" id="qfabMicTxt">تسميع</span>
+                            <span class="qfab-eng" id="qfabMicEng">أونلاين</span>
+                        </button>
+                    </div>
+                    <div class="qfab-speed">
+                        <div class="qfab-speed-head"><span>سرعة التمرير</span><button onclick="quranFabClose()" aria-label="إغلاق">✕</button></div>
+                        <button class="qfab-me" data-sp="me" onclick="quranAutoPick('me')">📏 سرعة قراءتي <span id="qfabMeVal"></span></button>
+                        <div class="qfab-chips">
+                            <button data-sp="0.5" onclick="quranAutoPick('0.5')">×½</button>
+                            <button data-sp="0.75" onclick="quranAutoPick('0.75')">×¾</button>
+                            <button data-sp="1" onclick="quranAutoPick('1')">×1 عادية</button>
+                            <button data-sp="1.25" onclick="quranAutoPick('1.25')">×1¼</button>
+                            <button data-sp="1.5" onclick="quranAutoPick('1.5')">×1½</button>
+                            <button data-sp="2" onclick="quranAutoPick('2')">×2</button>
+                        </div>
+                        <div class="qfab-note" id="qfabLeft"></div>
+                    </div>
+                </div>
+                <div class="qfab-pill" id="qfabPill">
+                    <button id="qfabPlay" onclick="quranAutoTogglePause()" aria-label="إيقاف مؤقت">⏸</button>
+                    <button onclick="quranAutoStep(-1)" aria-label="أبطأ">−</button>
+                    <button class="qfab-pill-label" id="qfabPillLabel" onclick="quranFabSpeedOpen()"></button>
+                    <button onclick="quranAutoStep(1)" aria-label="أسرع">+</button>
+                    <button onclick="quranAutoStop()" aria-label="إنهاء التمرير">✕</button>
+                </div>
+                <div class="qtbar" id="qtestBar">
+                    <div class="qtbar-top">
+                        <span class="qtbar-dot"></span>
+                        <div class="qtest-status" aria-live="polite"><span id="qtestStatus"></span></div>
+                        <button class="qtbar-eng" id="qtestEng" title="تبديل أونلاين / أوفلاين"></button>
+                    </div>
+                    <div class="qtbar-row">
+                        <div class="qtbar-seg">
+                            <button data-m="train" onclick="quranTestMode('train')">تدريب</button>
+                            <button data-m="test" onclick="quranTestMode('test')">اختبار</button>
+                        </div>
+                        <button class="qtbar-btn" id="qtestEye" onclick="quranTestEye()" title="إظهار / إخفاء النص" aria-label="إظهار / إخفاء النص">
+                            <svg viewBox="0 0 24 24"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/><path class="qfab-slash" d="M4 4l16 16"/></svg>
+                        </button>
+                        <button class="qtbar-btn" onclick="quranTestHint()" title="تلميح: اكشف كلمة" aria-label="تلميح: اكشف كلمة">💡</button>
+                        <button class="qtbar-btn" id="qtestPlay" onclick="quranTestPause()">
+                            <svg class="ic-pause" viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></svg>
+                            <svg class="ic-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg>
+                        </button>
+                        <button class="qtbar-btn qtbar-x" onclick="quranTestStop(true)" title="إنهاء التسميع" aria-label="إنهاء التسميع">✕</button>
+                    </div>
+                </div>
+                <div class="qrule-chip" id="qruleChip" aria-live="polite"></div>
+                <div class="quran-reading-header qrh-collapsible" id="quranReadingHeader">
+                    <button class="icon-btn" onclick="quranBackToList()" style="font-size:1.1rem;">➜</button>
+                    <div class="quran-reading-title">
+                        <div class="qrt-main" id="quranReadingMain">—</div>
+                        <div class="qrt-sub" id="quranReadingSub">—</div>
+                    </div>
+                    <button class="icon-btn" onclick="openQuranReciterPicker()" style="font-size:1.1rem;">🎙️</button>
+                    <button class="icon-btn" id="quranEyeTrackBtn" onclick="rpEyeToggle()" style="font-size:1.1rem;opacity:.45;" title="شغّل العين عشان تبدأ حساب وردك">👁</button>
+                    <button class="icon-btn" onclick="openQuranDisplaySettingsSheet()" style="font-size:1.1rem;" title="اعدادات العرض">⚙️</button>
+                </div>
+                <div id="quranBismillahWrap"></div>
+                <div id="quranAyahsWrap">
+                    <div class="quran-empty-state">⏳ جاري تحميل الآيات...</div>
+                </div>
+            </div>
+
+            <!-- شريط ألوان أحكام التجويد -->
+            <div class="quran-tajweed-legend" id="quranTajweedLegend" data-page="rules">
+                <button class="qtl-switch" onclick="quranToggleLegendPage()" title="تبديل القايمة (أحكام / مدود)" aria-label="تبديل القايمة بين الأحكام والمدود"><svg viewBox="0 0 12 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6 L6 2 L10 6"/><path d="M2 10 L6 14 L10 10"/></svg></button>
+                <div class="qtl-item qtl-p-rules qtl-g-rules" data-k="tw-qalqalah"><span>قلقلة</span><span class="qtl-dot" style="background:var(--tw-qalqalah);"></span></div>
+                <div class="qtl-item qtl-p-rules qtl-g-rules" data-k="tw-iqlab"><span>إقلاب</span><span class="qtl-dot" style="background:var(--tw-iqlab);"></span></div>
+                <div class="qtl-item qtl-p-rules qtl-g-rules" data-k="tw-idgham"><span>إدغام بغنة</span><span class="qtl-dot" style="background:var(--tw-idgham);"></span></div>
+                <div class="qtl-item qtl-p-rules qtl-g-rules" data-k="tw-idgham-ng"><span>إدغام بغير غنة</span><span class="qtl-dot" style="background:var(--tw-idgham-ng);"></span></div>
+                <div class="qtl-item qtl-p-rules qtl-g-rules" data-k="tw-ikhfa"><span>إخفاء</span><span class="qtl-dot" style="background:var(--tw-ikhfa);"></span></div>
+                <div class="qtl-item qtl-p-rules qtl-g-rules" data-k="tw-ghunnah"><span>غنة</span><span class="qtl-dot" style="background:var(--tw-ghunnah);"></span></div>
+                <div class="qtl-item qtl-p-rules qtl-g-izhar" data-k="tw-izhar"><span>إظهار</span><span class="qtl-dot" style="background:var(--tw-izhar);"></span></div>
+                <div class="qtl-item qtl-p-rules qtl-g-hams" data-k="tw-hams"><span>همس</span><span class="qtl-dot" style="background:var(--tw-hams);"></span></div>
+                <div class="qtl-item qtl-p-madd" data-k="tw-madd-n"><span>مد طبيعي (٢)</span><span class="qtl-dot" style="background:var(--tw-madd-n);"></span></div>
+                <div class="qtl-item qtl-p-madd" data-k="tw-madd-p"><span>مد جائز (٢ / ٤ / ٥ / ٦)</span><span class="qtl-dot" style="background:var(--tw-madd-p);"></span></div>
+                <div class="qtl-item qtl-p-madd" data-k="tw-madd-o"><span>مد واجب (٤ – ٥)</span><span class="qtl-dot" style="background:var(--tw-madd-o);"></span></div>
+                <div class="qtl-item qtl-p-madd" data-k="tw-madd-m"><span>مد لازم (٦)</span><span class="qtl-dot" style="background:var(--tw-madd-m);"></span></div>
+            </div>
+        </section>
+
+    <!-- لوحة شرح الأحكام والمدود (من الليجند) -->
+    <div class="qtp-pop" id="quranTajweedPop"></div>
+    <div class="qtx-overlay" id="quranTajweedExplainOverlay" onclick="if(event.target===this)quranTxClose()">
+        <div class="qtx-sheet" id="quranTajweedExplainSheet">
+            <div class="qtx-head"><h3><span class="qtx-dot"></span><span id="qtxTitle"></span></h3><button class="qtx-btn" id="qtxBack" style="display:none" onclick="quranTxBack()">رجوع ›</button><button class="qtx-btn" onclick="quranTxClose()" aria-label="إغلاق">✕</button></div>
+            <div class="qtx-body" id="qtxBody"></div>
+        </div>
+    </div>

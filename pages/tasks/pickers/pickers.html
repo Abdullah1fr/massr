@@ -1,0 +1,47 @@
+    <div class="modal" id="categoryModal" onclick="if(event.target===this) closeCategoryModal()">
+        <div class="modal-content">
+            <h3 style="color:var(--accent); margin-bottom:10px;">إدارة التصنيفات</h3>
+            <div id="categoryManageList"></div>
+            <hr style="border:0; border-top:1px solid var(--card-border); margin:10px 0;">
+            <input type="text" id="newCategoryInput" placeholder="اسم تصنيف جديد..." style="width:100%; margin-bottom:12px;">
+            <div class="btn-group">
+                <button class="btn" onclick="saveNewCategory()">إضافة</button>
+                <button class="btn btn-secondary" onclick="closeCategoryModal()">إغلاق</button>
+            </div>
+            <button class="btn btn-secondary" style="width:100%; margin-top:8px; color:var(--danger);" onclick="deleteAllCategories()">🗑️ حذف الكل</button>
+        </div>
+    </div>
+    <!-- نافذة اختيار تصنيف المهمة (بديل شيك للـ select الأصلي، فيها بحث) -->
+    <div class="modal" id="taskCategoryPickerModal" onclick="if(event.target===this) closeCategoryPickerModal()">
+        <div class="modal-content">
+            <h3 style="color:var(--accent); margin-bottom:10px;">📁 اختار التصنيف</h3>
+            <div class="search-box">
+                <span class="search-icon">🔍</span>
+                <input type="text" id="categoryPickerSearch" placeholder="ابحث عن تصنيف..." oninput="renderCategoryPickerList(this.value)">
+            </div>
+            <div class="picker-modal-list" id="categoryPickerList"></div>
+            <div class="btn-group" style="margin-top:12px;">
+                <button class="btn btn-secondary" style="width:100%;" onclick="closeCategoryPickerModal()">إغلاق</button>
+            </div>
+        </div>
+    </div>
+    <!-- نافذة اختيار أولوية المهمة (بديل شيك للـ select الأصلي، كل خيار بأيقونته الخاصة) -->
+    <div class="modal" id="taskPriorityPickerModal" onclick="if(event.target===this) closePriorityPickerModal()">
+        <div class="modal-content">
+            <h3 style="color:var(--accent); margin-bottom:10px;">🚩 اختار الأولوية</h3>
+            <div class="picker-modal-list" id="priorityPickerList"></div>
+            <div class="btn-group" style="margin-top:12px;">
+                <button class="btn btn-secondary" style="width:100%;" onclick="closePriorityPickerModal()">إغلاق</button>
+            </div>
+        </div>
+    </div>
+    <!-- نافذة اختيار تكرار المهمة (بديل شيك للـ select الأصلي، كل خيار بأيقونته الخاصة) -->
+    <div class="modal" id="taskRepeatPickerModal" onclick="if(event.target===this) closeRepeatPickerModal()">
+        <div class="modal-content">
+            <h3 style="color:var(--accent); margin-bottom:10px;">🔁 اختار نوع التكرار</h3>
+            <div class="picker-modal-list" id="repeatPickerList"></div>
+            <div class="btn-group" style="margin-top:12px;">
+                <button class="btn btn-secondary" style="width:100%;" onclick="closeRepeatPickerModal()">إغلاق</button>
+            </div>
+        </div>
+    </div>

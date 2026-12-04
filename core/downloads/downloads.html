@@ -1,0 +1,38 @@
+    <!-- نافذة ربط الأجهزة (مزامنة تلقائية عبر Firebase) -->
+    <div class="modal" id="dlModal" onclick="if(event.target===this) dlCloseModal()">
+        <div class="modal-content">
+            <h3 style="color:var(--accent); margin-bottom:10px;">📲 ربط جهاز جديد</h3>
+            <div class="sync-tabs">
+                <button class="sync-tab-btn active" id="dlTabBtn-show" onclick="dlSwitchTab('show')">🔢 عرض كود</button>
+                <button class="sync-tab-btn" id="dlTabBtn-enter" onclick="dlSwitchTab('enter')">📷 مسح كود</button>
+            </div>
+
+            <div class="sync-panel" id="dlPanel-enter">
+                <div class="settings-section-desc">وجّه الكاميرا على الـ QR اللي ظاهر على الجهاز التاني. لو مفيش كاميرا اكتب الكود اللي ظاهر هناك في الخانة اللي تحت.</div>
+                <button class="btn" style="width:100%;" id="dlCamBtn" onclick="dlToggleCam()">📷 فتح الكاميرا</button>
+                <div class="sync-scan-camera-wrap" id="dlCamWrap">
+                    <video id="dlCamVideo" playsinline muted autoplay></video>
+                    <div class="sync-scan-frame"></div>
+                </div>
+                <canvas id="dlCamCanvas" style="display:none;"></canvas>
+                <div class="sync-divider">أو اكتب الكود</div>
+                <div class="task-options-row">
+                    <input type="text" id="dlManualCode" placeholder="XXXX-XXXX" autocomplete="off" maxlength="9" style="text-align:center; font-family:monospace; text-transform:uppercase;">
+                </div>
+                <button class="btn" style="width:100%; margin-top:6px;" onclick="dlSubmitCode()">🔗 ربط</button>
+                <div class="sync-status" id="dlEnterStatus"></div>
+            </div>
+
+            <div class="sync-panel active" id="dlPanel-show">
+                <div class="settings-section-desc">هيظهر هنا كود وQR. على الجهاز التاني افتح "ربط جهاز" ← تاب "مسح كود" وامسح الـ QR (أو اكتب الكود). الكود صالح 5 دقايق.</div>
+                <div class="sync-qr-box" id="dlQrBox"><span style="color:#666; font-size:0.8rem;">جاري التجهيز...</span></div>
+                <div class="sync-code-box" id="dlCodeText">—</div>
+                <div class="sync-status" id="dlShowStatus"></div>
+                <button class="btn btn-secondary" style="width:100%; margin-top:6px;" onclick="dlRegenPair()">🔄 كود جديد</button>
+            </div>
+
+            <div class="btn-group" style="margin-top:14px;">
+                <button class="btn btn-secondary" onclick="dlCloseModal()">إغلاق</button>
+            </div>
+        </div>
+    </div>

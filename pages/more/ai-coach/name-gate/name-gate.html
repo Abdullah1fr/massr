@@ -1,0 +1,20 @@
+    <!-- بوابة سؤال الاسم: بتظهر فوق صفحة "المزيد" أول ما المستخدم يدوس على مدرب الذكاء الاصطناعي، ولو لسه معندوش اسم محفوظ.
+         من غير ما يكتب اسمه ويدوس إرسال، مش بيدخل قسم الشات خالص. -->
+    <div class="modal" id="aiNameGateModal">
+        <div class="modal-content" style="max-width:340px;">
+            <div class="ai-msg ai-msg-bot" style="align-self:stretch; margin-bottom:14px;">
+                <div class="ai-msg-avatar-row">
+                    <div class="ai-msg-avatar">
+                        <span class="ai-ico-ci"></span>
+                    </div>
+                    <span class="ai-msg-bot-name">مدرب الإنتاجية</span>
+                </div>
+                أهلاً بيك 👋 قبل ما نبدأ، حابب أنادّيك إيه؟
+            </div>
+            <div class="ai-chat-name-input-row">
+                <input type="text" id="aiGateNameInput" placeholder="اكتب اسمك هنا..." onkeydown="if(event.key==='Enter'){confirmAIGateName();}">
+                <button type="button" class="btn" onclick="confirmAIGateName()">➤</button>
+            </div>
+            <button class="btn btn-secondary" style="width:100%; margin-top:12px;" onclick="closeAINameGateModal()">إلغاء</button>
+        </div>
+    </div>

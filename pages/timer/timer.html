@@ -1,0 +1,103 @@
+        <!-- ============================= -->
+        <!-- قسم المؤقت والتركيز -->
+        <!-- ============================= -->
+        <section class="view-section" id="section-timer">
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <div class="section-title">⏱️ مؤقت التركيز</div>
+                        <div class="section-subtitle">ركز في مهمتك وسجل وقت إنجازك</div>
+                    </div>
+                </div>
+
+                <div class="timer-active-task" id="activeTaskBanner">
+                    المهمة الحالية: <strong id="activeTaskTitle">-</strong>
+                    <button class="icon-btn" style="color:var(--danger); margin-right:8px;" onclick="detachActiveTask()">✕ فصل</button>
+                </div>
+
+                <div class="pomo-modes">
+                    <button class="pomo-btn active" onclick="setPomoMode(25, this)">🍅 بومودورو<br>25 دقيقة</button>
+                    <button class="pomo-btn" onclick="setPomoMode(50, this)">⚡ جلسة طويلة<br>50 دقيقة</button>
+                    <button class="pomo-btn" onclick="setPomoMode(5, this)">☕ استراحة قصيرة<br>5 دقائق</button>
+                    <button class="pomo-btn" onclick="setPomoMode(15, this)">🛋️ استراحة طويلة<br>15 دقيقة</button>
+                </div>
+
+                <div class="timer-inputs">
+                    <div class="time-box">
+                        <label>ساعات</label>
+                        <input type="number" id="inputH" min="0" value="0" oninput="syncTimerInputs()">
+                    </div>
+                    <span>:</span>
+                    <div class="time-box">
+                        <label>دقائق</label>
+                        <input type="number" id="inputM" min="0" max="59" value="25" oninput="syncTimerInputs()">
+                    </div>
+                    <span>:</span>
+                    <div class="time-box">
+                        <label>ثواني</label>
+                        <input type="number" id="inputS" min="0" max="59" value="0" oninput="syncTimerInputs()">
+                    </div>
+                </div>
+
+                <div class="focus-mode-label" id="focusModeLabel">🎯 وضع التركيز مفعّل</div>
+                <div class="timer-display" id="timerDisplay">00:25:00</div>
+
+                <div class="timer-progress">
+                    <div class="timer-progress-fill" id="timerProgressFill"></div>
+                </div>
+
+                <div class="btn-group">
+                    <button class="btn" id="startBtn" onclick="toggleTimer()">▶️ بدء الجلسة</button>
+                    <button class="btn btn-secondary" onclick="resetTimer()">🔄 إعادة ضبط</button>
+                </div>
+
+                <button class="btn btn-secondary focus-mode-btn" id="focusModeBtn" onclick="toggleFocusMode()">🎯 تفعيل وضع التركيز</button>
+                <button class="btn btn-secondary focus-exit-btn" onclick="toggleFocusMode()">✕ الخروج من وضع التركيز</button>
+
+                <div class="session-info">
+                    <div class="session-info-item">
+                        <span class="session-info-value" id="sessionCount">0</span>
+                        <span class="session-info-label">جلسات اليوم</span>
+                    </div>
+                    <div class="session-info-item">
+                        <span class="session-info-value" id="todayFocusMinutes">0</span>
+                        <span class="session-info-label">دقائق التركيز</span>
+                    </div>
+                    <div class="session-info-item">
+                        <span class="session-info-value" id="currentStreak">0</span>
+                        <span class="session-info-label">أيام متتالية</span>
+                    </div>
+                </div>
+
+                <div class="goal-progress-box">
+                    <div class="goal-progress-header">
+                        <span>🎯 هدف التركيز اليومي: <span id="goalProgressText">0 / 60 د</span></span>
+                        <button onclick="openDailyGoalModal()">✏️ تعديل الهدف</button>
+                    </div>
+                    <div class="cat-prog-bar-bg">
+                        <div class="cat-prog-bar-fill" id="goalProgressFill" style="width:0%;"></div>
+                    </div>
+                </div>
+
+                <div class="audio-custom-section">
+                    <span class="audio-custom-title">🎧 صوت خلفية التركيز</span>
+                    <input type="file" id="bgAudioFile" accept=".mp3, .wav, .ogg, audio/*" onchange="loadCustomBgAudio(event)" style="display:none;">
+                    <div class="audio-btn-upload" onclick="document.getElementById('bgAudioFile').click()">📁 اختر صوتًا من الجهاز</div>
+                    <div class="audio-file-name" id="bgAudioName">لم يتم اختيار ملف</div>
+                    <div class="audio-seek-row" id="audioSeekRow" style="display:none;">
+                        <span class="audio-time-label" id="audioCurrentTime">00:00</span>
+                        <input type="range" id="audioSeekBar" min="0" max="100" step="0.1" value="0" oninput="seekCustomBgAudio(this.value); updateRangeFill(this)">
+                        <span class="audio-time-label" id="audioDurationLabel">00:00</span>
+                    </div>
+                    <div class="audio-transport-row" id="audioTransportRow" style="display:none;">
+                        <button type="button" class="audio-transport-btn" dir="ltr" onclick="skipCustomBgAudio(-10)" title="رجوع 10 ثواني">10 ⏩</button>
+                        <button type="button" class="audio-transport-btn" id="audioPlayPauseBtn" onclick="toggleCustomBgAudioPlayback()" title="تشغيل / إيقاف مؤقت">▶️</button>
+                        <button type="button" class="audio-transport-btn" dir="ltr" onclick="skipCustomBgAudio(10)" title="تقديم 10 ثواني">⏪ 10</button>
+                    </div>
+                    <div class="vol-control">
+                        <span>🔊 الصوت:</span>
+                        <input type="range" id="ambientVol" min="0" max="1" step="0.05" value="0.5" oninput="setAmbientVolume(this.value); updateRangeFill(this)" style="flex:1; --range-fill:50%;">
+                    </div>
+                </div>
+            </div>
+        </section>

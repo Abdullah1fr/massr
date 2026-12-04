@@ -1,0 +1,17 @@
+        <!-- التقويم الأسبوعي: تخطيط مسبق لأي يوم في أي أسبوع — اضغط على اليوم عشان تخطط له، وهيظهر في المهام تلقائيًا لما يجي معاده -->
+        <section class="view-section" id="section-weekgrid">
+            <div style="display:flex; justify-content:center; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <button class="icon-btn" title="الأسبوع التالي" onclick="changePlannerWeek(1)">▶</button>
+                    <span id="plannerWeekLabel" style="font-size:0.72rem; color:var(--text-secondary); white-space:nowrap;"></span>
+                    <button class="icon-btn" title="الأسبوع السابق" onclick="changePlannerWeek(-1)">◀</button>
+                </div>
+            </div>
+            <div class="planner-jump-row">
+                <button class="btn" onclick="jumpToPlannedDate()">📅 روح</button>
+                <input type="number" id="jumpDayInput" placeholder="يوم" min="1" max="31" inputmode="numeric" onkeypress="if(event.key==='Enter'){ jumpToPlannedDate(); }">
+                <input type="number" id="jumpMonthInput" placeholder="شهر" min="1" max="12" inputmode="numeric" onkeypress="if(event.key==='Enter'){ jumpToPlannedDate(); }">
+                <input type="number" id="jumpYearInput" placeholder="سنة" inputmode="numeric" onkeypress="if(event.key==='Enter'){ jumpToPlannedDate(); }">
+            </div>
+            <div class="week-grid" id="weekGridContainer"></div>
+        </section>

@@ -1,0 +1,135 @@
+        <!-- ==================================================== -->
+        <!-- قسم التقارير ولوحة الإنتاجية المتقدمة (تم ربطه) -->
+        <!-- ==================================================== -->
+        <section class="view-section" id="section-analytics">
+            <div class="pro-dashboard">
+
+                <div class="analytics-header-card">
+                    <div class="rp-tour-row"><button class="rp-tour-btn" id="rpTourBtn" onclick="rpTourStart()" title="جولة تعليمية في التقارير" aria-label="ابدأ الجولة التعليمية"><span class="rp-tour-ic">🧭</span><span>جولة</span></button></div>
+                    <div>
+                        <div class="section-title" style="display:flex; align-items:center; gap:6px;">📊 لوحة الإنتاجية المتقدمة</div>
+                        <div class="section-subtitle">تحليل شامل لأدائك وإنجازاتك الحقيقية</div>
+                    </div>
+                    <div style="display:flex; gap:6px;">
+                        <button class="btn btn-secondary" style="padding:6px 10px; font-size:0.72rem;" onclick="exportProductivityReport(7)" title="تصدير تقرير آخر 7 أيام">📥 تصدير</button>
+                        <button class="btn" style="padding:6px 10px; font-size:0.72rem;" onclick="updateStatsUI()">🔄 تحديث</button>
+                    </div>
+                </div>
+
+                <div class="rp-tabs" id="rpTabs">
+                    <button class="rp-tab" data-rp="overview" onclick="rpSwitchTab('overview')">🏠 نظرة عامة</button>
+                    <button class="rp-tab" data-rp="focus" onclick="rpSwitchTab('focus')">⏱️ التركيز</button>
+                    <button class="rp-tab" data-rp="tasks" onclick="rpSwitchTab('tasks')">✅ المهام</button>
+                    <button class="rp-tab" data-rp="quran" onclick="rpSwitchTab('quran')">📖 القرآن</button>
+                    <button class="rp-tab" data-rp="achv" onclick="rpSwitchTab('achv')">🏅 الإنجازات</button>
+                </div>
+
+                <!-- ===== تبويب: نظرة عامة ===== -->
+                <div class="rp-pane" data-rp-pane="overview">
+                    <div class="pro-stats-grid">
+                        <div class="pro-stat-card"><div class="stat-icon-pro">⏱️</div><div class="stat-value-pro" id="adv-focus">0</div><div class="stat-label-pro">إجمالي التركيز (دقيقة)</div></div>
+                        <div class="pro-stat-card"><div class="stat-icon-pro">✅</div><div class="stat-value-pro" id="adv-completed">0</div><div class="stat-label-pro">مهام مكتملة</div></div>
+                        <div class="pro-stat-card"><div class="stat-icon-pro">📈</div><div class="stat-value-pro" id="adv-rate">0%</div><div class="stat-label-pro">مؤشر الإنجاز</div></div>
+                        <div class="pro-stat-card"><div class="stat-icon-pro">🔥</div><div class="stat-value-pro" id="adv-streak">0</div><div class="stat-label-pro">أيام الالتزام</div></div>
+                    </div>
+
+                    <div class="chart-box rp-goal" id="rpGoalCard"></div>
+
+                    <div id="smartInsightContainer" class="smart-insight-box">
+                        <div class="smart-insight-icon" id="smartInsightIcon">💡</div>
+                        <div class="smart-insight-text" id="smartInsightText">جاري تحليل بياناتك...</div>
+                    </div>
+                    <div class="rp-insights" id="rpInsights"></div>
+
+                    <div class="chart-box" id="periodSummaryBox">
+                        <div class="chart-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                            <span>📆 ملخص الفترة</span>
+                            <div id="periodChips" style="display:flex; gap:6px; flex-wrap:wrap;"></div>
+                        </div>
+                        <div id="periodSummaryBody"></div>
+                    </div>
+
+                    <div class="chart-box" id="friendsReportBox" style="display:none;"></div>
+                </div>
+
+                <!-- ===== تبويب: التركيز ===== -->
+                <div class="rp-pane" data-rp-pane="focus">
+                    <div class="chart-box">
+                        <div class="chart-header" style="justify-content:space-between;"><span>📊 توزيع وقت التركيز</span><span class="rp-seg-slot" data-chart="focus"></span></div>
+                        <div class="bar-chart-total" id="barChartTotal">إجمالي وقت التركيز: 0 دقيقة</div>
+                        <div class="bar-chart-wrap">
+                            <div class="bar-chart-grid" id="barChartGrid"></div>
+                            <div class="bar-chart-bars" id="barChartBars"></div>
+                        </div>
+                        <div id="rpFocusDots"></div>
+                    </div>
+
+                    <div class="chart-box" id="weeklyStatsBox">
+                        <div class="chart-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                            <span>🗓️ مسار الأسبوع</span>
+                            <div style="display:flex; align-items:center; gap:8px;">
+                                <button class="icon-btn" title="الأسبوع السابق" onclick="changeWeek(-1)">◀</button>
+                                <span id="weekRangeLabel" style="font-size:0.72rem; color:var(--text-secondary); white-space:nowrap;"></span>
+                                <button class="icon-btn" id="weekNextBtn" title="الأسبوع التالي" onclick="changeWeek(1)">▶</button>
+                            </div>
+                        </div>
+                        <div class="week-path-container" id="weekPathContainer"></div>
+                        <div class="week-compare-box" id="weekCompareBox"></div>
+                    </div>
+
+                    <div class="chart-box">
+                        <div class="chart-header">📅 أنهي يوم في الأسبوع بتركز فيه أكتر؟</div>
+                        <div id="rpWeekdayBox"></div>
+                    </div>
+
+                    <div class="chart-box">
+                        <div class="chart-header">🗓️ خريطة التركيز الحرارية بالأشهر</div>
+                        <div class="heatmap-months-wrap" id="yearHeatmapGrid"></div>
+                        <div class="heatmap-legend">
+                            <span>مفيش تركيز</span>
+                            <div class="heatmap-cell" style="background:var(--input-bg);"></div>
+                            <div class="heatmap-cell" style="background:#38bdf8;"></div>
+                            <div class="heatmap-cell" style="background:#22c55e;"></div>
+                            <div class="heatmap-cell" style="background:#eab308;"></div>
+                            <div class="heatmap-cell" style="background:#f97316;"></div>
+                            <div class="heatmap-cell" style="background:#ef4444;"></div>
+                            <span>أعلى تركيز</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ===== تبويب: المهام ===== -->
+                <div class="rp-pane" data-rp-pane="tasks">
+                    <div class="chart-box">
+                        <div class="chart-header">✅ حالة المهام</div>
+                        <div id="rpTaskSummary"></div>
+                    </div>
+                    <div class="chart-box">
+                        <div class="chart-header" style="justify-content:space-between;"><span>📈 المهام المنجزة (آخر 14 يوم)</span><span class="rp-seg-slot" data-chart="tasks"></span></div>
+                        <div id="rpTrendBox"></div>
+                    </div>
+                    <div class="chart-box">
+                        <div class="chart-header">📋 تحليل الإنجاز حسب التصنيف</div>
+                        <div id="categoryAnalysisContainer"></div>
+                    </div>
+                </div>
+
+                <!-- ===== تبويب: القرآن ===== -->
+                <div class="rp-pane" data-rp-pane="quran">
+                    <div id="rpQSub"></div>
+                    <div class="chart-box" id="rpQuranMain"></div>
+                    <div class="chart-box"><div class="chart-header" style="justify-content:space-between;"><span>📈 آيات القراءة (آخر 14 يوم)</span><span class="rp-seg-slot" data-chart="quran"></span></div><div id="rpQuranTrend"></div></div>
+                    <div id="rpQuranExtra"></div>
+                </div>
+
+                <!-- ===== تبويب: الإنجازات ===== -->
+                <div class="rp-pane" data-rp-pane="achv">
+                    <div class="chart-box" id="rpLevelBox"></div>
+                    <div class="chart-box">
+                        <div class="chart-header" style="justify-content:space-between;"><span>🏅 الشارات والإنجازات</span><span id="rpBadgeCount" class="rp-pill"></span></div>
+                        <div class="badges-grid" id="badgesGrid"></div>
+                    </div>
+                </div>
+
+            </div>
+        </section>

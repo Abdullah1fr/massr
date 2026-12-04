@@ -1,0 +1,41 @@
+    <!-- نافذة إدارة التصنيفات -->
+    <div class="modal" id="postponeModal" onclick="if(event.target===this) closePostponeModal()">
+        <div class="modal-content">
+            <h3 style="color:var(--accent); margin-bottom:10px;">⏰ تأجيل المهمة</h3>
+            <div class="settings-section-desc" style="margin-bottom:14px;">حدد الموعد الجديد للمهمة.</div>
+            <div style="text-align:center; font-weight:700; color:var(--text-secondary); font-size:0.8rem; margin-bottom:6px;">📅 التاريخ (يوم / شهر / سنة)</div>
+            <div class="task-options-row" style="justify-content:center; align-items:center; flex-wrap:nowrap; gap:6px; margin-bottom:14px;">
+                <input type="number" id="postponeDayInput" min="1" max="31" placeholder="يوم" style="max-width:50px; text-align:center; flex:none;">
+                <span>/</span>
+                <input type="number" id="postponeMonthInput" min="1" max="12" placeholder="شهر" style="max-width:50px; text-align:center; flex:none;">
+                <span>/</span>
+                <input type="number" id="postponeYearInput" min="2020" max="2100" placeholder="سنة" style="max-width:66px; text-align:center; flex:none;">
+            </div>
+            <div style="text-align:center; font-weight:700; color:var(--text-secondary); font-size:0.8rem; margin-bottom:6px;">⏰ الوقت (ساعة : دقيقة، صباحًا / مساءً)</div>
+            <div class="task-options-row" dir="ltr" style="justify-content:center; align-items:center; flex-wrap:nowrap; gap:6px; margin-bottom:10px;">
+                <input type="number" id="postponeHourInput" min="1" max="12" placeholder="ساعة" style="max-width:50px; text-align:center; flex:none;">
+                <span>:</span>
+                <input type="number" id="postponeMinuteInput" min="0" max="59" placeholder="دقيقة" style="max-width:50px; text-align:center; flex:none;">
+                <select id="postponeAmPmInput" style="max-width:74px; flex:none;">
+                    <option value="AM">صباحًا</option>
+                    <option value="PM">مساءً</option>
+                </select>
+            </div>
+            <div class="btn-group" style="margin-top:14px;">
+                <button class="btn" onclick="savePostponeModal()">حفظ ✅</button>
+                <button class="btn btn-secondary" onclick="closePostponeModal()">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة المهام المؤجلة -->
+    <div class="modal" id="postponedTasksModal" onclick="if(event.target===this) closePostponedTasksModal()">
+        <div class="modal-content">
+            <h3 style="color:var(--accent); margin-bottom:10px;">⏰ المهام المؤجلة</h3>
+            <div class="settings-section-desc" style="margin-bottom:14px;">المهام دي هتظهر تاني في قائمة المهام لوحدها لما يجي معادها الجديد، وتقدر من هنا تغيّر معادها أو تلغي تأجيلها أو تحذفها.</div>
+            <div id="postponedTasksList" style="display:flex; flex-direction:column; gap:8px; max-height:55vh; overflow-y:auto;"></div>
+            <div class="btn-group" style="margin-top:14px;">
+                <button class="btn btn-secondary" onclick="closePostponedTasksModal()">إغلاق</button>
+            </div>
+        </div>
+    </div>

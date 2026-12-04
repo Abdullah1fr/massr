@@ -1,0 +1,14 @@
+    <!-- نافذة البوصلة الذكية: قائمة مهام أولوية واحدة (في نص الشاشة) -->
+    <div class="modal" id="smartPriorityModal" onclick="if(event.target===this) closeSmartPriorityModal()">
+        <div class="modal-content smart-priority-modal-content">
+            <div class="smart-priority-modal-header">
+                <h3 style="color:var(--accent);" id="smartPriorityModalTitle">—</h3>
+                <div style="display:flex; gap:8px; align-items:center;">
+                    <button type="button" class="smart-priority-add-btn" id="smartPriorityAddBtn" title="ضيف مهمة بنفس الأولوية دي" onclick="addTaskAtSmartPriority()">➕</button>
+                    <button type="button" class="smart-priority-close-btn" title="إغلاق" onclick="closeSmartPriorityModal()">✕</button>
+                </div>
+            </div>
+            <div class="smart-priority-modal-hint">اسحب من ⠿ لإعادة ترتيب المهام — الترتيب بيتحفظ تلقائيًا</div>
+            <div id="smartPriorityModalList" class="smart-modal-list"></div>
+        </div>
+    </div>

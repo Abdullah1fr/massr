@@ -1,0 +1,31 @@
+    <!-- نافذة تحديد مقاس صفحة الـ PDF (طول × عرض) لتصدير الملاحظات ودمجها -->
+    <div class="modal" id="pdfSizeModal" onclick="if(event.target===this) closePdfSizeModal()">
+        <div class="modal-content">
+            <h3 style="color:var(--accent); margin-bottom:10px;">📐 مقاس صفحة الـ PDF</h3>
+            <p style="font-size:0.75rem; color:var(--text-secondary); margin-bottom:14px;">حدد عرض وطول صفحة ملف الـ PDF بالسنتيمتر. المقاس ده هيتطبق على تصدير الملاحظة الواحدة وعلى دمج الصفحات، وهيفضل محفوظ لحد ما تغيّره تاني.</p>
+
+            <div style="display:flex; align-items:center; gap:10px; margin-bottom:12px;">
+                <label style="display:flex; align-items:center; gap:6px; font-size:0.8rem; cursor:pointer;">
+                    <input type="radio" name="pdfSizeMode" id="pdfSizeModeDefault" onchange="onPdfSizeModeChange()">
+                    مقاس افتراضي (A4)
+                </label>
+                <label style="display:flex; align-items:center; gap:6px; font-size:0.8rem; cursor:pointer;">
+                    <input type="radio" name="pdfSizeMode" id="pdfSizeModeCustom" onchange="onPdfSizeModeChange()">
+                    مقاس مخصص
+                </label>
+            </div>
+
+            <div id="pdfCustomSizeFields" style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:16px;">
+                <span style="font-size:0.75rem; color:var(--text-secondary); white-space:nowrap;">📏 المقاس (سم)</span>
+                <input type="number" id="pdfSizeWidthInput" min="1" step="0.1" placeholder="عرض" style="width:80px; padding:6px 8px;">
+                <span style="font-size:0.75rem; color:var(--text-secondary);">×</span>
+                <input type="number" id="pdfSizeHeightInput" min="1" step="0.1" placeholder="طول" style="width:80px; padding:6px 8px;">
+                <span style="font-size:0.75rem; color:var(--text-secondary);">سم</span>
+            </div>
+
+            <div class="btn-group">
+                <button class="btn" onclick="savePdfSizeSettings()">💾 حفظ المقاس</button>
+                <button class="btn btn-secondary" onclick="closePdfSizeModal()">إلغاء</button>
+            </div>
+        </div>
+    </div>

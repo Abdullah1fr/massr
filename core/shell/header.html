@@ -1,0 +1,41 @@
+        <!-- الرأس العلوي -->
+        <div class="top-header" id="topHeaderBar">
+            <div class="brand-title"><span>سأنجزها</span></div>
+            <div style="display:flex; gap:6px; align-items:center;">
+                <button class="settings-btn" title="الإعدادات والنسخ الاحتياطي" onclick="openSettingsModal()">⚙️</button>
+                <button class="theme-btn" id="themeBtn" onclick="toggleTheme()" style="background:#ffffff; color:#141a2e; border:1px solid rgba(20, 30, 60, 0.10);">☀️ الوضع النهاري</button>
+            </div>
+        </div>
+
+        <!-- الشريط الحي للتاريخ والوقت الفعليين -->
+        <div class="top-clock-bar" id="topClockBar">
+            <svg class="top-clock-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="3" y="5" width="18" height="16" rx="3" stroke="currentColor" stroke-width="2"/>
+                <path d="M3 10H21" stroke="currentColor" stroke-width="2"/>
+                <path d="M8 3V7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                <path d="M16 3V7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+            <span class="top-clock-time" id="nowClockDisplay">—</span>
+        </div>
+
+        <!-- شريط رجوع يظهر بس في الصفحات الفرعية اللي جايه من "المزيد" -->
+        <div class="subpage-back-bar" id="subpageBackBar">
+            <button class="subpage-back-btn" onclick="switchTab('more')">🔙 رجوع</button>
+            <span class="subpage-back-bar-title" id="subpageBackBarTitle"></span>
+            <div style="position:relative;" id="subpageMenuWrap">
+                <button class="subpage-back-menu-btn" id="subpageBackBarMenuBtn" style="display:none;" onclick="toggleSubpageBackMenu()" aria-label="القائمة"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h11M4 17h16"/></svg></button>
+                <div class="subpage-back-menu" id="subpageBackBarMenu" style="display:none;">
+                    <button type="button" onclick="closeSubpageBackMenu(); startFreshAIChat();">➕ محادثة جديدة</button>
+                    <button type="button" onclick="closeSubpageBackMenu(); toggleAIConversationsList();">📂 السابقة</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- بحث موحد: يشمل المهام والملاحظات معًا -->
+        <div class="global-search-wrap" id="globalSearchWrap">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="globalSearchInput" placeholder="ابحث في كل المهام والملاحظات..." autocomplete="off"
+                oninput="handleGlobalSearchInput(this.value)"
+                onfocus="if(this.value.trim()) handleGlobalSearchInput(this.value)">
+            <div class="global-search-results" id="globalSearchResults"></div>
+        </div>

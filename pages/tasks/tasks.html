@@ -1,0 +1,87 @@
+        <!-- ============================= -->
+        <!-- قسم المهام -->
+        <!-- ============================= -->
+        <section class="view-section active" id="section-tasks">
+            <div class="card">
+                <div class="card-header" style="flex-wrap:wrap;">
+                    <div>
+                        <div class="section-title">📝 المهام</div>
+                        <div class="section-subtitle">نظم مهامك وتابع إنجازك اليومي</div>
+                    </div>
+                    <div style="display:flex; gap:6px; flex-wrap:nowrap; justify-content:flex-end; width:100%;">
+                        <button class="btn btn-secondary" style="flex:1; font-size:0.7rem; padding:5px 8px; white-space:nowrap;" onclick="openPostponedTasksModal()">⏰ المؤجلة<span id="postponedCountBadge"></span></button>
+                        <button class="btn btn-secondary" style="flex:1; font-size:0.7rem; padding:5px 8px; white-space:nowrap;" onclick="openCategoryModal()">➕ التصنيفات</button>
+                    </div>
+                </div>
+
+                <div class="task-form">
+                    <div class="input-row">
+                        <input type="text" id="taskTitle" placeholder="اكتب اسم المهمة الجديدة..." autocomplete="off">
+                        <button class="btn" id="taskSubmitBtn" onclick="addTask()">إضافة ➕</button>
+                    </div>
+                    <div class="task-options-row">
+                        <select id="taskPriority" title="الأولوية" style="display:none;">
+                            <option value="pri-highest">🔴 مهم جدًا</option>
+                            <option value="pri-high">🟠 مهم</option>
+                            <option value="pri-medium" selected>🟡 متوسط الأهمية</option>
+                            <option value="pri-low">🔵 منخفض الأهمية</option>
+                        </select>
+                        <button type="button" class="picker-btn" id="taskPriorityPickerBtn" onclick="openPriorityPickerModal()">
+                            <span class="picker-btn-icon" id="taskPriorityPickerBtnIcon">🟡</span>
+                            <span class="picker-btn-text" id="taskPriorityPickerBtnText">متوسط الأهمية</span>
+                            <span class="picker-btn-chevron">▾</span>
+                        </button>
+                        <select id="taskCategorySelect" title="التصنيف" style="display:none;"></select>
+                        <button type="button" class="picker-btn" id="taskCategoryPickerBtn" onclick="openCategoryPickerModal()">
+                            <span class="picker-btn-text" id="taskCategoryPickerBtnText">اختار تصنيف</span>
+                            <span class="picker-btn-chevron">▾</span>
+                        </button>
+                        <select id="taskRepeat" title="التكرار" onchange="onRepeatSelectChange()" style="display:none;">
+                            <option value="none">⏳ بدون تكرار</option>
+                            <option value="daily">📅 تكرار يومي</option>
+                            <option value="weekly">🗓️ تكرار أسبوعي</option>
+                            <option value="custom">⚙️ تكرار مخصص</option>
+                        </select>
+                        <button type="button" class="picker-btn" id="taskRepeatPickerBtn" onclick="openRepeatPickerModal()">
+                            <span class="picker-btn-icon" id="taskRepeatPickerBtnIcon">⏳</span>
+                            <span class="picker-btn-text" id="taskRepeatPickerBtnText">بدون تكرار</span>
+                            <span class="picker-btn-chevron">▾</span>
+                        </button>
+                    </div>
+                    <div class="task-options-row task-repeat-interval-row" id="taskRepeatIntervalRow">
+                        <span id="customRepeatSummary">🔁 كل 2 يوم — 5 مرات</span>
+                        <button type="button" class="btn btn-secondary" style="padding:5px 10px; font-size:0.7rem;" onclick="openCustomRepeatModal()">✏️ تعديل</button>
+                        <input type="hidden" id="taskRepeatInterval" value="2">
+                        <input type="hidden" id="taskRepeatCount" value="5">
+                    </div>
+                    <div class="task-options-row">
+                        <button type="button" class="btn btn-secondary" style="flex:1; font-size:0.78rem;" onclick="openSaveAsTemplateModal()">💾 احفظ كقالب</button>
+                        <input type="number" id="taskDuration" placeholder="المدة بالدقائق" min="1" value="25" title="مدة المهمة بالدقائق">
+                    </div>
+                    <div class="task-options-row">
+                        <input type="hidden" id="taskReminderOffset" value="0">
+                        <div class="settings-section-desc" style="width:100%; text-align:center;">🔔 تقدر تظبط تنبيه للمهمة دي (لو ليها موعد) من صفحة "⏰ التنبيهات"</div>
+                    </div>
+                    <div id="editCancelRow" style="display:none;">
+                        <button class="btn btn-secondary" style="width:100%; font-size:0.78rem;" onclick="cancelEditTask()">↩️ إلغاء التعديل</button>
+                    </div>
+                </div>
+  <div class="search-box">
+                    <span class="search-icon">🔍</span>
+                    <input type="text" id="taskSearch" placeholder="ابحث عن مهمة..." oninput="searchTasks(this.value)">
+                </div>
+                <div class="chips-container" id="categoryChips"></div>
+                <ul class="task-list" id="taskList"></ul>
+            </div>
+
+            <div class="card">
+                <div class="card-header"><span>⚡ إجراءات سريعة</span></div>
+                <div class="quick-actions">
+                    <button class="quick-action" onclick="document.getElementById('taskTitle').focus()">➕ مهمة جديدة</button>
+                    <button class="quick-action" onclick="switchTab('timer')">⏱️ جلسة تركيز</button>
+                    <button class="quick-action" onclick="switchTab('notes')">📖 ملاحظة جديدة</button>
+                    <button class="quick-action" onclick="switchTab('analytics')">📊 عرض الإحصائيات</button>
+                </div>
+                <button class="btn" style="width:100%; margin-top:10px;" onclick="suggestMostImportantTask()">🎯 إيه أهم حاجة دلوقتي؟</button>
+            </div>
+        </section>

@@ -1,0 +1,140 @@
+        <!-- ==================================================== -->
+        <!-- قسم الملاحظات -->
+        <!-- ==================================================== -->
+        <section class="view-section" id="section-notes">
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <div class="section-title">📖 الملاحظات</div>
+                        <div class="section-subtitle">اكتب أفكارك واحفظ ملاحظاتك تلقائيًا</div>
+                    </div>
+                    <button class="btn" style="font-size:0.75rem; padding:5px 10px;" onclick="addNewNotePage()">➕ إضافة صفحة</button>
+                </div>
+                
+                <div class="notes-layout">
+                    <div class="notes-sidebar" id="notesTabsContainer"></div>
+                    <div class="note-editor-area">
+                        <div class="linked-task-banner" id="linkedTaskBanner"></div>
+                        <input type="text" id="currentNoteTitle" placeholder="عنوان الصفحة..." oninput="saveCurrentNoteData()" style="font-weight:700; width: 100%; margin-bottom: 10px; padding: 5px; border: 1px solid var(--card-border); border-radius: 5px; background: var(--input-bg); color: var(--text-primary);">
+                        
+                        <div class="editor-toolbar">
+                            <div class="editor-toolbar-row">
+                                <span class="editor-toolbar-label">✍️ تنسيق النص</span>
+                                <select class="editor-tool-btn" id="noteFontFamilySelect" onchange="handleFontFamilyChange(this)" title="نوع الخط" style="flex:1;">
+                                    <option value="" disabled selected>نوع الخط</option>
+                                    <option value="Arial">Arial</option>
+                                    <option value="Tahoma">Tahoma</option>
+                                    <option value="Courier New">Courier</option>
+                                    <option value="Cairo">Cairo (عربي)</option>
+                                    <option value="Almarai">Almarai (عربي)</option>
+                                    <option value="Amiri">Amiri (عربي)</option>
+                                    <option value="Lalezar">Lalezar (عربي)</option>
+                                    <option value="Aref Ruqaa">Aref Ruqaa (عربي)</option>
+                                    <option value="Reem Kufi">Reem Kufi (عربي)</option>
+                                    <option value="__upload__">📁 رفع ملف خط مخصص...</option>
+                                </select>
+                                <input type="file" id="customFontFileInput" accept=".ttf,.otf,.woff,.woff2" style="display:none;" onchange="uploadCustomFont(this)">
+                            </div>
+
+                            <div class="editor-toolbar-row">
+                                <div class="editor-tool-btn" style="padding:4px 8px; flex:1;" title="حجم الخط">
+                                    <span style="font-size:0.68rem;">حجم الخط</span>
+                                    <input type="range" id="noteFontSizeSlider" min="10" max="48" step="1" value="16" oninput="setNoteFontSize(this.value)" style="flex:1;">
+                                    <span id="noteFontSizeValue" style="font-size:0.68rem; min-width:26px; text-align:center;">16</span>
+                                </div>
+                            </div>
+
+                            <div class="editor-toolbar-row">
+                                <button class="editor-tool-btn" onclick="formatDoc('bold', null)" style="font-weight:bold;" title="عريض">B</button>
+                                <button class="editor-tool-btn" onclick="formatDoc('italic', null)" style="font-style:italic;" title="مائل">I</button>
+                                <button class="editor-tool-btn" onclick="formatDoc('underline', null)" style="text-decoration:underline;" title="تسطير">U</button>
+                                <button class="editor-tool-btn" onclick="formatDoc('strikeThrough', null)" style="text-decoration:line-through;" title="يتوسطه خط">S</button>
+                                <label class="editor-tool-btn" for="fontColorPicker" title="لون الخط" style="padding:2px 6px;">
+                                    🎨
+                                    <input type="color" id="fontColorPicker" value="#ffffff" oninput="setNoteFontColor(this.value)" style="width:22px; height:22px; padding:0; border:none; background:none; cursor:pointer;">
+                                </label>
+                                <button class="editor-tool-btn" onclick="document.getElementById('noteImageInput').click()" title="إدراج صورة">🖼️ إدراج صورة</button>
+                                <input type="file" id="noteImageInput" accept="image/*" style="display:none;" onchange="insertNoteImage(this)">
+                            </div>
+
+                            <div class="editor-toolbar-row">
+                                <span class="editor-toolbar-label">📄 أدوات PDF</span>
+                                <div class="editor-toolbar-pdf-group">
+                                    <label class="editor-tool-btn" for="pdfBgColorPicker" title="لون خلفية تصدير الـ PDF" style="padding:2px 6px;">
+                                        🖨️ خلفية PDF
+                                        <input type="color" id="pdfBgColorPicker" value="#ffffff" oninput="setPdfBackgroundColor(this.value)" style="width:22px; height:22px; padding:0; border:none; background:none; cursor:pointer;">
+                                    </label>
+                                    <button class="editor-tool-btn" onclick="openPdfSizeModal()" title="تحديد مقاس صفحة الـ PDF">📐 مقاس PDF</button>
+                                    <div class="editor-toolbar-divider"></div>
+                                    <button class="editor-tool-btn" onclick="exportNoteToPDF()" title="تصدير الصفحة كـ PDF">📄 تصدير PDF</button>
+                                    <button class="editor-tool-btn" onclick="openMultiExportModal()" title="دمج عدة صفحات في ملف PDF واحد">🗂️ دمج PDF</button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div id="currentNoteContent" class="note-editable-box" contenteditable="true" oninput="saveCurrentNoteData()" onclick="handleEditorClick(event)" onmouseup="saveNoteSelection()" onkeyup="saveNoteSelection()" ontouchend="saveNoteSelection()"></div>
+
+                        <div id="imageSizeControl" class="image-edit-panel">
+                            <div class="image-edit-panel-header">
+                                <span class="image-edit-panel-title">🖼️ تعديل الصورة</span>
+                                <button class="icon-btn" style="color:var(--danger);" title="إغلاق" onclick="deselectNoteImage()">✕</button>
+                            </div>
+
+                            <div class="image-edit-row">
+                                <span class="image-edit-row-label">📐 الحجم</span>
+                                <input type="range" id="imageSizeSlider" min="10" max="100" value="100" style="flex:1;" oninput="resizeSelectedImage(this.value)">
+                                <span style="font-size:0.75rem; color:var(--text-primary); min-width:34px;" id="imageSizeValue">100%</span>
+                            </div>
+
+                            <div class="image-edit-row">
+                                <span class="image-edit-row-label">📏 مقاس (بكسل)</span>
+                                <div style="display:flex; align-items:center; gap:8px; flex-wrap:nowrap;">
+                                    <input type="number" id="imageWidthPxInput" min="1" placeholder="عرض" style="width:70px; padding:4px 6px;">
+                                    <span style="font-size:0.75rem; color:var(--text-secondary);">×</span>
+                                    <input type="number" id="imageHeightPxInput" min="1" placeholder="ارتفاع" style="width:70px; padding:4px 6px;">
+                                    <button class="editor-tool-btn" title="تطبيق المقاس بالبكسل" onclick="applyExactImageSize()">✅ تطبيق</button>
+                                </div>
+                            </div>
+
+                            <div class="image-edit-row">
+                                <span class="image-edit-row-label">📍 الموضع</span>
+                            </div>
+                            <div class="image-edit-row" style="flex-wrap:nowrap; overflow-x:auto;">
+                                <button class="editor-tool-btn" style="padding:5px 7px; font-size:0.68rem; flex-shrink:0;" title="محاذاة يمين" onclick="alignSelectedImage('right')">➡️ يمين</button>
+                                <button class="editor-tool-btn" style="padding:5px 7px; font-size:0.68rem; flex-shrink:0;" title="توسيط" onclick="alignSelectedImage('center')">⏺️ وسط</button>
+                                <button class="editor-tool-btn" style="padding:5px 7px; font-size:0.68rem; flex-shrink:0;" title="محاذاة يسار" onclick="alignSelectedImage('left')">⬅️ يسار</button>
+                                <button class="editor-tool-btn" style="padding:5px 7px; font-size:0.68rem; flex-shrink:0;" title="تحريك لأعلى" onclick="moveSelectedImage('up')">⬆️</button>
+                                <button class="editor-tool-btn" style="padding:5px 7px; font-size:0.68rem; flex-shrink:0;" title="تحريك لأسفل" onclick="moveSelectedImage('down')">⬇️</button>
+                            </div>
+
+                            <div class="image-edit-row">
+                                <span class="image-edit-row-label">🖌️ البرواز</span>
+                            </div>
+                            <div class="image-edit-row" style="flex-wrap:nowrap; overflow-x:auto;">
+                                <span style="font-size:0.68rem; color:var(--text-secondary); flex-shrink:0;">سُمك</span>
+                                <input type="range" id="imageBorderWidthSlider" min="0" max="12" value="0" style="width:60px; flex-shrink:0;" oninput="setSelectedImageBorderWidth(this.value)">
+                                <span style="font-size:0.68rem; color:var(--text-secondary); flex-shrink:0;">استدارة</span>
+                                <input type="range" id="imageBorderRadiusSlider" min="0" max="50" value="8" style="width:60px; flex-shrink:0;" oninput="setSelectedImageBorderRadius(this.value)">
+                            </div>
+                            <div class="image-edit-row">
+                                <span class="image-edit-row-label"></span>
+                                <label class="editor-tool-btn" for="imageBorderColorPicker" title="لون البرواز" style="padding:2px 6px;">
+                                    🎨
+                                    <input type="color" id="imageBorderColorPicker" value="#ffb020" oninput="setSelectedImageBorderColor(this.value)" style="width:22px; height:22px; padding:0; border:none; background:none; cursor:pointer;">
+                                </label>
+                                <button class="editor-tool-btn" title="إزالة البرواز" onclick="removeSelectedImageBorder()">🚫 إزالة</button>
+                            </div>
+
+                            <div class="image-edit-row">
+                                <button class="editor-tool-btn" style="color:var(--danger); margin-inline-start:auto;" title="حذف الصورة" onclick="deleteSelectedNoteImage()">🗑️ حذف الصورة</button>
+                            </div>
+                        </div>
+                        
+                        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:10px;">
+                            <span style="font-size:0.7rem; color:var(--text-secondary);" id="noteLastSaved">الحفظ تلقائي</span>
+                            <button class="btn btn-danger" onclick="deleteCurrentNotePage()">🗑️ حذف</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>

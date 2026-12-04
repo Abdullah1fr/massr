@@ -1,0 +1,66 @@
+        <!-- التنبيهات: منبّهات بوقت محدد (ساعة/دقيقة/ثانية)، ممكن تتكرر يوميًا، وممكن تتربط بمهمة
+             فتتحدد "منجزة" تلقائيًا لما المنبه يرن ويتقفل. شغالة جوه التطبيق نفسه (زي أي صفحة تانية هنا) -->
+        <section class="view-section" id="section-alarms">
+            <div style="display:flex; align-items:center; justify-content:flex-end; gap:8px; flex-wrap:wrap;">
+                <!-- زرار صغير مستطيل: تشغيل استثناء التطبيق من توفير البطارية عشان المنبّهات
+                     تشتغل في الخلفية. متخفي افتراضيًا، بيظهر بس لو التطبيق لسه مش مستثنى
+                     (نتأكد من AndroidNative.isIgnoringBatteryOptimizations)، وبيختفي لوحده
+                     أول ما المستخدم يدوس عليه (سواء استثنى التطبيق فعلاً أو رفض) عشان
+                     مايفضلش قاعد قدام اسم "التنبيهات" من غير داعي -->
+                <button type="button" id="bgReliabilityInlineBtn" class="btn btn-secondary"
+                    style="display:none; font-size:0.62rem; padding:5px 9px; border-radius:6px; line-height:1.3;"
+                    title="استثنِ التطبيق من توفير البطارية عشان المنبّهات تشتغل حتى وهو مقفول"
+                    onclick="openBackgroundReliabilitySettings(); this.style.display='none';">🔋 تشغيل بالخلفية</button>
+            </div>
+            <div class="section-subtitle" style="margin-bottom:14px; margin-top:4px;">دوس على أي بند تحت عشان تفتحه</div>
+
+            <!-- قائمة بستايل الإعدادات: كل بند بيتفتح/يتقفل لوحده لما تدوس عليه، زي شاشة إعدادات الجهاز -->
+            <div class="settings-list-group">
+                <div class="settings-list-item" onclick="toggleAlarmsSectionItem(this)">
+                    <span class="settings-list-icon" style="background:#f97316;">⏰</span>
+                    <span class="settings-list-label">التنبيهات</span>
+                    <span class="settings-list-chevron">‹</span>
+                </div>
+                <div class="settings-section settings-collapsible" id="alarmsMainCollapsible">
+                    <div class="settings-section-desc" style="margin-bottom:10px;">اعمل منبه بوقت وثانية محددة، اربطه بمهمة عشان تتحدد "منجزة" تلقائي لما يرن، واختار له نغمة واسم. المنبه ده بيرن وهو التطبيق فاتح قدامك (زي أي منبه داخل تطبيق) — مش بديل عن منبه الجهاز الأصلي لما التطبيق يكون مقفول تمامًا.</div>
+                    <button class="btn" style="width:100%; font-size:0.72rem; padding:8px 14px; margin-bottom:10px;" onclick="event.stopPropagation(); openAddAlarmModal()">➕ منبه جديد</button>
+                    <div id="alarmsListContainer"></div>
+                </div>
+
+                <!-- ذكّرني بحاجة: ملاحظة لنفسك بيوم ووقت محددين، بتوصل كإشعار حتى لو التطبيق مقفول -->
+                <div class="settings-list-item" onclick="toggleAlarmsSectionItem(this)">
+                    <span class="settings-list-icon" style="background:#8b5cf6;">🗒️</span>
+                    <span class="settings-list-label">ذكّرني بحاجة</span>
+                    <span class="settings-list-chevron">‹</span>
+                </div>
+                <div class="settings-section settings-collapsible" id="selfNotesCollapsible">
+                    <div class="settings-section-desc" style="margin-bottom:10px;">اكتب حاجة عايز تفتكرها، وحدد يوم ووقت معينين — هتوصلك كإشعار في المعاد ده حتى لو التطبيق مقفول تمامًا.</div>
+                    <button class="btn btn-secondary" style="width:100%; font-size:0.68rem; padding:6px 10px; margin-bottom:10px;" onclick="event.stopPropagation(); openAddSelfNoteModal()">➕ ملاحظة جديدة</button>
+                    <div id="selfNotesListContainer"></div>
+                </div>
+
+                <!-- تنبيهات المهام المؤجلة (انتقلت هنا من فورم إضافة/تعديل المهمة) -->
+                <div class="settings-list-item" onclick="toggleAlarmsSectionItem(this)">
+                    <span class="settings-list-icon" style="background:#0ea5e9;">🔔</span>
+                    <span class="settings-list-label">تنبيهات المهام المؤجلة</span>
+                    <span class="settings-list-chevron">‹</span>
+                </div>
+                <div class="settings-section settings-collapsible" id="taskReminderCollapsible">
+                    <div class="settings-section-desc" style="margin-bottom:10px;">للمهام اللي ليها موعد محدد — اختار قبلها بكام دقيقة تحب تتنبه. دوس على أي مهمة عشان تضبط تنبيهها.</div>
+                    <div id="taskReminderSectionContainer"></div>
+                </div>
+
+                <!-- إعداد صوت انتهاء مؤقت التركيز (بند 6-أ) -->
+                <div class="settings-list-item" onclick="toggleAlarmsSectionItem(this)">
+                    <span class="settings-list-icon" style="background:#16a34a;">🎵</span>
+                    <span class="settings-list-label">صوت انتهاء المؤقت</span>
+                    <span class="settings-list-chevron">‹</span>
+                </div>
+                <div class="settings-section settings-collapsible" id="timerSoundCollapsible">
+                    <div class="settings-section-desc" style="margin-bottom:10px;">النغمة اللي بتتشغل جوه التطبيق لما مؤقت التركيز يخلص وانت فاتح التطبيق قدامك.</div>
+                    <div class="alarm-sound-row" id="timerAlarmSoundChipsRow"></div>
+                    <button type="button" class="sound-preview-stop-btn" style="display:none;" onclick="stopAllSoundPreviews()">⏹️ إيقاف الصوت</button>
+                    <input type="file" id="timerCustomSoundFileInput" accept="audio/*" style="display:none;" onchange="handleTimerCustomSoundFile(event)">
+                </div>
+            </div>
+        </section>

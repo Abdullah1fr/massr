@@ -1,0 +1,15 @@
+    <!-- نافذة اختيار ملاحظة لإضافة الصورة المكبّرة (مع أي تعليم عليها) ليها -->
+    <div class="modal" id="addImageToNoteModal" onclick="if(event.target===this) closeAddImageToNoteModal()">
+        <div class="modal-content" style="text-align:right;">
+            <h3 style="color:var(--accent); margin-bottom:10px;">📝 إضافة الصورة لملاحظة</h3>
+            <div id="addImageToNoteList" style="display:flex; flex-direction:column; gap:6px; max-height:220px; overflow-y:auto; margin-bottom:12px;"></div>
+            <hr style="border:0; border-top:1px solid var(--card-border); margin:10px 0;">
+            <div style="display:flex; align-items:center; gap:8px;">
+                <input type="text" id="addImageToNoteNewTitle" placeholder="اسم ملاحظة جديدة...">
+                <button class="btn" style="white-space:nowrap;" onclick="confirmAddImageToNewNote()">إنشاء وإضافة</button>
+            </div>
+            <div class="btn-group" style="margin-top:14px;">
+                <button class="btn btn-secondary" onclick="closeAddImageToNoteModal()">إلغاء</button>
+            </div>
+        </div>
+    </div>

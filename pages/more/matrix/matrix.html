@@ -1,0 +1,16 @@
+        <!-- البوصلة الذكية (Smart Priority Feed) -->
+        <section class="view-section" id="section-matrix">
+            <div class="smart-header-row">
+                <div class="section-subtitle" style="margin-top:4px;">بترتبلك مهامك دلوقتي حسب أهميتها وقرب معادها</div>
+                <button type="button" class="btn btn-secondary" id="smartAIRefreshBtn" style="font-size:0.68rem; padding:6px 10px; white-space:nowrap;" onclick="refreshSmartCompassAI()">🧠 تحديث بالذكاء الاصطناعي</button>
+            </div>
+
+            <!-- تحذير ازدحام المهام (محلي، بيشتغل حتى من غير نت) -->
+            <div id="smartOverloadBox" style="display:none;"></div>
+
+            <!-- بريفنج الذكاء الاصطناعي اليومي (بيظهر بس بعد تحديث ناجح) -->
+            <div id="smartAIBriefingBox" style="display:none;"></div>
+
+            <!-- الأزرار العائمة الخمسة: 4 أولويات + المهام المؤجلة -->
+            <div id="smartFabsWrap"></div>
+        </section>

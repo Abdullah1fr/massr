@@ -1,0 +1,37 @@
+    <!-- نافذة اختيار التنبيه (بدون تنبيه / مخصص) -->
+    <!-- نافذة تنبيه "اقترب موعد مهمة" (بتظهر تلقائيًا وقت التنبيه، مع صوت) -->
+    <div class="modal" id="reminderAlertModal" onclick="if(event.target===this) closeReminderAlertModal()">
+        <div class="modal-content" style="text-align:center;">
+            <h3 style="color:var(--accent); margin-bottom:10px;">⏰ اقترب موعد مهمة</h3>
+            <div style="font-size:1rem; font-weight:700; margin-bottom:6px;" id="reminderAlertTaskTitle"></div>
+            <div style="color:var(--text-secondary); font-size:0.85rem; margin-bottom:14px;" id="reminderAlertTaskTime"></div>
+            <div class="btn-group">
+                <button class="btn" style="width:100%;" onclick="closeReminderAlertModal()">تمام 👍</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="reminderChoiceModal" onclick="if(event.target===this) closeReminderChoiceModal()">
+        <div class="modal-content">
+            <h3 style="color:var(--accent); margin-bottom:10px;">🔔 التنبيه عن المهمة المؤجلة</h3>
+            <div class="settings-section-desc" style="margin-bottom:14px;">اختار نوع التنبيه للمهمة دي.</div>
+            <div class="btn-group" style="flex-direction:column; gap:8px;">
+                <button class="btn btn-secondary" style="width:100%;" onclick="chooseReminderNone()">🔕 بدون تنبيه</button>
+                <button class="btn btn-secondary" style="width:100%;" onclick="chooseReminderCustom()">⏰ مخصص</button>
+            </div>
+            <div id="reminderCustomRow" style="display:none; margin-top:14px;">
+                <div class="task-options-row" style="justify-content:center; align-items:center;">
+                    <span>قبلها بـ</span>
+                    <input type="number" id="reminderCustomMinutesInput" min="1" placeholder="عدد الدقائق" style="max-width:100px; text-align:center; flex:none;">
+                    <span>دقيقة / دقائق</span>
+                </div>
+                <div class="btn-group" style="margin-top:10px;">
+                    <button class="btn" onclick="saveReminderCustom()">حفظ ✅</button>
+                </div>
+            </div>
+            <div class="btn-group" style="margin-top:14px;">
+                <button class="btn btn-secondary" onclick="testReminderAlert()">🔔 جرب شكل التنبيه دلوقتي</button>
+                <button class="btn btn-secondary" onclick="closeReminderChoiceModal()">إغلاق</button>
+            </div>
+        </div>
+    </div>

@@ -1,0 +1,382 @@
+    <!-- ===== قسم القرآن الكريم — الشيتات والنوافذ المنبثقة (مدمجة) ===== -->
+        <!-- شيت التشغيل جوه المصحف: شريط لكل آية، قايمة القراء، وإعدادات التكرار/الانتقال التلقائي -->
+        <div class="quran-player-sheet-backdrop" id="quranPlayerSheetBackdrop" onclick="closeQuranPlayerSheet()"></div>
+        <div class="quran-player-sheet" id="quranPlayerSheet">
+            <button class="qps-close-btn" onclick="closeQuranPlayerSheet()" title="إغلاق">✕</button>
+            <div class="qps-handle-zone" id="qpsHandleZone"><div class="qps-handle"></div></div>
+            <div class="qps-head">
+                <div class="qps-head-avatar clickable" id="qpsHeadAvatar" onclick="quranGoToReciterPageForCurrentSurah()" title="صفحة القارئ">🎙️</div>
+                <div class="qps-head-info">
+                    <div class="qps-head-main" id="qpsHeadMain">—</div>
+                    <div class="qps-head-sub" id="qpsHeadSub">—</div>
+                </div>
+            </div>
+            <input type="range" class="qps-progress" id="qpsProgress" min="0" max="100" value="0" oninput="quranSeekFromSlider(this.value)">
+            <div class="qps-times">
+                <span id="qpsTimeCurrent">00:00</span>
+                <span id="qpsTimeTotal">00:00</span>
+            </div>
+            <div class="qps-controls">
+                <button class="qps-ctrl-btn" title="إيقاف" onclick="quranStopAudio()">⏹</button>
+                <button class="qps-ctrl-btn" title="رجوع 10 ثواني" onclick="quranSeekRelative(-10)">⏪</button>
+                <button class="qps-ctrl-btn main" id="qpsMainToggleBtn" onclick="quranTogglePlayPause()">⏸️</button>
+                <button class="qps-ctrl-btn" title="تقديم 10 ثواني" onclick="quranSeekRelative(10)">⏩</button>
+                <button class="qps-ctrl-btn" id="qpsMuteBtn" title="كتم/تشغيل الصوت" onclick="quranToggleMute()">🔊</button>
+            </div>
+
+            <div class="qps-section-title">صوت القارئ</div>
+            <div class="qps-reciter-scroll" id="qpsReciterScroll"></div>
+
+            <div class="qps-settings">
+                <div class="qps-setting-row">
+                    <div class="qps-toggle" id="qpsAutoAdvanceToggle" onclick="quranToggleAutoAdvance()"></div>
+                    <div class="qps-setting-label">الانتقال التلقائي للآية التالية</div>
+                </div>
+                <div class="qps-setting-row">
+                    <select class="qps-repeat-select" id="qpsRepeatSelect" onchange="quranSetRepeatCount(this.value)">
+                        <option value="1">مرة واحدة</option>
+                        <option value="2">مرتين</option>
+                        <option value="3">3 مرات</option>
+                        <option value="5">5 مرات</option>
+                    </select>
+                    <div class="qps-setting-label">تكرار تشغيل الآية</div>
+                </div>
+            </div>
+            <div class="qps-download-note">اضغط زر التحميل ⬇️ جنب أي قارئ عشان تنزّل صوت السورة دي بصوته وتسمعها من غير نت</div>
+        </div>
+
+        <!-- شيت اعدادات العرض: تحكم دقيق في حجم خط الآيات -->
+        <div class="quran-player-sheet-backdrop" id="quranDisplaySettingsBackdrop" onclick="closeQuranDisplaySettingsSheet()"></div>
+        <div class="quran-player-sheet qds-expandable" id="quranDisplaySettingsSheet">
+            <button class="qps-close-btn" onclick="closeQuranDisplaySettingsSheet()" title="إغلاق">✕</button>
+            <div class="qps-handle-zone" id="qdsHandleZone"><div class="qps-handle"></div></div>
+            <div class="qds-sheet-scroll-body" id="qdsScrollBody">
+            <div class="qps-section-title" style="font-size:1.05rem;">⚙️ الإعدادات</div>
+
+            <!-- 1) الخط والعرض -->
+            <details class="qds-acc" open>
+                <summary>📖 الخط والعرض</summary>
+                <div class="qds-acc-body">
+                    <div class="qds-group">حجم خط الآيات</div>
+                    <div class="qps-setting-row" style="margin-bottom:6px;">
+                        <div class="qps-setting-label">الحجم الحالي</div>
+                        <div class="qps-setting-label" id="qdsFontSizeValue" style="color:var(--accent);">30px</div>
+                    </div>
+                    <div class="qds-slider-wrap">
+                        <input type="range" class="qps-progress" id="qdsFontSizeSlider" min="12" max="56" step="1" value="30" oninput="quranSetAyahFontSize(this.value)" onpointerdown="qdsFontSliderJumpTo(event, this)">
+                        <div class="qds-default-mark" title="الحجم الافتراضي" style="left:40.91%;" onclick="quranSetAyahFontSize(QDS_DEFAULT_FONT_SIZE)"></div>
+                    </div>
+                    <div class="qds-group">الخط العربي</div>
+                    <div class="qds-font-scroll" id="qdsFontScroll"></div>
+                    <div class="qds-group">أسماء السور</div>
+                    <div class="qps-settings" style="margin-top:0; padding-top:0; border-top:none;">
+                        <div class="qps-setting-row">
+                            <div class="qps-toggle" id="qdsArabicNamesToggle" onclick="quranToggleArabicOnlyNames()"></div>
+                            <div class="qps-setting-label">عرض أسماء السور بالعربية فقط</div>
+                        </div>
+                    </div>
+                </div>
+            </details>
+
+            <!-- 2) الترجمة والتفسير -->
+            <details class="qds-acc">
+                <summary>🌐 الترجمة والتفسير</summary>
+                <div class="qds-acc-body">
+                    <div class="qds-nav-row" onclick="openQuranTranslationPickerSheet()">
+                        <div class="qds-nav-label">الترجمة (اللغة وطريقة العرض)</div>
+                        <div class="qds-nav-right">
+                            <div class="qds-nav-value" id="qdsTranslationValue">بدون ترجمة</div>
+                            <div class="qds-nav-arrow">‹</div>
+                        </div>
+                    </div>
+                    <div class="qds-nav-row" onclick="openQuranTafsirPickerSheet()">
+                        <div class="qds-nav-label">التفسير</div>
+                        <div class="qds-nav-right">
+                            <div class="qds-nav-value" id="qdsTafsirValue">بدون تفسير</div>
+                            <div class="qds-nav-arrow">‹</div>
+                        </div>
+                    </div>
+                </div>
+            </details>
+
+            <!-- 3) القراءة الصوتية -->
+            <details class="qds-acc">
+                <summary>🔊 القراءة الصوتية للتفسير والترجمة</summary>
+                <div class="qds-acc-body">
+                <div style="font-size:0.66rem; color:var(--text-secondary); margin:-2px 0 8px; line-height:1.7;">صوت رجالي بالذكاء الاصطناعي (Gemini) للتفسير والترجمة بس، والقرآن نفسه بيتقرأ بصوت القارئ. أول قراءة محتاجة نت، وبعدها بتتحفظ وتشتغل من غير نت.</div>
+                    <div class="qds-group">التشغيل</div>
+                    <div class="qds-mode-title">بعد تلاوة كل آية بصوت القارئ يقرأ:</div>
+                    <div class="qds-mode-bar" id="qdsTtsAfterBar"></div>
+                    <div class="qds-mode-title">لما أدوس 🔊 على تفسير/ترجمة آية: يقرأها</div>
+                    <div class="qds-mode-bar" id="qdsTtsRepeatBar"></div>
+                    <div class="qps-settings" style="margin-top:8px; padding-top:0; border-top:none;">
+                        <div class="qps-setting-row">
+                            <div class="qps-toggle" id="qdsTtsAutoNextToggle" onclick="quranTtsToggleAutoNext()"></div>
+                            <div class="qps-setting-label">بعد ما يخلّص ينتقل على طول للآية اللي بعدها</div>
+                        </div>
+                        <div class="qps-setting-row">
+                            <div class="qps-toggle" id="qdsTtsSheikhToggle" onclick="quranTtsToggleSheikh()"></div>
+                            <div class="qps-setting-label">الآيات المذكورة جوه التفسير يقرأها القارئ نفسه</div>
+                        </div>
+                        <div class="qps-setting-row">
+                            <div class="qps-toggle" id="qdsTtsDeviceToggle" onclick="quranTtsToggleDevice()"></div>
+                            <div class="qps-setting-label">لو الصوت مش متاح، اقرأ بصوت الجهاز (آلي)</div>
+                        </div>
+                    </div>
+
+                    <div class="qds-group">الصوت والسرعة</div>
+                    <details class="qds-subacc">
+                        <summary>صوت القراءة (رجالي): <span id="qdsTtsVoiceCur" style="color:var(--accent);"></span></summary>
+                        <div id="qdsTtsVoiceList" style="margin-top:8px;"></div>
+                    </details>
+                    <div class="qps-setting-row" style="margin:10px 0 6px;">
+                        <div class="qps-setting-label">سرعة القراءة</div>
+                        <div class="qps-setting-label" id="qdsTtsRateValue" style="color:var(--accent);">1×</div>
+                    </div>
+                    <input type="range" class="qps-progress" id="qdsTtsRateSlider" min="0.7" max="1.5" step="0.05" value="1" oninput="quranTtsSetRate(this.value)">
+
+                    <div class="qds-group">الأوفلاين</div>
+                    <div style="font-size:0.66rem; color:var(--text-secondary); margin:-2px 0 8px; line-height:1.7;">بيجهّز صوت التفسير المختار ويحفظه على الجهاز، وبعدها بتسمعه من غير نت. (التشغيل العادي من غير تنزيل شغّال برضه — بيجهّز الصوت وإنت بتسمع.)</div>
+                    <button type="button" class="btn btn-secondary" style="width:100%;" onclick="quranTafAudChoice(this)">⬇️ تنزيل التفسير مقروء</button>
+                    <div class="qdl-bar" id="qdsTafAudBar"></div>
+                    <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:10px;">
+                        <div style="font-size:0.68rem; color:var(--text-secondary);" id="qdsTtsCacheInfo"></div>
+                        <div class="qds-tajweed-download-link" onclick="quranTtsClearCache()">مسح الصوت المحفوظ</div>
+                    </div>
+                </div>
+            </details>
+
+            <!-- 4) التجويد -->
+            <details class="qds-acc">
+                <summary>🎨 التجويد</summary>
+                <div class="qds-acc-body">
+                <div class="qps-settings" style="margin-top:0; padding-top:0; border-top:none;">
+                    <!-- تحميل التجويد: بيظهر لوحده لحد ما البيانات تتحمّل، وبعدها بيختفي وتظهر الأزرار -->
+                    <div id="qdsTajDlBox">
+                        <button type="button" class="qds-taj-dl-btn" id="qdsTajDlBtn" onclick="quranDownloadAllTajweed()">⬇️ تحميل التجويد</button>
+                        <div class="qds-taj-progress" id="qdsTajProgress" style="display:none;">
+                            <div class="qds-taj-bar"><div class="qds-taj-fill" id="qdsTajFill"></div></div>
+                            <div class="qds-taj-pct" id="qdsTajPct">0%</div>
+                        </div>
+                    </div>
+                    <div id="qdsTajControls" style="display:none;">
+                        <!-- 1) تلوين الأحكام (حروف) -->
+                        <div class="qps-setting-row qds-tajweed-row" id="qdsTajweedColorRow">
+                            <div class="qps-toggle" id="qdsTajweedColorToggle" onclick="quranToggleTajweedColoring()"></div>
+                            <div class="qps-setting-label">تلوين الأحكام</div>
+                        </div>
+                        <div class="qds-chips" id="qdsRuleChips"></div>
+                        <!-- 2) تلوين المدود -->
+                        <div class="qps-setting-row qds-tajweed-row" id="qdsMaddRow">
+                            <div class="qps-toggle" id="qdsMaddToggle" onclick="quranToggleMaddColoring()"></div>
+                            <div class="qps-setting-label">تلوين المدود</div>
+                        </div>
+                        <div class="qds-chips" id="qdsMaddChips"></div>
+                        <!-- 3) طريقة العرض -->
+                        <div class="qps-setting-row qds-tajweed-row" id="qdsTajweedModeRow">
+                            <button type="button" class="qds-mode-btn" id="qdsTajweedModeBtn" onclick="quranCycleTajweedDisplayMode()">ألوان</button>
+                            <div class="qps-setting-label">طريقة العرض: ألوان / اسم الحكم فوقه / الاتنين</div>
+                        </div>
+                        <!-- 4) دليل الألوان -->
+                        <div class="qps-setting-row" style="margin-top:12px;">
+                            <div class="qps-toggle" id="qdsTajweedLegendToggle" onclick="quranToggleTajweedLegendSetting()"></div>
+                            <div class="qps-setting-label">عرض دليل ألوان التجويد</div>
+                        </div>
+                    </div>
+                </div>
+                </div>
+            </details>
+            </div>
+        </div>
+
+        <!-- شيت اختيار لغة الترجمة -->
+        <div class="quran-player-sheet-backdrop" id="quranTranslationPickerBackdrop" onclick="closeQuranTranslationPickerSheet()"></div>
+        <div class="quran-player-sheet" id="quranTranslationPickerSheet">
+            <button class="qps-close-btn" onclick="closeQuranTranslationPickerSheet()" title="إغلاق">✕</button>
+            <div class="qps-handle-zone" id="qtpsHandleZone"><div class="qps-handle"></div></div>
+            <div class="qps-section-title">اختر لغة الترجمة</div>
+            <div class="qds-mode-title">طريقة العرض</div>
+            <div class="qds-mode-bar" id="qdsTranslationModeBar"></div>
+            <div style="font-size:0.66rem; color:var(--text-secondary); margin:2px 0 6px; line-height:1.6;">دوس ⬇️ جنب أي لغة عشان تنزّل الترجمة للقرآن كله وتشتغل من غير نت</div>
+            <div class="qds-picker-list" id="qdsTranslationPickerList"></div>
+        </div>
+
+        <!-- شيت اختيار طريقة البحث (كامل / جوه سورة / آية برقمها) -->
+        <div class="quran-player-sheet-backdrop" id="quranSearchModeBackdrop" onclick="closeQuranSearchModeSheet()"></div>
+        <div class="quran-player-sheet" id="quranSearchModeSheet">
+            <button class="qps-close-btn" onclick="closeQuranSearchModeSheet()" title="إغلاق">✕</button>
+            <div class="qps-handle-zone" id="qsmsHandleZone"><div class="qps-handle"></div></div>
+            <div class="qps-section-title">طريقة البحث</div>
+            <div class="qds-picker-list">
+                <div class="qds-picker-item" onclick="quranClearSearchSurahFilter(); closeQuranSearchModeSheet();">
+                    <div class="qds-picker-main">
+                        <div class="qds-picker-title">🔍 البحث في القرآن كامل</div>
+                        <div class="qds-picker-sub">دوّر على الكلمة في كل السور</div>
+                    </div>
+                </div>
+                <div class="qds-picker-item" onclick="closeQuranSearchModeSheet(); openQuranSearchSurahPickSheet();">
+                    <div class="qds-picker-main">
+                        <div class="qds-picker-title">📖 البحث جوه سورة مُعيّنة</div>
+                        <div class="qds-picker-sub">حدّد سورة، وهدوّر على الكلمة جواها بس</div>
+                    </div>
+                </div>
+                <div class="qds-picker-item" onclick="closeQuranSearchModeSheet(); openQuranGoToAyahSheet();">
+                    <div class="qds-picker-main">
+                        <div class="qds-picker-title">#️⃣ الذهاب لآية برقمها</div>
+                        <div class="qds-picker-sub">اختار السورة واكتب رقم الآية، وهودّيك ليها على طول</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- شيت اختيار سورة للبحث المقيّد -->
+        <div class="quran-player-sheet-backdrop" id="quranSearchSurahPickBackdrop" onclick="closeQuranSearchSurahPickSheet()"></div>
+        <div class="quran-player-sheet" id="quranSearchSurahPickSheet">
+            <button class="qps-close-btn" onclick="closeQuranSearchSurahPickSheet()" title="إغلاق">✕</button>
+            <div class="qps-handle-zone" id="qsspsHandleZone"><div class="qps-handle"></div></div>
+            <div class="qps-section-title">ابحث جوه أنهي سورة؟</div>
+            <div class="quran-search-wrap">
+                <input type="text" id="quranSearchSurahPickFilter" placeholder="ابحث عن سورة بالاسم أو الرقم..." oninput="quranRenderSearchSurahPickList()">
+            </div>
+            <div class="qds-picker-list" id="quranSearchSurahPickList" style="max-height:50vh; overflow-y:auto;"></div>
+        </div>
+
+        <!-- شيت الذهاب لآية برقمها -->
+        <div class="quran-player-sheet-backdrop" id="quranGoToAyahBackdrop" onclick="closeQuranGoToAyahSheet()"></div>
+        <div class="quran-player-sheet" id="quranGoToAyahSheet">
+            <button class="qps-close-btn" onclick="closeQuranGoToAyahSheet()" title="إغلاق">✕</button>
+            <div class="qps-handle-zone" id="qgtasHandleZone"><div class="qps-handle"></div></div>
+            <div class="qps-section-title">الذهاب لآية برقمها</div>
+            <div class="qps-settings" style="margin-top:6px; padding-top:0; border-top:none; display:flex; flex-direction:column; gap:12px;">
+                <select id="qgtaSurahSelect"></select>
+                <input type="number" id="qgtaAyahInput" min="1" placeholder="رقم الآية">
+                <div class="quran-empty-state" id="qgtaError" style="display:none; padding:6px 0; color:#c0392b;"></div>
+                <button class="btn" onclick="quranGoToAyahByNumber()">اذهب للآية</button>
+            </div>
+        </div>
+
+        <!-- شيت اختيار التفسير -->
+        <div class="quran-player-sheet-backdrop" id="quranTafsirPickerBackdrop" onclick="closeQuranTafsirPickerSheet()"></div>
+        <div class="quran-player-sheet" id="quranTafsirPickerSheet">
+            <button class="qps-close-btn" onclick="closeQuranTafsirPickerSheet()" title="إغلاق">✕</button>
+            <div class="qps-handle-zone" id="qfpsHandleZone"><div class="qps-handle"></div></div>
+            <div class="qps-section-title">اختر التفسير</div>
+            <div class="qds-mode-title">طريقة العرض</div>
+            <div class="qds-mode-bar" id="qdsTafsirModeBar"></div>
+            <div style="font-size:0.66rem; color:var(--text-secondary); margin-top:-4px; margin-bottom:4px; line-height:1.6;">دوس ⬇️ جنب أي تفسير عشان تنزّله كامل وتقراه من غير نت</div>
+            <div class="qds-picker-list" id="qdsTafsirPickerList"></div>
+        </div>
+
+        <!-- شيت الاستماع والتنزيل: شريط واحد بيمثّل السورة كلها، وزراير السورة السابقة/التالية -->
+        <div class="quran-player-sheet-backdrop" id="quranListenSheetBackdrop" onclick="closeQuranListenSheet()"></div>
+        <div class="quran-player-sheet" id="quranListenSheet">
+            <button class="qps-close-btn" onclick="closeQuranListenSheet()" title="إغلاق">✕</button>
+            <div class="qps-handle-zone" id="qlsHandleZone"><div class="qps-handle"></div></div>
+            <div class="qps-head">
+                <div class="qps-head-avatar clickable" id="qlsHeadAvatar" onclick="quranGoToReciterPageForCurrentSurah()" title="صفحة القارئ">🎙️</div>
+                <div class="qps-head-info">
+                    <div class="qps-head-main" id="qlsHeadMain">—</div>
+                    <div class="qps-head-sub" id="qlsHeadSub">—</div>
+                </div>
+            </div>
+            <input type="range" class="qps-progress" id="qlsProgress" min="0" max="100" value="0" oninput="quranSeekFromListenSlider(this.value)">
+            <div class="qps-times">
+                <span id="qlsTimeCurrent">00:00</span>
+                <span id="qlsTimeTotal">00:00</span>
+            </div>
+            <div class="qps-controls">
+                <button class="qps-ctrl-btn" dir="ltr" title="السورة السابقة" onclick="quranPlaySiblingSurah(-1)">⏮</button>
+                <button class="qps-ctrl-btn" title="رجوع 10 ثواني" onclick="quranSeekRelativeListen(-10)">⏪</button>
+                <button class="qps-ctrl-btn main" id="qlsMainToggleBtn" onclick="quranTogglePlayPause()">⏸️</button>
+                <button class="qps-ctrl-btn" title="تقديم 10 ثواني" onclick="quranSeekRelativeListen(10)">⏩</button>
+                <button class="qps-ctrl-btn" dir="ltr" title="السورة التالية" onclick="quranPlaySiblingSurah(1)">⏭</button>
+            </div>
+        </div>
+
+        <!-- قايمة إجراءات الآية (⋮) -->
+        <div class="quran-menu-backdrop" id="quranMenuBackdrop" onclick="closeQuranAyahMenu()"></div>
+        <div class="quran-menu-popover" id="quranAyahMenu">
+            <div class="quran-menu-handle"></div>
+            <div class="quran-menu-item" onclick="quranMenuAction('lastread')" id="quranMenuLastReadItem">
+                <span>حفظ آخر مكان للقراءة</span>
+                <span class="qmi-ic" style="background:#5aa9a3;">👁️</span>
+            </div>
+            <div class="quran-menu-item" onclick="quranMenuAction('bookmark')" id="quranMenuBookmarkItem">
+                <span>إضافة إشارة مرجعية</span>
+                <span class="qmi-ic" style="background:#d9a521;">🔖</span>
+            </div>
+            <div class="quran-menu-item" onclick="quranMenuAction('note')">
+                <span>أضف ملاحظة</span>
+                <span class="qmi-ic" style="background:#e0468b;">📝</span>
+            </div>
+            <div class="quran-menu-item" onclick="quranMenuAction('tafsir')">
+                <span>إظهار تفسير الآية</span>
+                <span class="qmi-ic" style="background:#3f8f6b;">📖</span>
+            </div>
+            <div class="quran-menu-item" onclick="quranMenuAction('copy')">
+                <span>نسخ</span>
+                <span class="qmi-ic" style="background:#8b8b8b;">📋</span>
+            </div>
+            <div class="quran-menu-item" onclick="quranMenuAction('share')">
+                <span>مشاركة</span>
+                <span class="qmi-ic" style="background:#4a4a4a;">🔗</span>
+            </div>
+        </div>
+
+        <!-- نافذة اختيار القارئ -->
+        <div class="modal" id="quranReciterModal" onclick="if(event.target===this) closeModalById('quranReciterModal')">
+            <div class="modal-content" style="max-width:340px;">
+                <div style="font-weight:800; font-size:1rem; color:var(--text-primary); margin-bottom:4px;">🎙️ اختر القارئ</div>
+                <div style="font-size:0.72rem; color:var(--text-secondary); margin-bottom:8px;">الصوت بيتشغل أونلاين مباشرة — أو دوس ⬇️ جنب أي قارئ عشان تنزّل صوت السورة دي وتسمعها من غير نت</div>
+                <div class="quran-reciter-list" id="quranReciterList"></div>
+                <div class="btn-group" style="margin-top:16px;">
+                    <button class="btn btn-secondary" onclick="closeModalById('quranReciterModal')">إغلاق</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- نافذة الملاحظة -->
+        <div class="modal" id="quranNoteModal" onclick="if(event.target===this) closeModalById('quranNoteModal')">
+            <div class="modal-content" style="max-width:340px;">
+                <div style="font-weight:800; font-size:1rem; color:var(--text-primary); margin-bottom:4px;">📝 ملاحظة على الآية</div>
+                <div style="font-size:0.72rem; color:var(--text-secondary); margin-bottom:10px;" id="quranNoteModalSub">—</div>
+                <textarea id="quranNoteTextarea" rows="4" placeholder="اكتب ملاحظتك هنا..." style="resize:vertical;"></textarea>
+                <div class="btn-group" style="margin-top:16px;">
+                    <button class="btn btn-danger" id="quranNoteDeleteBtn" onclick="quranDeleteNote()" style="display:none;">حذف</button>
+                    <button class="btn btn-secondary" onclick="closeModalById('quranNoteModal')">إلغاء</button>
+                    <button class="btn" onclick="quranSaveNote()">حفظ</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- نافذة تفسير الآية -->
+        <div class="modal" id="quranTafsirViewModal" onclick="if(event.target===this) closeModalById('quranTafsirViewModal')">
+            <div class="modal-content" style="max-width:380px;">
+                <div style="font-weight:800; font-size:1rem; color:var(--text-primary); margin-bottom:2px;">📖 تفسير الآية</div>
+                <div style="font-size:0.72rem; color:var(--text-secondary); margin-bottom:10px;" id="qtvSub">—</div>
+
+                <div class="qtv-ayah-box">
+                    <div class="quran-ayah-text" id="qtvAyahText">—</div>
+                </div>
+
+                <div class="qtv-select-row" onclick="quranTafsirViewChangeTafsir()">
+                    <span class="qtv-select-name" id="qtvSelectedName">—</span>
+                    <span class="qtv-select-change">تغيير التفسير ‹</span>
+                </div>
+
+                <div class="qtts-modal-row">
+                    <button type="button" class="qtts-btn qtts-wide" id="qtvTtsTafsirBtn" data-ttskey="" data-idle="🔊 اسمع التفسير" onclick="quranTtsModalTap('tafsir')">🔊 اسمع التفسير</button>
+                    <button type="button" class="qtts-btn qtts-wide" id="qtvTtsChainBtn" data-ttskey="" data-idle="🎙️ الآية ثم التفسير" onclick="quranTtsModalTap('chain')">🎙️ الآية ثم التفسير</button>
+                    <button type="button" class="qtts-btn qtts-wide" style="flex:0 0 auto;" onclick="quranTafAudChoice(this)" title="تنزيل التفسير مقروء">⬇️</button>
+                </div>
+
+                <div id="qtvContent">
+                    <div class="qtv-state" id="qtvState">جاري تحميل التفسير...</div>
+                    <div class="qtv-body" id="qtvBody" style="display:none;"></div>
+                </div>
+
+                <div class="btn-group" style="margin-top:16px;">
+                    <button class="btn btn-secondary" onclick="closeModalById('quranTafsirViewModal')">إغلاق</button>
+                </div>
+            </div>
+        </div>

@@ -1,0 +1,39 @@
+        <!-- شريط تشغيل صوت القرآن — عنصر عام برّه قسم القرآن، عشان يفضل ظاهر وشغال حتى لو المستخدم
+             فتح تاب تاني (المهام، المزيد...)، بدل ما يختفي ويوقف الصوت لو خرج من قسم القرآن -->
+        <div class="quran-player-bar" id="quranPlayerBar">
+            <div class="qpb-row-main">
+                <button class="quran-player-btn" id="quranPlayerToggleBtn" onclick="event.stopPropagation(); quranTogglePlayPause()">⏸️</button>
+                <div class="quran-player-info">
+                    <div class="qpi-main" id="quranPlayerMain">—</div>
+                    <div class="qpi-sub" id="quranPlayerSub">—</div>
+                </div>
+                <button class="quran-player-close" onclick="event.stopPropagation(); quranStopAudio()">✖️</button>
+            </div>
+            <div class="qpb-expanded" id="quranPlayerExpanded">
+                <input type="range" class="qpb-progress" id="quranBarProgress" min="0" max="100" value="0"
+                    oninput="quranBarSeek(this.value)"
+                    onpointerdown="event.stopPropagation()" onclick="event.stopPropagation()">
+                <div class="qpb-times">
+                    <span id="quranBarTimeCurrent">00:00</span>
+                    <span id="quranBarTimeTotal">00:00</span>
+                </div>
+                <div class="qpb-controls">
+                    <button class="qpb-ctrl-btn" dir="ltr" title="السابق" onclick="event.stopPropagation(); quranBarPrev()">⏮</button>
+                    <button class="qpb-ctrl-btn" title="رجوع 10 ثواني" onclick="event.stopPropagation(); quranBarSeekRelative(-10)">⏪</button>
+                    <button class="qpb-ctrl-btn" title="تقديم 10 ثواني" onclick="event.stopPropagation(); quranBarSeekRelative(10)">⏩</button>
+                    <button class="qpb-ctrl-btn" dir="ltr" title="التالي" onclick="event.stopPropagation(); quranBarNext()">⏭</button>
+                </div>
+                <div class="qpb-volume-row">
+                    <span class="qpb-volume-icon" onclick="event.stopPropagation(); quranToggleMute()" id="quranBarVolumeIcon">🔊</span>
+                    <input type="range" class="qpb-volume-slider" id="quranBarVolumeSlider" min="0" max="1" step="0.01" value="1"
+                        oninput="quranSetVolumeBoost(this.value)"
+                        onpointerdown="event.stopPropagation()" onclick="event.stopPropagation()">
+                    <span class="qpb-volume-pct" id="quranBarVolumePct">100%</span>
+                </div>
+            </div>
+            <div class="quran-player-resize-handle" id="quranPlayerResizeHandle">
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                    <path d="M4 16 L16 4 M9 16 L16 9 M14 16 L16 14"/>
+                </svg>
+            </div>
+        </div>

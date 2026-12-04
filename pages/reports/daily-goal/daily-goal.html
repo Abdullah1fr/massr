@@ -1,0 +1,15 @@
+    <!-- نافذة تعديل هدف التركيز اليومي -->
+    <div class="modal" id="dailyGoalModal" onclick="if(event.target===this) closeDailyGoalModal()">
+        <div class="modal-content">
+            <h3 style="color:var(--accent); margin-bottom:10px;">🎯 هدف التركيز اليومي</h3>
+            <div class="settings-section-desc" style="margin-bottom:14px;">حدد هدفك اليومي من دقايق التركيز.</div>
+            <div class="task-options-row" style="justify-content:center; align-items:center;">
+                <span>الهدف بالدقايق</span>
+                <input type="number" id="dailyGoalModalInput" min="1" style="max-width:100px; text-align:center; flex:none;">
+            </div>
+            <div class="btn-group" style="margin-top:14px;">
+                <button class="btn" onclick="saveDailyGoalFromModal()">حفظ ✅</button>
+                <button class="btn btn-secondary" onclick="closeDailyGoalModal()">إلغاء</button>
+            </div>
+        </div>
+    </div>
