@@ -1,0 +1,277 @@
+# index.html structure
+file 2070.3 KB
+
+## head children
+- L5-5 0.0 KB <meta>
+- L6-12 0.7 KB <script>
+- L13-13 0.1 KB <style #devMin>
+- L15-15 0.0 KB <meta>
+- L16-16 0.1 KB <meta>
+- L17-17 0.1 KB <meta>
+- L18-18 0.0 KB <meta>
+- L20-20 0.0 KB <link href=manifest.json?v=3>
+- L21-21 0.1 KB <meta>
+- L22-22 0.1 KB <meta>
+- L23-23 0.1 KB <meta>
+- L24-24 0.1 KB <link href=apple-touch-icon.png?v=3>
+- L25-25 0.1 KB <link href=icon-192.png?v=3>
+- L26-26 0.1 KB <link href=https://fonts.googleapis.com>
+- L27-27 0.1 KB <link href=https://fonts.gstatic.com>
+- L28-28 0.1 KB <link href=https://fonts.googleapis.com/css2?family=Tajawal:wght@400;50>
+- L29-29 0.2 KB <link href=https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;>
+- L30-30 0.1 KB <script src=https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/htm>
+- L31-31 0.1 KB <script src=https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd>
+- L32-32 0.1 KB <script #aiGatewayShim src=legacy/js/001-aiGatewayShim.js?v=f32ba293>
+- L33-33 0.0 KB <title>
+- L34-34 0.2 KB <meta>
+- L35-35 0.0 KB <meta>
+- L36-36 0.1 KB <link href=https://sanjiz.web.app/>
+- L37-37 0.0 KB <meta>
+- L38-38 0.0 KB <meta>
+- L39-39 0.0 KB <meta>
+- L40-40 0.1 KB <meta>
+- L41-41 0.1 KB <meta>
+- L42-42 0.1 KB <meta>
+- L44-44 0.1 KB <link href=legacy/css/002-style-inline.css?v=d884b55f>
+- L47-47 0.1 KB <link href=legacy/css/003-style-inline.css?v=b5008daf>
+- L50-50 0.1 KB <link href=legacy/css/004-style-inline.css?v=2786e212>
+- L54-54 0.1 KB <link href=legacy/css/005-style-inline.css?v=c064eb8f>
+- L57-57 0.1 KB <link href=legacy/css/006-style-inline.css?v=3dc2ef3e>
+- L58-58 0.1 KB <link #tw-mark-fonts href=legacy/css/007-tw-mark-fonts.css?v=88197ea4>
+- L59-59 0.1 KB <link #desktop-shell href=legacy/css/008-desktop-shell.css?v=35c9b3a7>
+- L60-60 0.1 KB <link #aiCoachIconStyle href=legacy/css/009-aiCoachIconStyle.css?v=2d39ac32>
+- L61-61 0.1 KB <link #desktop-fluid href=legacy/css/010-desktop-fluid.css?v=cb654dfa>
+- L62-62 0.1 KB <link #desktop-quran href=legacy/css/011-desktop-quran.css?v=ef55ccb7>
+- L63-63 0.1 KB <link #desktop-app href=legacy/css/012-desktop-app.css?v=49c9a976>
+- L64-64 0.1 KB <link #desktop-quran2 href=legacy/css/013-desktop-quran2.css?v=fc038661>
+- L65-65 0.1 KB <link #aixCss href=legacy/css/014-aixCss.css?v=5f6864d6>
+
+## body children (top level)
+- L72-72 0.1 KB, 0 child elements: <link href=legacy/css/015-style-inline.css?v=06f4e41e>
+- L73-73 0.1 KB, 1 child elements: <div #onbCover>
+- L74-86 1.0 KB, 0 child elements: <script>
+- L89-95 0.5 KB, 7 child elements: <div #webSplashScreen .web-splash-screen>
+- L96-96 0.1 KB, 0 child elements: <script src=legacy/js/016-script-inline.js?v=3e3b1a28>
+- L99-111 1.0 KB, 1 child elements: <div #appLockScreen .app-lock-screen>
+- L113-1467 100.6 KB, 23 child elements: <div #mainAppContainer .app-container>
+- L1471-1471 0.1 KB, 0 child elements: <div #quranPlayerSheetBackdrop .quran-player-sheet-backdrop>
+- L1472-1514 2.7 KB, 10 child elements: <div #quranPlayerSheet .quran-player-sheet>
+- L1517-1517 0.1 KB, 0 child elements: <div #quranDisplaySettingsBackdrop .quran-player-sheet-backdrop>
+- L1518-1658 9.4 KB, 3 child elements: <div #quranDisplaySettingsSheet .quran-player-sheet qds-expandable>
+- L1661-1661 0.1 KB, 0 child elements: <div #quranTranslationPickerBackdrop .quran-player-sheet-backdrop>
+- L1662-1670 0.7 KB, 7 child elements: <div #quranTranslationPickerSheet .quran-player-sheet>
+- L1673-1673 0.1 KB, 0 child elements: <div #quranSearchModeBackdrop .quran-player-sheet-backdrop>
+- L1674-1698 1.5 KB, 4 child elements: <div #quranSearchModeSheet .quran-player-sheet>
+- L1701-1701 0.1 KB, 0 child elements: <div #quranSearchSurahPickBackdrop .quran-player-sheet-backdrop>
+- L1702-1710 0.7 KB, 5 child elements: <div #quranSearchSurahPickSheet .quran-player-sheet>
+- L1713-1713 0.1 KB, 0 child elements: <div #quranGoToAyahBackdrop .quran-player-sheet-backdrop>
+- L1714-1724 0.8 KB, 4 child elements: <div #quranGoToAyahSheet .quran-player-sheet>
+- L1727-1727 0.1 KB, 0 child elements: <div #quranTafsirPickerBackdrop .quran-player-sheet-backdrop>
+- L1728-1736 0.7 KB, 7 child elements: <div #quranTafsirPickerSheet .quran-player-sheet>
+- L1739-1739 0.1 KB, 0 child elements: <div #quranListenSheetBackdrop .quran-player-sheet-backdrop>
+- L1740-1762 1.6 KB, 6 child elements: <div #quranListenSheet .quran-player-sheet>
+- L1765-1765 0.1 KB, 0 child elements: <div #quranMenuBackdrop .quran-menu-backdrop>
+- L1766-1792 1.4 KB, 7 child elements: <div #quranAyahMenu .quran-menu-popover>
+- L1795-1804 0.8 KB, 1 child elements: <div #quranReciterModal .modal>
+- L1807-1818 1.0 KB, 1 child elements: <div #quranNoteModal .modal>
+- L1821-1850 1.9 KB, 1 child elements: <div #quranTafsirViewModal .modal>
+- L1853-2143 23.0 KB, 1 child elements: <div #settingsModal .modal>
+- L2148-2185 2.7 KB, 1 child elements: <div #newTaskTableModal .modal>
+- L2187-2195 0.6 KB, 1 child elements: <div #dayDetailModal .modal>
+- L2198-2225 2.3 KB, 1 child elements: <div #postponeModal .modal>
+- L2228-2237 0.8 KB, 1 child elements: <div #postponedTasksModal .modal>
+- L2241-2284 3.2 KB, 1 child elements: <div #dayPlannerModal .modal>
+- L2288-2300 0.9 KB, 1 child elements: <div #smartPriorityModal .modal>
+- L2304-2313 0.7 KB, 1 child elements: <div #reminderAlertModal .modal>
+- L2315-2338 1.6 KB, 1 child elements: <div #reminderChoiceModal .modal>
+- L2341-2422 6.6 KB, 1 child elements: <div #alarmEditModal .modal>
+- L2425-2458 2.4 KB, 1 child elements: <div #selfNoteEditModal .modal>
+- L2461-2471 0.7 KB, 1 child elements: <div #alarmRingingModal .modal alarm-ringing-modal>
+- L2474-2487 0.9 KB, 1 child elements: <div #dailyGoalModal .modal>
+- L2490-2502 1.1 KB, 1 child elements: <div #recoveryCodeModal .modal>
+- L2505-2557 4.6 KB, 1 child elements: <div #forgotPasswordModal .modal>
+- L2560-2579 1.3 KB, 1 child elements: <div #customRepeatModal .modal>
+- L2583-2600 1.0 KB, 1 child elements: <div #aiNameGateModal .modal>
+- L2602-2614 0.8 KB, 1 child elements: <div #templateNameModal .modal>
+- L2616-2628 0.9 KB, 1 child elements: <div #categoryModal .modal>
+- L2630-2642 0.8 KB, 1 child elements: <div #taskCategoryPickerModal .modal>
+- L2644-2652 0.5 KB, 1 child elements: <div #taskPriorityPickerModal .modal>
+- L2654-2662 0.5 KB, 1 child elements: <div #taskRepeatPickerModal .modal>
+- L2664-2690 1.4 KB, 1 child elements: <div #timerModal .modal>
+- L2693-2702 0.7 KB, 1 child elements: <div #mostImportantModal .modal>
+- L2705-2723 1.3 KB, 1 child elements: <div #pdfExportModal .modal>
+- L2726-2736 0.9 KB, 1 child elements: <div #multiExportModal .modal>
+- L2739-2768 2.1 KB, 1 child elements: <div #pdfSizeModal .modal>
+- L2771-2808 2.4 KB, 1 child elements: <div #syncModal .modal>
+- L2811-2847 2.5 KB, 1 child elements: <div #dlModal .modal>
+- L2852-2878 2.5 KB, 1 child elements: <div #imageMarkupModal .modal>
+- L2881-2892 0.8 KB, 1 child elements: <div #pdfViewerModal .modal>
+- L2895-2915 1.2 KB, 1 child elements: <div #pdfFeatureModal .modal>
+- L2916-2916 0.1 KB, 0 child elements: <input #devicePdfPickInput [hidden]>
+- L2917-2917 0.1 KB, 0 child elements: <input #imagesToPdfPickInput [hidden]>
+- L2920-2933 1.0 KB, 1 child elements: <div #addImageToNoteModal .modal>
+- L2935-2997 3.4 KB, 1 child elements: <div #gdriveBackupModal .modal>
+- L3000-3000 0.1 KB, 0 child elements: <div #reportBuildArea>
+- L3003-3003 0.1 KB, 0 child elements: <script src=https://www.gstatic.com/firebasejs/10.12.2/firebase-app-comp>
+- L3004-3004 0.1 KB, 0 child elements: <script src=https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-com>
+- L3005-3005 0.1 KB, 0 child elements: <script src=https://www.gstatic.com/firebasejs/10.12.2/firebase-firestor>
+- L3006-3006 0.1 KB, 0 child elements: <script src=https://www.gstatic.com/firebasejs/10.12.2/firebase-app-chec>
+- L3009-3009 0.2 KB, 0 child elements: <script src=jsQR.min.js>
+- L3011-3011 0.1 KB, 0 child elements: <script src=https://accounts.google.com/gsi/client>
+- L3012-3012 0.1 KB, 0 child elements: <script src=https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.2/peerjs.m>
+- L3013-3013 0.2 KB, 0 child elements: <script src=qrcode.min.js>
+- L3016-3016 0.2 KB, 0 child elements: <audio #customBgAudio>
+- L3017-3017 0.0 KB, 0 child elements: <audio #joyfulAlarmSound>
+- L3018-3018 0.1 KB, 0 child elements: <script src=legacy/js/data/quran-offline-data.js?v=25316b6c>
+- L3018-3018 0.1 KB, 0 child elements: <script src=core/state/state.js?v=23e54de5>
+- L3019-3019 0.1 KB, 0 child elements: <script src=pages/more/ai-coach/core/ai-core.js?v=80707990>
+- L3020-3020 0.1 KB, 0 child elements: <script src=core/daily/daily-reset.js?v=f47c01b1>
+- L3021-3021 0.1 KB, 0 child elements: <script src=core/boot/boot.js?v=e1e587cf>
+- L3022-3022 0.1 KB, 0 child elements: <script src=core/reliability/exact-alarms.js?v=47250d86>
+- L3023-3023 0.1 KB, 0 child elements: <script src=core/shortcuts/home-shortcuts.js?v=d08bf9b3>
+- L3024-3024 0.1 KB, 0 child elements: <script src=core/navigation/navigation.js?v=4d5ea0fc>
+- L3025-3025 0.1 KB, 0 child elements: <script src=pages/tasks/tasks.js?v=846c38f7>
+- L3026-3026 0.1 KB, 0 child elements: <script src=pages/tasks/smart-priority/smart-priority.js?v=93aa3915>
+- L3027-3027 0.1 KB, 0 child elements: <script src=pages/tasks/week-calendar/week-calendar.js?v=0a5b6577>
+- L3028-3028 0.1 KB, 0 child elements: <script src=pages/tasks/day-planner/day-planner.js?v=e7db724b>
+- L3029-3029 0.1 KB, 0 child elements: <script src=pages/tasks/templates/templates.js?v=e93c0e36>
+- L3030-3030 0.1 KB, 0 child elements: <script src=pages/tasks/subtasks/subtasks.js?v=58c18a01>
+- L3031-3031 0.1 KB, 0 child elements: <script src=pages/tasks/reminders/reminders.js?v=37898400>
+- L3032-3032 0.1 KB, 0 child elements: <script src=pages/tasks/export-pdf/export-pdf.js?v=77f6f509>
+- L3033-3033 0.1 KB, 0 child elements: <script src=pages/alarms/sound-preview/sound-preview.js?v=1b958932>
+- L3034-3034 0.1 KB, 0 child elements: <script src=pages/alarms/alarms.js?v=7c9eac5e>
+- L3035-3035 0.1 KB, 0 child elements: <script src=pages/alarms/self-notes/self-notes.js?v=0f307a32>
+- L3036-3036 0.1 KB, 0 child elements: <script src=pages/alarms/audio-unlock/audio-unlock.js?v=1e453fd1>
+- L3037-3037 0.1 KB, 0 child elements: <script src=pages/tasks/most-important/most-important.js?v=ee8ea3f4>
+- L3038-3038 0.1 KB, 0 child elements: <script src=pages/timer/timer.js?v=e8acd344>
+- L3039-3039 0.1 KB, 0 child elements: <script src=pages/timer/end-sound/end-sound.js?v=273f4e08>
+- L3040-3040 0.1 KB, 0 child elements: <script src=pages/timer/ambient-sound/ambient-sound.js?v=8aa4fcea>
+- L3041-3041 0.1 KB, 0 child elements: <script src=pages/reports/badges/badges.js?v=d7835698>
+- L3042-3042 0.1 KB, 0 child elements: <script src=core/pdf/pdf-viewer.js?v=331f3e33>
+- L3043-3043 0.1 KB, 0 child elements: <script src=pages/reports/stats/stats.js?v=84c6fbfe>
+- L3044-3044 0.1 KB, 0 child elements: <script src=pages/reports/quran-reports/quran-reports.js?v=0ded6097>
+- L3045-3045 0.1 KB, 0 child elements: <script src=pages/reports/tour/tour.js?v=57abde86>
+- L3046-3046 0.1 KB, 0 child elements: <script src=pages/reports/chart-toggle/chart-toggle.js?v=0275c3de>
+- L3047-3047 0.1 KB, 0 child elements: <script src=pages/reports/levels/levels.js?v=54cb5516>
+- L3048-3048 0.1 KB, 0 child elements: <script src=core/pdf/pdf-size.js?v=71399d48>
+- L3049-3049 0.1 KB, 0 child elements: <script src=pages/notes/formatting/formatting.js?v=10fa4f88>
+- L3050-3050 0.1 KB, 0 child elements: <script src=pages/notes/pdf-export/pdf-export.js?v=0b8a7bd7>
+- L3051-3051 0.1 KB, 0 child elements: <script src=core/search/global-search.js?v=5bc24848>
+- L3052-3052 0.1 KB, 0 child elements: <script src=pages/tasks/pickers/pickers.js?v=d78be2e0>
+- L3053-3053 0.1 KB, 0 child elements: <script src=pages/reports/heatmap/heatmap.js?v=de9f0a35>
+- L3054-3054 0.1 KB, 0 child elements: <script src=pages/reports/productivity-report/productivity-report.js?v=c>
+- L3055-3055 0.1 KB, 0 child elements: <script src=pages/more/backup/local-backup/local-backup.js?v=9d163e4f>
+- L3056-3056 0.1 KB, 0 child elements: <script src=pages/more/device-sync/device-sync.js?v=b62880c4>
+- L3057-3057 0.1 KB, 0 child elements: <script src=pages/more/app-lock/app-lock.js?v=91f4d6f4>
+- L3058-3058 0.1 KB, 0 child elements: <script src=pages/more/backup/google-drive/google-drive.js?v=160c20a9>
+- L3059-3059 0.1 KB, 0 child elements: <script src=pages/more/notifications/notifications.js?v=3753e615>
+- L3060-3060 0.1 KB, 0 child elements: <script src=pages/more/appearance/appearance.js?v=39cee5f7>
+- L3061-3061 0.1 KB, 0 child elements: <script src=pages/more/account/account.js?v=fa629130>
+- L3062-3062 0.1 KB, 0 child elements: <script src=pages/more/ai-coach/keys/keys.js?v=cefb9698>
+- L3063-3063 0.1 KB, 0 child elements: <script src=pages/more/ai-coach/chat/chat.js?v=058f5145>
+- L3064-3064 0.1 KB, 0 child elements: <script src=pages/more/ai-coach/history/history.js?v=14d6e240>
+- L3065-3065 0.1 KB, 0 child elements: <script src=pages/more/ai-coach/actions/nav-and-flags.js?v=7a87cf72>
+- L3066-3066 0.1 KB, 0 child elements: <script src=pages/more/ai-coach/web-search/web-search.js?v=c4551b4f>
+- L3067-3067 0.1 KB, 0 child elements: <script src=pages/more/ai-coach/media-player/media-player.js?v=53f705f8>
+- L3068-3068 0.1 KB, 0 child elements: <script src=pages/more/ai-coach/actions/app-actions.js?v=2480f23e>
+- L3069-3069 0.1 KB, 0 child elements: <script src=pages/more/ai-coach/actions/tool-declarations.js?v=bfd4c1dd>
+- L3070-3070 0.1 KB, 0 child elements: <script src=pages/more/ai-coach/files/files.js?v=d97b0522>
+- L3071-3071 0.1 KB, 0 child elements: <script src=pages/more/ai-coach/image-viewer/image-viewer.js?v=639b9e0f>
+- L3072-3072 0.1 KB, 0 child elements: <script src=pages/more/ai-coach/uploads/uploads.js?v=68a144bd>
+- L3073-3073 0.1 KB, 0 child elements: <script src=pages/more/ai-coach/voice-input/voice-input.js?v=f8868db3>
+- L3074-3074 0.1 KB, 0 child elements: <script src=pages/more/ai-coach/engine/engine.js?v=396f416c>
+- L3075-3075 0.1 KB, 0 child elements: <script src=pages/more/ai-coach/voice-call/voice-call.js?v=a0d3f1cb>
+- L3076-3076 0.1 KB, 0 child elements: <script src=pages/more/task-table/task-table.js?v=24c02d77>
+- L3077-3077 0.1 KB, 0 child elements: <script src=pages/more/quran/listen-download/reciters.js?v=134ba52e>
+- L3078-3078 0.1 KB, 0 child elements: <script src=pages/more/quran/listen-download/downloads.js?v=1768b307>
+- L3079-3079 0.1 KB, 0 child elements: <script src=pages/more/quran/bookmarks/bookmarks.js?v=3e41f1d6>
+- L3080-3080 0.1 KB, 0 child elements: <script src=pages/more/quran/search/search.js?v=8038cc2c>
+- L3081-3081 0.1 KB, 0 child elements: <script src=pages/more/quran/home-and-list/home-and-list.js?v=4eea316f>
+- L3082-3082 0.1 KB, 0 child elements: <script src=pages/more/quran/tajweed/render.js?v=9542612c>
+- L3083-3083 0.1 KB, 0 child elements: <script src=pages/more/quran/reader/tools.js?v=2ab919e3>
+- L3084-3084 0.1 KB, 0 child elements: <script src=pages/more/quran/audio/playback.js?v=92f4f897>
+- L3085-3085 0.1 KB, 0 child elements: <script src=pages/more/quran/fonts/fonts.js?v=3624477e>
+- L3086-3086 0.1 KB, 0 child elements: <script src=pages/more/quran/tafsir/tafsir.js?v=3d340ff1>
+- L3087-3087 0.1 KB, 0 child elements: <script src=pages/more/quran/tafsir-audio/tafsir-audio.js?v=7fcacee1>
+- L3088-3088 0.1 KB, 0 child elements: <script src=pages/more/quran/tajweed/settings-and-explain.js?v=a319a639>
+- L3089-3089 0.1 KB, 0 child elements: <script src=pages/more/quran/audio/player-bar.js?v=a8672c9a>
+- L3090-3090 0.1 KB, 0 child elements: <script #webPushSchedule src=legacy/js/018-webPushSchedule.js?v=2072e2f8>
+- L3091-3118 480.2 KB, 0 child elements: <script #embPdfJs>
+- L3119-3146 1267.6 KB, 0 child elements: <script #embPdfWorker>
+- L3147-3159 95.4 KB, 0 child elements: <script #embJSZip>
+- L3160-3160 0.1 KB, 0 child elements: <link #aiShellStyle href=legacy/css/019-aiShellStyle.css?v=6aff424f>
+- L3161-3161 0.1 KB, 0 child elements: <link #aiShellStyle2 href=legacy/css/020-aiShellStyle2.css?v=a6945978>
+- L3162-3162 0.1 KB, 0 child elements: <script #aiShellScript src=legacy/js/021-aiShellScript.js?v=edc5c4f5>
+- L3163-3163 0.1 KB, 0 child elements: <script #aiPowerTools src=legacy/js/022-aiPowerTools.js?v=13611f33>
+- L3164-3164 0.1 KB, 0 child elements: <script #aiPower2 src=legacy/js/023-aiPower2.js?v=06921055>
+- L3166-3166 0.1 KB, 0 child elements: <link #aiPolish href=legacy/css/024-aiPolish.css?v=dc51f066>
+- L3167-3167 0.1 KB, 0 child elements: <link #desktop-ai-narrow href=legacy/css/025-desktop-ai-narrow.css?v=133bb80e>
+- L3168-3168 0.1 KB, 0 child elements: <link #desktop-ai-narrow2 href=legacy/css/026-desktop-ai-narrow2.css?v=cba54737>
+- L3169-3169 0.1 KB, 0 child elements: <script #desktop-ai-narrow2-js src=legacy/js/027-desktop-ai-narrow2-js.js?v=9af93062>
+- L3170-3170 0.1 KB, 0 child elements: <link #desktop-ai-titlebar href=legacy/css/028-desktop-ai-titlebar.css?v=971a4b9b>
+- L3171-3176 0.2 KB, 0 child elements: <style #desktop-ai-rtl>
+- L3177-3183 0.4 KB, 0 child elements: <style #desktop-ai-rtl2>
+- L3184-3186 0.1 KB, 0 child elements: <style #ai-thinking-lock>
+- L3187-3187 0.1 KB, 0 child elements: <script #desktop-theme-sync src=legacy/js/029-desktop-theme-sync.js?v=5f979316>
+- L3188-3188 0.1 KB, 0 child elements: <script #aiTools30 src=legacy/js/030-aiTools30.js?v=3edcc584>
+- L3189-3189 0.1 KB, 0 child elements: <script #aiAgentCore src=legacy/js/031-aiAgentCore.js?v=bbde169e>
+- L3190-3190 0.1 KB, 0 child elements: <script #appModulesRegistry src=legacy/js/032-appModulesRegistry.js?v=cfe6e610>
+- L3191-3191 0.2 KB, 0 child elements: <script>
+- L3192-3192 0.1 KB, 0 child elements: <script src=webtools.js?v=8>
+- L3193-3193 0.1 KB, 0 child elements: <link #aiInchatCss href=legacy/css/033-aiInchatCss.css?v=78d5be03>
+- L3194-3194 0.1 KB, 0 child elements: <script src=coach/figure.js?v=1>
+- L3195-3195 0.1 KB, 0 child elements: <script src=universalsearch.js?v=11>
+- L3196-3196 0.0 KB, 0 child elements: <script src=asr/tasmee-core.js>
+- L3197-3197 0.0 KB, 0 child elements: <script src=asr/weakspots.js>
+- L3198-3198 0.0 KB, 0 child elements: <script src=asr/tasmee.js>
+- L3199-3199 0.1 KB, 0 child elements: <script src=filetools.js?v=1>
+- L3200-3200 0.1 KB, 0 child elements: <script src=videotools.js?v=2>
+- L3201-3201 0.0 KB, 0 child elements: <script src=mcptools.js?v=13>
+- L3202-3202 0.1 KB, 0 child elements: <script src=onboarding.js?v=18>
+- L3203-3203 0.1 KB, 0 child elements: <script src=social.js?v=23>
+- L3204-3204 0.1 KB, 0 child elements: <script src=appctl.js?v=1>
+- L3205-3205 0.1 KB, 0 child elements: <script #socialGuardScript src=legacy/js/034-socialGuardScript.js?v=a6ed21f4>
+- L3206-3206 0.1 KB, 0 child elements: <script #deviceLinkScript src=legacy/js/035-deviceLinkScript.js?v=b680757b>
+- L3207-3207 0.1 KB, 0 child elements: <link #proStyle href=legacy/css/036-proStyle.css?v=8f47d666>
+- L3208-3208 0.1 KB, 0 child elements: <link #amStyle href=legacy/css/037-amStyle.css?v=20855939>
+- L3209-3209 0.1 KB, 0 child elements: <script #amScript src=legacy/js/038-amScript.js?v=7566af6c>
+- L3210-3210 0.1 KB, 0 child elements: <link #v7Style href=legacy/css/039-v7Style.css?v=d2fe7a8b>
+- L3211-3211 0.1 KB, 0 child elements: <script #v7Script src=legacy/js/040-v7Script.js?v=261f502f>
+- L3212-3212 0.1 KB, 0 child elements: <script #aiDictScript src=legacy/js/041-aiDictScript.js?v=fd0ab415>
+- L3213-3222 0.6 KB, 0 child elements: <style #aiBatchFixCss>
+- L3223-3223 0.1 KB, 0 child elements: <script #aiReadAloudScript src=legacy/js/042-aiReadAloudScript.js?v=19c4835f>
+- L3224-3224 0.1 KB, 0 child elements: <script #acctRestoreScript src=legacy/js/043-acctRestoreScript.js?v=fb2e7f06>
+- L3225-3243 0.8 KB, 0 child elements: <script #aiUserKeysAuthHook>
+- L3244-3244 0.1 KB, 0 child elements: <script #aixJs src=legacy/js/044-aixJs.js?v=345a6886>
+- L3245-3245 0.0 KB, 0 child elements: <link href=coach/call.css?v=1>
+- L3246-3246 0.1 KB, 0 child elements: <script src=coach/call.js?v=1>
+- L3247-3247 0.1 KB, 0 child elements: <script src=coach/live.js?v=2>
+- L3248-3248 0.1 KB, 0 child elements: <script src=coach/activity.js?v=1>
+- L3249-3249 0.1 KB, 0 child elements: <script src=coach/bookfig.js?v=1>
+- L3250-3250 0.1 KB, 0 child elements: <script src=coach/quiz.js?v=2>
+
+## second level of big body children (> 25 KB)
+### <div #mainAppContainer .app-container> (100.6 KB)
+- L116-122 0.5 KB, 2 kids: <div #topHeaderBar .top-header>
+- L125-133 0.6 KB, 2 kids: <div #topClockBar .top-clock-bar>
+- L136-146 1.0 KB, 3 kids: <div #subpageBackBar .subpage-back-bar>
+- L149-155 0.5 KB, 3 kids: <div #globalSearchWrap .global-search-wrap>
+- L160-243 6.1 KB, 2 kids: <section #section-tasks .view-section active>
+- L248-347 6.0 KB, 1 kids: <section #section-timer .view-section>
+- L352-488 11.7 KB, 1 kids: <section #section-notes .view-section>
+- L493-624 8.5 KB, 1 kids: <section #section-analytics .view-section>
+- L632-998 28.0 KB, 10 kids: <section #section-quran .view-section>
+- L1001-1001 0.0 KB, 0 kids: <div #quranTajweedPop .qtp-pop>
+- L1002-1007 0.5 KB, 1 kids: <div #quranTajweedExplainOverlay .qtx-overlay>
+- L1010-1062 5.2 KB, 3 kids: <section #section-more .view-section>
+- L1065-1140 5.5 KB, 2 kids: <section #section-taskTable .view-section>
+- L1143-1143 0.1 KB, 0 kids: <div #taskTableCellMenuBackdrop .tbl-cell-menu-backdrop>
+- L1144-1166 2.0 KB, 16 kids: <div #taskTableCellMenu .tbl-cell-menu>
+- L1169-1184 1.3 KB, 3 kids: <section #section-weekgrid .view-section>
+- L1188-1208 1.4 KB, 3 kids: <section #section-exports .view-section>
+- L1212-1275 5.2 KB, 3 kids: <section #section-alarms .view-section>
+- L1278-1292 0.9 KB, 4 kids: <section #section-matrix .view-section>
+- L1295-1390 8.3 KB, 6 kids: <section #section-ai-assistant .view-section>
+- L1393-1415 1.4 KB, 1 kids: <div #aiAttachSheetOverlay .ai-attach-sheet-overlay>
+- L1419-1455 2.6 KB, 3 kids: <div #quranPlayerBar .quran-player-bar>
+- L1458-1465 0.8 KB, 6 kids: <nav #bottomNav .bottom-nav>
