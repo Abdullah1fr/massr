@@ -5,7 +5,7 @@
             var el = document.getElementById('webSplashScreen');
             if (!el) return;
             try {
-                if (document.documentElement.classList.contains('onb-new') || sessionStorage.getItem('ws_seen') === '1') { el.remove(); return; }
+                if (sessionStorage.getItem('ws_seen') === '1') { el.remove(); return; }
                 sessionStorage.setItem('ws_seen', '1');
             } catch (e) { }
             var cv = document.getElementById('webSplashCanvas'), st = document.getElementById('webSplashStars');

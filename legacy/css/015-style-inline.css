@@ -9,5 +9,4 @@
 @media (prefers-reduced-motion:reduce){#onbCover .ld img,#onbCover .ld:before,#onbCover .ld:after{animation:none}}
         /* (6a-4) الدوّارة القديمة اتشالت: الأيقونة المتحركة .ld */
         @keyframes onbCvSpin{to{transform:rotate(360deg)}}
-        html.onb-new #webSplashScreen{display:none!important}
     
