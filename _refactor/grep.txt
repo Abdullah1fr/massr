@@ -1,0 +1,10 @@
+index.html:76 [onb-new] ('app_onb_done') || l.getItem('app_data_owner'))) document.documentElement.classList.add('onb-new'); } catch (e) { }
+index.html:89 [webSplashScreen]  <div id="webSplashScreen" class="web-splash-screen" role="presentation">
+legacy/css/003-style-inline.css:7 [web-splash-hidden]  .web-splash-screen.web-splash-hidden { opacity: 0; transform: scale(1.06); visibility: hidden; pointer-events: none; }
+legacy/css/015-style-inline.css:12 [onb-new]  html.onb-new #webSplashScreen{display:none!important}
+legacy/css/015-style-inline.css:12 [webSplashScreen]  html.onb-new #webSplashScreen{display:none!important}
+legacy/js/016-script-inline.js:8 [onb-new]  if (document.documentElement.classList.contains('onb-new') || sessionStorage.getItem('ws_seen') === '1') { el.remove(); return; }
+legacy/js/016-script-inline.js:5 [webSplashScreen]  var el = document.getElementById('webSplashScreen');
+legacy/js/016-script-inline.js:8 [ws_seen]  if (document.documentElement.classList.contains('onb-new') || sessionStorage.getItem('ws_seen') === '1') { el.remove(); return; }
+legacy/js/016-script-inline.js:9 [ws_seen]  sessionStorage.setItem('ws_seen', '1');
+legacy/js/016-script-inline.js:19 [web-splash-hidden]  el.classList.add('web-splash-hidden');
