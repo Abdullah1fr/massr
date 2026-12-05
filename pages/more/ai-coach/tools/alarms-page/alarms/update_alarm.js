@@ -1,6 +1,6 @@
 /* pages/more/ai-coach/tools/alarms-page/alarms/update_alarm.js — أداة المدرب «update_alarm»: أداة جديدة (مش منقولة) لتعديل منبه موجود */
 APP_ACTIONS.update_alarm = {
-        description: 'تعديل منبه موجود (بيتحدد بالاسم): تغيير الاسم أو الوقت أو التاريخ أو التكرار أو النغمة أو المهمة المربوطة. غيّر بس اللي المستخدم طلبه وسيب الباقي زي ما هو. بعد التعديل المنبه بيتفعّل تلقائيًا.',
+        description: 'تعديل منبه موجود (بيتحدد بالاسم): تغيير الاسم أو الوقت أو التاريخ أو التكرار أو النغمة أو المهمة المربوطة أو إنجاز المهمة تلقائيًا. غيّر بس اللي المستخدم طلبه وسيب الباقي زي ما هو. بعد التعديل المنبه بيتفعّل تلقائيًا. النغمة «custom» (ملف من الجهاز) متاحة بس لو المنبه ده فيه ملف محفوظ قبل كده؛ لو مفيش، استخدم pick_alarm_sound_file عشان المستخدم يختار ملف.',
         parameters: {
             type: 'object',
             properties: {
@@ -13,9 +13,10 @@ APP_ACTIONS.update_alarm = {
                 repeatMode: { type: 'string', enum: ['once', 'daily', 'interval', 'weekdays'], description: 'نوع التكرار الجديد (اختياري): once (مرة واحدة)، daily (يومي)، interval (كل عدد أيام)، weekdays (أيام أسبوع محددة)' },
                 repeatIntervalDays: { type: 'number', description: 'لو repeatMode=interval — يتكرر كل كام يوم' },
                 repeatWeekdays: { type: 'array', items: { type: 'number' }, description: 'لو repeatMode=weekdays — أرقام أيام الأسبوع (0=الأحد ... 6=السبت)' },
-                sound: { type: 'string', enum: ['classic', 'soft', 'urgent', 'chime'], description: 'النغمة الجديدة (اختياري)' },
+                sound: { type: 'string', enum: ['classic', 'soft', 'urgent', 'chime', 'custom'], description: 'النغمة الجديدة (اختياري). custom = الملف اللي المستخدم اختاره من جهازه قبل كده للمنبه ده' },
                 taskTitle: { type: 'string', description: 'اسم مهمة موجودة تترتبط بالمنبه (اختياري)' },
-                unlinkTask: { type: 'boolean', description: 'true لو عايز تشيل ربط المنبه بالمهمة' }
+                unlinkTask: { type: 'boolean', description: 'true لو عايز تشيل ربط المنبه بالمهمة' },
+                autoCompleteTask: { type: 'boolean', description: 'true = المهمة المربوطة تتحدد منجزة تلقائيًا لما المستخدم يوقف المنبه، false = لأ (اختياري)' }
             },
             required: ['label']
         },
@@ -53,9 +54,15 @@ APP_ACTIONS.update_alarm = {
                 changes.push('التكرار');
             }
             if (args.sound !== undefined && args.sound !== null && args.sound !== '') {
-                if (!ALARM_SOUNDS.some(x => x.id === args.sound)) return { status: 'error', message: 'النغمة دي مش موجودة. المتاح: ' + ALARM_SOUNDS.map(x => x.id).join('، ') };
-                next.sound = args.sound;
-                changes.push('النغمة');
+                if (args.sound === 'custom') {
+                    if (!a.customSoundDataUrl) return { status: 'error', message: 'المنبه ده مفيهوش ملف صوت محفوظ من الجهاز — استخدم pick_alarm_sound_file عشان المستخدم يختار ملف' };
+                    next.sound = 'custom';
+                    changes.push('النغمة');
+                } else {
+                    if (!ALARM_SOUNDS.some(x => x.id === args.sound)) return { status: 'error', message: 'النغمة دي مش موجودة. المتاح: ' + ALARM_SOUNDS.map(x => x.id).concat(['custom']).join('، ') };
+                    next.sound = args.sound;
+                    changes.push('النغمة');
+                }
             }
             let linkWarn = '';
             if (args.unlinkTask === true) { next.linkedTaskId = null; changes.push('إلغاء ربط المهمة'); }
@@ -64,6 +71,7 @@ APP_ACTIONS.update_alarm = {
                 if (task) { next.linkedTaskId = task.id; changes.push('المهمة المربوطة'); }
                 else linkWarn = ' (تنبيه: مفيش مهمة بالاسم ده اترابطت)';
             }
+            if (typeof args.autoCompleteTask === 'boolean') { next.autoCompleteLinkedTask = args.autoCompleteTask; changes.push('إنجاز المهمة تلقائيًا'); }
             if (changes.length === 0) return { status: 'error', message: linkWarn ? 'مفيش مهمة بالاسم ده، ومفيش حاجة اتعدّلت' : 'محددتش أي حاجة تتعدّل' };
             Object.assign(a, next);
             if (next.repeatMode !== undefined) {
