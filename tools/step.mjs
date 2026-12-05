@@ -1,145 +1,167 @@
-// Pilot of the AI-coach tools split: moves the 4 alarm tools out of actions/app-actions.js into ONE FILE PER TOOL
-// under pages/more/ai-coach/tools/alarms/. Each tool's source is copied character-for-character
-// (APP_ACTIONS.<name> = <the same object literal>;). Nothing is committed unless every check below passes
-// (a failing check exits with code 1, so the workflow stops before commit and deploy).
-// Also: adds the script tags right after app-actions.js in src/index.template.html, refreshes ?v= hashes there and in sw.js
-// (APP_CODE), bumps the service worker version, rebuilds index.html (node tools/build.mjs).
+// Step 2 of the AI-coach tools split: ONE FOLDER for everything that belongs to the "التنبيهات" page, a sub-folder per section,
+// one file per tool:
+//   pages/more/ai-coach/tools/alarms-page/{alarms, self-notes, task-reminders, timer-end-sound}/<tool>.js
+// - moves the 4 alarm tools from tools/alarms/ (same code, only the path in the first comment line changes)
+// - installs 11 NEW tools from tools/new-tools/ (staging folder, removed after install) after running a smoke test on them
+// - registers the new names in the "timer" group (and the read-only ones in READ) of legacy/js/031-aiAgentCore.js
+// - rewrites the script tags in src/index.template.html and the APP_CODE list in sw.js (+ ?v= hashes, VERSION+1), rebuilds index.html
+// Nothing is committed unless every check passes (a failing check exits with code 1, so the workflow stops before commit and deploy).
 import fs from 'node:fs';
 import vm from 'node:vm';
+import path from 'node:path';
 import crypto from 'node:crypto';
 import { execSync } from 'node:child_process';
-import { createRequire } from 'node:module';
 
 const OUT = '_refactor';
-const SRC = 'pages/more/ai-coach/actions/app-actions.js';
-const DIR = 'pages/more/ai-coach/tools/alarms';
-const TOOLS = ['create_alarm', 'list_alarms', 'delete_alarm', 'link_alarm_to_task'];
+const OLD_DIR = 'pages/more/ai-coach/tools/alarms';
+const PARENT = 'pages/more/ai-coach/tools/alarms-page';
+const STAGE = 'tools/new-tools';
+const CORE = 'legacy/js/031-aiAgentCore.js';
+const MOVED = ['create_alarm', 'list_alarms', 'delete_alarm', 'link_alarm_to_task'];
+const NEW_BY_DIR = {
+  'alarms': ['update_alarm', 'toggle_alarm'],
+  'self-notes': ['create_self_note', 'list_self_notes', 'update_self_note', 'delete_self_note', 'toggle_self_note'],
+  'task-reminders': ['set_task_reminder', 'list_task_reminders'],
+  'timer-end-sound': ['set_timer_end_sound', 'get_timer_end_sound']
+};
+const READ_ONLY_NEW = ['list_self_notes', 'list_task_reminders', 'get_timer_end_sound'];
+
+// final order = the order of the script tags (section by section)
+const ORDER = [
+  ...MOVED.map((n) => ({ name: n, dir: 'alarms', moved: true })),
+  ...Object.entries(NEW_BY_DIR).flatMap(([dir, names]) => names.map((n) => ({ name: n, dir, moved: false })))
+];
+const NEW_NAMES = ORDER.filter((t) => !t.moved).map((t) => t.name);
+const fileOf = (t) => `${PARENT}/${t.dir}/${t.name}.js`;
 
 const sha8 = (s) => crypto.createHash('sha256').update(s).digest('hex').slice(0, 8);
-const skipWs = (s, i) => { while (i < s.length && /\s/.test(s[i])) i++; return i; };
-const stripComments = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
+const once = (src, needle, label) => {
+  const n = src.split(needle).length - 1;
+  if (n !== 1) throw new Error(`${label}: expected exactly 1 occurrence, found ${n}`);
+};
 
-function actionsProps(acorn, code) {
-  const ast = acorn.parse(code, { ecmaVersion: 'latest', sourceType: 'script' });
-  const decls = ast.body.filter((n) => n.type === 'VariableDeclaration' && n.declarations.some((d) => d.id.type === 'Identifier' && d.id.name === 'APP_ACTIONS'));
-  if (decls.length !== 1 || decls[0].declarations.length !== 1) throw new Error('expected exactly one "const APP_ACTIONS" declaration');
-  const obj = decls[0].declarations[0].init;
-  if (!obj || obj.type !== 'ObjectExpression') throw new Error('APP_ACTIONS is not an object literal');
-  const props = obj.properties.map((p) => {
-    if (p.type !== 'Property' || p.computed || p.kind !== 'init') throw new Error('unsupported entry in APP_ACTIONS at offset ' + p.start + ' (' + p.type + ')');
-    const name = p.key.type === 'Identifier' ? p.key.name : String(p.key.value);
-    return { name, node: p, text: code.slice(p.start, p.end) };
-  });
-  return { ast, decl: decls[0], obj, props };
+function walk(dir, out = []) {
+  if (!fs.existsSync(dir)) return out;
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    const p = path.join(dir, e.name);
+    if (e.isDirectory()) { if (e.name !== 'node_modules' && e.name !== '.git') walk(p, out); }
+    else if (/\.(js|mjs|html|css|json)$/.test(e.name)) out.push(p);
+  }
+  return out;
 }
 
-function main() {
-  const exists = TOOLS.map((t) => fs.existsSync(`${DIR}/${t}.js`));
-  if (exists.every(Boolean)) { console.log('already applied, nothing to do'); return; }
-  if (exists.some(Boolean)) throw new Error('partial state: only some alarm tool files exist');
+async function main() {
+  if (fs.existsSync(`${PARENT}/alarms/update_alarm.js`) && !fs.existsSync(OLD_DIR)) { console.log('already applied, nothing to do'); return; }
+  if (fs.existsSync(PARENT)) throw new Error('partial state: ' + PARENT + ' already exists');
+  for (const n of MOVED) if (!fs.existsSync(`${OLD_DIR}/${n}.js`)) throw new Error('missing old alarm tool file: ' + n);
+  for (const [dir, names] of Object.entries(NEW_BY_DIR)) for (const n of names) if (!fs.existsSync(`${STAGE}/${dir}/${n}.js`)) throw new Error(`missing staged tool: ${dir}/${n}.js`);
 
-  execSync('npm install --prefix /tmp/tools --no-audit --no-fund acorn@8.14.0', { stdio: 'inherit' });
-  const acorn = createRequire('/tmp/tools/')('acorn');
+  // 1) smoke test of the new tools (sandboxed, with stubbed app globals)
+  const smoke = await import('./new-tools/_smoke.mjs');
+  const checks = smoke.runSmoke(path.resolve(STAGE));
 
-  const code = fs.readFileSync(SRC, 'utf8');
-  const A = actionsProps(acorn, code);
-  const names = A.props.map((p) => p.name);
-
-  // 1) locate the tools: each must appear exactly once as a plain `name: { ... }` property
-  const idxs = TOOLS.map((t) => {
-    const hit = names.map((n, i) => (n === t ? i : -1)).filter((i) => i !== -1);
-    if (hit.length !== 1) throw new Error(`tool ${t} found ${hit.length} times in ${SRC} (expected 1)`);
-    const p = A.props[hit[0]].node;
-    if (p.method || p.shorthand || p.value.type !== 'ObjectExpression') throw new Error(`tool ${t} is not a plain object-literal property`);
-    if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(t)) throw new Error('bad tool name ' + t);
-    return hit[0];
-  });
-
-  // 2) removal ranges (property + its trailing comma + the comment gap in front of it, which moves with the tool)
-  const ranges = idxs.map((i) => {
-    const p = A.props[i].node;
-    let a;
-    if (i === 0) a = A.obj.start + 1;
-    else {
-      const prev = A.props[i - 1].node;
-      const j = skipWs(code, prev.end);
-      if (code[j] !== ',') throw new Error('expected a comma after property ' + A.props[i - 1].name);
-      a = j + 1;
+  // 2) none of the new tool names may exist anywhere else already
+  const scanRoots = ['pages', 'legacy/js', 'coach', 'core', 'asr'];
+  const rootJs = fs.readdirSync('.').filter((f) => /\.js$/.test(f) && f !== 'sw.js');
+  const scanFiles = [...scanRoots.flatMap((d) => walk(d)), ...rootJs];
+  for (const f of scanFiles) {
+    if (f.startsWith(STAGE) || f.startsWith('legacy/js/data')) continue;
+    if (fs.statSync(f).size > 6 * 1024 * 1024) continue;
+    const txt = fs.readFileSync(f, 'utf8');
+    for (const n of NEW_NAMES) {
+      if (new RegExp(`(?<![A-Za-z0-9_])${n}(?![A-Za-z0-9_])`).test(txt)) throw new Error(`new tool name "${n}" already appears in ${f}`);
     }
-    const j2 = skipWs(code, p.end);
-    const b = code[j2] === ',' ? j2 + 1 : p.end;
-    const gap = code.slice(a, p.start);
-    if (stripComments(gap).trim() !== '') throw new Error('unexpected code between properties in front of ' + A.props[i].name);
-    return { i, a, b, gap: gap.trim(), p };
-  });
-  const sorted = [...ranges].sort((x, y) => x.a - y.a);
-  for (let k = 0; k + 1 < sorted.length; k++) if (sorted[k].b > sorted[k + 1].a) throw new Error('overlapping removal ranges');
+  }
 
-  let next = code;
-  [...ranges].sort((x, y) => y.a - x.a).forEach((r) => { next = next.slice(0, r.a) + next.slice(r.b); });
-
-  // 3) the new app-actions.js must equal the old one minus exactly these tools
-  const B = actionsProps(acorn, next);
-  const keep = A.props.filter((_, i) => !idxs.includes(i));
-  if (B.props.length !== keep.length || B.props.some((p, k) => p.name !== keep[k].name || p.text !== keep[k].text)) throw new Error('remaining APP_ACTIONS properties differ from the original');
-  const outside = (ast, c, decl) => JSON.stringify(ast.body.filter((n) => n !== decl).map((n) => c.slice(n.start, n.end)));
-  if (outside(A.ast, code, A.decl) !== outside(B.ast, next, B.decl)) throw new Error('code outside the APP_ACTIONS literal changed');
-
-  // 4) one file per tool + execution check (the file runs alone and yields the same definition as the original literal)
-  const files = {};
-  const urls = {};
-  for (const r of ranges) {
-    const name = A.props[r.i].name;
-    const valueSrc = code.slice(r.p.value.start, r.p.value.end);
-    const lead = r.gap ? r.gap + '\n' : '';
-    const body = `/* ${DIR}/${name}.js — أداة المدرب «${name}»: نفس الكود بالحرف، اتنقلت من actions/app-actions.js لملف لوحدها */\n${lead}APP_ACTIONS.${name} = ${valueSrc};\n`;
-    files[name] = { path: `${DIR}/${name}.js`, body };
-    acorn.parse(body, { ecmaVersion: 'latest', sourceType: 'script' });
-    const orig = vm.runInContext('(' + valueSrc + ')', vm.createContext({}), { timeout: 5000 });
+  // 3) build the final bodies: moved tools (only the path in the header line changes) + staged new tools
+  const bodies = {};
+  for (const t of ORDER) {
+    if (t.moved) {
+      const old = fs.readFileSync(`${OLD_DIR}/${t.name}.js`, 'utf8');
+      const nl = old.indexOf('\n');
+      const first = old.slice(0, nl);
+      const oldPath = `${OLD_DIR}/${t.name}.js`;
+      if (!first.startsWith('/* ' + oldPath)) throw new Error(`unexpected header line in ${oldPath}`);
+      bodies[t.name] = first.replace(oldPath, fileOf(t)) + old.slice(nl);
+      if (bodies[t.name].slice(bodies[t.name].indexOf('\n')) !== old.slice(nl)) throw new Error('moved tool body changed: ' + t.name);
+    } else {
+      const body = fs.readFileSync(`${STAGE}/${t.dir}/${t.name}.js`, 'utf8');
+      if (!body.startsWith('/* ' + fileOf(t))) throw new Error('header path mismatch in staged tool ' + t.name);
+      bodies[t.name] = body;
+    }
+    // every final file must run alone and define exactly its own tool
     const ctx = vm.createContext({});
     vm.runInContext('var APP_ACTIONS = {};', ctx);
-    vm.runInContext(body, ctx, { timeout: 5000 });
-    const got = vm.runInContext('APP_ACTIONS', ctx)[name];
-    if (!got || typeof got.handler !== 'function') throw new Error(name + ': handler missing after load');
-    if (JSON.stringify(Object.keys(orig)) !== JSON.stringify(Object.keys(got))) throw new Error(name + ': keys differ');
-    if (orig.description !== got.description) throw new Error(name + ': description differs');
-    if (JSON.stringify(orig.parameters) !== JSON.stringify(got.parameters)) throw new Error(name + ': parameters differ');
-    if (String(orig.handler) !== String(got.handler)) throw new Error(name + ': handler source differs');
-    urls[name] = `${files[name].path}?v=${sha8(body)}`;
+    vm.runInContext(bodies[t.name], ctx, { timeout: 5000 });
+    const def = vm.runInContext('APP_ACTIONS', ctx);
+    const keys = Object.keys(def);
+    if (keys.length !== 1 || keys[0] !== t.name || typeof def[t.name].handler !== 'function' || typeof def[t.name].description !== 'string') throw new Error('bad tool file: ' + t.name);
   }
-  const appUrl = `${SRC}?v=${sha8(next)}`;
+  const urls = {};
+  for (const t of ORDER) urls[t.name] = `${fileOf(t)}?v=${sha8(bodies[t.name])}`;
 
-  // 5) template: new tags right after app-actions.js (before files.js, which builds AI_TOOLS_DECLARATION from Object.keys(APP_ACTIONS))
+  // 4) register the new names in the agent core (timer group + READ set + group description)
+  let core = fs.readFileSync(CORE, 'utf8');
+  const A = `'link_alarm_to_task','refresh_smart_compass'`;
+  const B = `'list_alarms','list_task_tables'`;
+  const C = `timer:'المؤقت والبومودورو والمنبهات والتركيز'`;
+  once(core, A, CORE + ' timer group anchor'); once(core, B, CORE + ' READ anchor'); once(core, C, CORE + ' group description');
+  core = core.replace(A, () => `'link_alarm_to_task',${NEW_NAMES.map((n) => `'${n}'`).join(',')},'refresh_smart_compass'`);
+  core = core.replace(B, () => `'list_alarms',${READ_ONLY_NEW.map((n) => `'${n}'`).join(',')},'list_task_tables'`);
+  core = core.replace(C, () => `timer:'المؤقت والبومودورو والمنبهات وذكّرني بحاجة وتنبيهات المهام وصوت انتهاء المؤقت والتركيز'`);
+  new vm.Script(core, { filename: CORE }); // must still parse
+  const timerLine = core.split('\n').find((l) => /^\s*timer:\[/.test(l));
+  if (!timerLine) throw new Error('timer group line not found after patch');
+  for (const n of NEW_NAMES) if (!timerLine.includes(`'${n}'`)) throw new Error('not registered in the timer group: ' + n);
+  const readLine = core.split('\n').find((l) => l.startsWith('const READ=new Set('));
+  for (const n of READ_ONLY_NEW) if (!readLine || !readLine.includes(`'${n}'`)) throw new Error('not registered in READ: ' + n);
+  const coreUrl = `${CORE}?v=${sha8(core)}`;
+
+  // 5) template: replace the 4 old alarm tags with the 15 new ones, refresh the agent-core tag hash
   let tpl = fs.readFileSync('src/index.template.html', 'utf8');
-  if (tpl.includes(DIR + '/')) throw new Error('template already references the tools folder');
-  const tagRe = /<script\b[^>]*\bsrc="pages\/more\/ai-coach\/actions\/app-actions\.js(?:\?v=[0-9a-f]+)?"[^>]*><\/script>/g;
-  const hits = tpl.match(tagRe) || [];
-  if (hits.length !== 1) throw new Error(`expected one app-actions.js script tag in the template, found ${hits.length}`);
-  const oldTag = hits[0];
-  const withSrc = (u) => oldTag.replace(/\bsrc="[^"]*"/, () => `src="${u}"`);
-  tpl = tpl.replace(oldTag, () => [withSrc(appUrl), ...TOOLS.map((t) => withSrc(urls[t]))].join('\n'));
+  if (tpl.includes(PARENT + '/')) throw new Error('template already references ' + PARENT);
+  const tagRe = /<script\b[^>]*\bsrc="pages\/more\/ai-coach\/tools\/alarms\/([a-z_]+)\.js(?:\?v=[0-9a-f]+)?"[^>]*><\/script>/g;
+  const hits = [...tpl.matchAll(tagRe)];
+  if (hits.length !== MOVED.length || hits.some((h, k) => h[1] !== MOVED[k])) throw new Error('expected the 4 old alarm tags in order, found: ' + hits.map((h) => h[1]).join(','));
+  for (let k = 0; k + 1 < hits.length; k++) {
+    const gap = tpl.slice(hits[k].index + hits[k][0].length, hits[k + 1].index);
+    if (gap.trim() !== '') throw new Error('something sits between the old alarm tags');
+  }
+  const sep = tpl.slice(hits[0].index + hits[0][0].length, hits[1].index);
+  const withSrc = (u) => hits[0][0].replace(/\bsrc="[^"]*"/, () => `src="${u}"`);
+  const lastHit = hits[hits.length - 1];
+  tpl = tpl.slice(0, hits[0].index) + ORDER.map((t) => withSrc(urls[t.name])).join(sep) + tpl.slice(lastHit.index + lastHit[0].length);
+  const coreTagRe = /<script\b[^>]*\bsrc="legacy\/js\/031-aiAgentCore\.js(?:\?v=[0-9a-f]+)?"[^>]*><\/script>/g;
+  const coreHits = tpl.match(coreTagRe) || [];
+  if (coreHits.length !== 1) throw new Error('expected one agent-core script tag in the template, found ' + coreHits.length);
+  tpl = tpl.replace(coreHits[0], () => coreHits[0].replace(/\bsrc="[^"]*"/, () => `src="${coreUrl}"`));
 
   // 6) service worker precache list
   let sw = fs.readFileSync('sw.js', 'utf8');
   const m = /const APP_CODE = (\[[\s\S]*?\]);/.exec(sw);
   if (!m) throw new Error('APP_CODE not found in sw.js');
   const arr = JSON.parse(m[1]);
-  if (arr.some((x) => x.startsWith(DIR + '/'))) throw new Error('sw.js already lists the tools folder');
-  const at = arr.map((x, i) => (x.startsWith(SRC) ? i : -1)).filter((i) => i !== -1);
-  if (at.length !== 1) throw new Error(`expected one APP_CODE entry for ${SRC}, found ${at.length}`);
-  arr[at[0]] = appUrl;
-  arr.splice(at[0] + 1, 0, ...TOOLS.map((t) => urls[t]));
+  const idx = arr.map((x, i) => (x.startsWith(OLD_DIR + '/') ? i : -1)).filter((i) => i !== -1);
+  if (idx.length !== MOVED.length || idx[idx.length - 1] - idx[0] !== MOVED.length - 1) throw new Error('expected 4 contiguous old alarm entries in APP_CODE, found ' + idx.length);
+  arr.splice(idx[0], MOVED.length, ...ORDER.map((t) => urls[t.name]));
+  const ci = arr.map((x, i) => (x.startsWith(CORE) ? i : -1)).filter((i) => i !== -1);
+  if (ci.length !== 1) throw new Error('expected one APP_CODE entry for ' + CORE + ', found ' + ci.length);
+  arr[ci[0]] = coreUrl;
 
   // everything verified: write
-  fs.mkdirSync(DIR, { recursive: true });
-  for (const t of TOOLS) fs.writeFileSync(files[t].path, files[t].body);
-  fs.writeFileSync(SRC, next);
+  for (const t of ORDER) { fs.mkdirSync(path.dirname(fileOf(t)), { recursive: true }); fs.writeFileSync(fileOf(t), bodies[t.name]); }
+  fs.rmSync(OLD_DIR, { recursive: true, force: true });
+  fs.writeFileSync(CORE, core);
   fs.writeFileSync('src/index.template.html', tpl);
   execSync('node tools/build.mjs', { stdio: 'inherit' });
   const built = fs.readFileSync('index.html', 'utf8');
-  for (const u of [appUrl, ...Object.values(urls)]) if (!built.includes(u)) throw new Error('missing from built index.html: ' + u);
-  const iDecl = built.indexOf('pages/more/ai-coach/files/files.js');
-  if (!(built.indexOf(appUrl) < built.indexOf(urls[TOOLS[0]]) && built.indexOf(urls[TOOLS[TOOLS.length - 1]]) < iDecl)) throw new Error('script tag order is wrong in the built index.html');
+  for (const u of [...Object.values(urls), coreUrl]) if (!built.includes(u)) throw new Error('missing from built index.html: ' + u);
+  if (built.includes(OLD_DIR + '/')) throw new Error('built index.html still references the old alarms folder');
+  const iActions = built.indexOf('pages/more/ai-coach/actions/app-actions.js');
+  const iFiles = built.indexOf('pages/more/ai-coach/files/files.js');
+  let prev = iActions;
+  for (const t of ORDER) { const at = built.indexOf(urls[t.name]); if (!(at > prev)) throw new Error('script tag order is wrong for ' + t.name); prev = at; }
+  if (!(prev < iFiles)) throw new Error('tool tags must load before files.js');
 
   sw = sw.replace(m[0], () => 'const APP_CODE = ' + JSON.stringify(arr, null, 1) + ';');
   const v = /const VERSION = 'v(\d+)';/.exec(sw);
@@ -147,28 +169,26 @@ function main() {
   sw = sw.replace(v[0], () => `const VERSION = 'v${Number(v[1]) + 1}';`);
   fs.writeFileSync('sw.js', sw);
 
-  const newOrder = [...keep.map((p) => p.name), ...TOOLS];
-  const moved = TOOLS.map((t) => `${t}: ${names.indexOf(t) + 1} → ${newOrder.indexOf(t) + 1}`).join(', ');
+  fs.rmSync(STAGE, { recursive: true, force: true }); // staging folder is not part of the app
+
   fs.mkdirSync(OUT, { recursive: true });
-  fs.writeFileSync(`${OUT}/tools-split-alarms-report.md`,
-    `tools split (pilot: alarms)\n\n` +
+  fs.writeFileSync(`${OUT}/tools-alarms-page-report.md`,
+    `tools split step 2: alarms-page (one folder for the alerts page, a sub-folder per section)\n\n` +
     `Checks that passed before writing:\n` +
-    `- each of the ${TOOLS.length} tools found exactly once in ${SRC} as a plain object-literal property\n` +
-    `- new ${SRC} parses, and its remaining ${keep.length} properties are identical (source text) to the original ones\n` +
-    `- code outside the APP_ACTIONS literal is unchanged\n` +
-    `- each new tool file parses, runs alone, and gives the same description, parameters and handler source as the original\n` +
-    `- built index.html contains the new tags, in order, before files.js\n\n` +
-    `Files:\n${TOOLS.map((t) => `- ${urls[t]} (${files[t].body.length} chars)`).join('\n')}\n- ${appUrl}\n\n` +
-    `Position in Object.keys(APP_ACTIONS) (before → after): ${moved}. The ${TOOLS.length} tools now register right after the other app-actions tools instead of in the middle of them.\n` +
+    `- smoke test of the ${NEW_NAMES.length} new tools in a sandbox (${checks} checks: create / list / update / toggle / delete flows, bad input, ambiguous names)\n` +
+    `- no new tool name existed anywhere else in the code\n` +
+    `- the 4 moved alarm tools: body identical to before, only the path in the first comment line changed\n` +
+    `- every tool file runs alone and defines exactly its own tool (description, parameters, handler)\n` +
+    `- ${CORE} still parses, all new names are in the "timer" group (read-only ones also in READ)\n` +
+    `- built index.html has all ${ORDER.length} tool tags in order, after app-actions.js and before files.js, and no reference to the old tools/alarms folder\n\n` +
+    `Files:\n${ORDER.map((t) => `- ${urls[t.name]}${t.moved ? ' (moved)' : ' (new)'}`).join('\n')}\n- ${coreUrl}\n\n` +
     `sw.js VERSION bumped to v${Number(v[1]) + 1}\n`);
-  console.log('alarms split applied:', Object.values(urls).join(', '));
+  console.log('alarms-page applied:', ORDER.length, 'tool files');
 }
 
-try {
-  main();
-} catch (e) {
+main().catch((e) => {
   fs.mkdirSync(OUT, { recursive: true });
   fs.writeFileSync(`${OUT}/error-tools-split.txt`, String((e && e.stack) || e) + '\n');
   console.error(e);
   process.exit(1);
-}
+});
