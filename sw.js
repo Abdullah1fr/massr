@@ -4,7 +4,7 @@
    - طلبات الذكاء الاصطناعي ويوتيوب وفايربيز والسيرفرات التانية مابنلمسهاش، ما عدا مكتبات Firebase نفسها (ملفات JS ثابتة النسخة في الرابط) فبتتخزّن عشان الحساب يفتح أوفلاين.
    - إشعارات وهو مقفول: Web Push (سيرفر صغير بيصحّي الـ worker) + الجدول متخزّن في IndexedDB.
    لو رفعت نسخة جديدة وعايزها فورًا: غيّر رقم VERSION. */
-const VERSION = 'v91';
+const VERSION = 'v92';
 const CACHE = 'prod-platform-' + VERSION;
 /* حزمة التسميع الأوفلاين: بتحمّلها الصفحة لما المستخدم يطلبها. اسمها ثابت عشان ماتتحمّلش تاني مع تحديثات التطبيق */
 const ASR_PACK = 'tasmee-pack-v1';
@@ -93,7 +93,7 @@ const APP_CODE = [
  "pages/more/ai-coach/web-search/web-search.js?v=c4551b4f",
  "pages/more/ai-coach/media-player/media-player.js?v=53f705f8",
  "pages/more/ai-coach/actions/app-actions.js?v=a9ef39dc",
- "pages/more/ai-coach/tools/alarms-page/_shared/ask-user-to-pick-file.js?v=6f040fa4",
+ "pages/more/ai-coach/tools/alarms-page/_shared/ask-user-to-pick-file.js?v=098915ff",
  "pages/more/ai-coach/tools/alarms-page/alarms/create_alarm.js?v=a46b3021",
  "pages/more/ai-coach/tools/alarms-page/alarms/list_alarms.js?v=5e8339a1",
  "pages/more/ai-coach/tools/alarms-page/alarms/delete_alarm.js?v=f3d063e7",
@@ -112,8 +112,8 @@ const APP_CODE = [
  "pages/more/ai-coach/tools/alarms-page/timer-end-sound/set_timer_end_sound.js?v=2eddf10f",
  "pages/more/ai-coach/tools/alarms-page/timer-end-sound/get_timer_end_sound.js?v=7602a034",
  "pages/more/ai-coach/tools/alarms-page/timer-end-sound/pick_timer_end_sound_file.js?v=741ca747",
- "pages/more/ai-coach/tools/alarms-page/sound-preview/preview_sounds.js?v=da97c4f2",
- "pages/more/ai-coach/tools/alarms-page/sound-preview/stop_sound_preview.js?v=7f41ecea",
+ "pages/more/ai-coach/tools/alarms-page/sound-preview/preview_sounds.js?v=17f8ca24",
+ "pages/more/ai-coach/tools/alarms-page/sound-preview/stop_sound_preview.js?v=23493d35",
  "pages/more/ai-coach/actions/tool-declarations.js?v=bfd4c1dd",
  "pages/more/ai-coach/files/files.js?v=d97b0522",
  "pages/more/ai-coach/image-viewer/image-viewer.js?v=639b9e0f",
