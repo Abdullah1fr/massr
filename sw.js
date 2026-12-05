@@ -4,7 +4,7 @@
    - طلبات الذكاء الاصطناعي ويوتيوب وفايربيز والسيرفرات التانية مابنلمسهاش، ما عدا مكتبات Firebase نفسها (ملفات JS ثابتة النسخة في الرابط) فبتتخزّن عشان الحساب يفتح أوفلاين.
    - إشعارات وهو مقفول: Web Push (سيرفر صغير بيصحّي الـ worker) + الجدول متخزّن في IndexedDB.
    لو رفعت نسخة جديدة وعايزها فورًا: غيّر رقم VERSION. */
-const VERSION = 'v90';
+const VERSION = 'v91';
 const CACHE = 'prod-platform-' + VERSION;
 /* حزمة التسميع الأوفلاين: بتحمّلها الصفحة لما المستخدم يطلبها. اسمها ثابت عشان ماتتحمّلش تاني مع تحديثات التطبيق */
 const ASR_PACK = 'tasmee-pack-v1';
@@ -109,9 +109,11 @@ const APP_CODE = [
  "pages/more/ai-coach/tools/alarms-page/self-notes/toggle_self_note.js?v=44c5d5dd",
  "pages/more/ai-coach/tools/alarms-page/task-reminders/set_task_reminder.js?v=089ade79",
  "pages/more/ai-coach/tools/alarms-page/task-reminders/list_task_reminders.js?v=5ccb6ff4",
- "pages/more/ai-coach/tools/alarms-page/timer-end-sound/set_timer_end_sound.js?v=3cb3c25e",
+ "pages/more/ai-coach/tools/alarms-page/timer-end-sound/set_timer_end_sound.js?v=2eddf10f",
  "pages/more/ai-coach/tools/alarms-page/timer-end-sound/get_timer_end_sound.js?v=7602a034",
  "pages/more/ai-coach/tools/alarms-page/timer-end-sound/pick_timer_end_sound_file.js?v=741ca747",
+ "pages/more/ai-coach/tools/alarms-page/sound-preview/preview_sounds.js?v=da97c4f2",
+ "pages/more/ai-coach/tools/alarms-page/sound-preview/stop_sound_preview.js?v=7f41ecea",
  "pages/more/ai-coach/actions/tool-declarations.js?v=bfd4c1dd",
  "pages/more/ai-coach/files/files.js?v=d97b0522",
  "pages/more/ai-coach/image-viewer/image-viewer.js?v=639b9e0f",
@@ -146,7 +148,7 @@ const APP_CODE = [
  "legacy/css/028-desktop-ai-titlebar.css?v=971a4b9b",
  "legacy/js/029-desktop-theme-sync.js?v=5f979316",
  "legacy/js/030-aiTools30.js?v=3edcc584",
- "legacy/js/031-aiAgentCore.js?v=98e5c270",
+ "legacy/js/031-aiAgentCore.js?v=637d6631",
  "legacy/js/032-appModulesRegistry.js?v=cfe6e610",
  "legacy/css/033-aiInchatCss.css?v=78d5be03",
  "legacy/js/034-socialGuardScript.js?v=a6ed21f4",

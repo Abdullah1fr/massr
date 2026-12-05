@@ -5,7 +5,7 @@ APP_ACTIONS.set_timer_end_sound = {
             type: 'object',
             properties: {
                 sound: { type: 'string', enum: ['default', 'classic', 'soft', 'urgent', 'chime', 'custom'], description: 'النغمة الجديدة' },
-                preview: { type: 'boolean', description: 'true لو عايز تسمّعه النغمة دلوقتي (اختياري)' }
+                preview: { type: 'boolean', description: 'true لو عايز تسمّعه النغمة دلوقتي (اختياري) — بتسمّع نغمة واحدة بس؛ لو عايز تسمّع أكتر من نغمة ورا بعض استخدم preview_sounds' }
             },
             required: ['sound']
         },
