@@ -63,7 +63,7 @@ async function main() {
   const nextCss = css.trimEnd() + '\n' + BLOCK + '\n';
   must(nextCss.startsWith(css.trimEnd()), 'old css content changed');
   must(count(BLOCK, '{') === 5 && count(BLOCK, '}') === 5, 'css block braces do not balance (expected 5 rules)');
-  must(count(BLOCK, 'mask:url(') === 1 && count(BLOCK, '-webkit-mask:url(') === 1, 'mask rule malformed');
+  must(count(BLOCK, ';mask:url(') === 1 && count(BLOCK, '-webkit-mask:url(') === 1, 'mask rule malformed');
 
   const hits = [];
   scan('.', hits);
