@@ -1,4 +1,4 @@
-/* pages/more/ai-coach/tools/alarms/create_alarm.js — أداة المدرب «create_alarm»: نفس الكود بالحرف، اتنقلت من actions/app-actions.js لملف لوحدها */
+/* pages/more/ai-coach/tools/alarms-page/alarms/create_alarm.js — أداة المدرب «create_alarm»: نفس الكود بالحرف، اتنقلت من actions/app-actions.js لملف لوحدها */
 // ---------------- التنبيهات (منبّهات) ----------------
 APP_ACTIONS.create_alarm = {
         description: 'إنشاء منبه جديد بوقت محدد (ساعة/دقيقة/ثانية اختيارية)، ممكن يتكرر بطرق مختلفة (يومي/كل عدد أيام/أيام أسبوع محددة/مرة واحدة)، وممكن يترتبط بمهمة موجودة بالاسم فتتحدد "منجزة" تلقائيًا لما المستخدم يوقف رنين المنبه',

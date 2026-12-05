@@ -1,4 +1,4 @@
-/* pages/more/ai-coach/tools/alarms/delete_alarm.js — أداة المدرب «delete_alarm»: نفس الكود بالحرف، اتنقلت من actions/app-actions.js لملف لوحدها */
+/* pages/more/ai-coach/tools/alarms-page/alarms/delete_alarm.js — أداة المدرب «delete_alarm»: نفس الكود بالحرف، اتنقلت من actions/app-actions.js لملف لوحدها */
 APP_ACTIONS.delete_alarm = {
         description: 'حذف منبه موجود بالاسم',
         parameters: { type: 'object', properties: { label: { type: 'string', description: 'اسم المنبه (أو جزء مميز منه)' } }, required: ['label'] },

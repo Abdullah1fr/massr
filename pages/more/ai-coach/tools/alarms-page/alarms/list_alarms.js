@@ -1,4 +1,4 @@
-/* pages/more/ai-coach/tools/alarms/list_alarms.js — أداة المدرب «list_alarms»: نفس الكود بالحرف، اتنقلت من actions/app-actions.js لملف لوحدها */
+/* pages/more/ai-coach/tools/alarms-page/alarms/list_alarms.js — أداة المدرب «list_alarms»: نفس الكود بالحرف، اتنقلت من actions/app-actions.js لملف لوحدها */
 APP_ACTIONS.list_alarms = {
         description: 'استرجاع قائمة بكل منبّهات المستخدم الحالية',
         parameters: { type: 'object', properties: {} },

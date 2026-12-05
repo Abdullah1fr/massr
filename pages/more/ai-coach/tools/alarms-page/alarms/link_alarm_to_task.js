@@ -1,4 +1,4 @@
-/* pages/more/ai-coach/tools/alarms/link_alarm_to_task.js — أداة المدرب «link_alarm_to_task»: نفس الكود بالحرف، اتنقلت من actions/app-actions.js لملف لوحدها */
+/* pages/more/ai-coach/tools/alarms-page/alarms/link_alarm_to_task.js — أداة المدرب «link_alarm_to_task»: نفس الكود بالحرف، اتنقلت من actions/app-actions.js لملف لوحدها */
 APP_ACTIONS.link_alarm_to_task = {
         description: 'ربط منبه موجود بمهمة موجودة بالاسم — لما المنبه يرن ويوقفه المستخدم، هتتحدد المهمة منجزة تلقائيًا',
         parameters: {

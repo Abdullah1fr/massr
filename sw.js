@@ -4,7 +4,7 @@
    - طلبات الذكاء الاصطناعي ويوتيوب وفايربيز والسيرفرات التانية مابنلمسهاش، ما عدا مكتبات Firebase نفسها (ملفات JS ثابتة النسخة في الرابط) فبتتخزّن عشان الحساب يفتح أوفلاين.
    - إشعارات وهو مقفول: Web Push (سيرفر صغير بيصحّي الـ worker) + الجدول متخزّن في IndexedDB.
    لو رفعت نسخة جديدة وعايزها فورًا: غيّر رقم VERSION. */
-const VERSION = 'v88';
+const VERSION = 'v89';
 const CACHE = 'prod-platform-' + VERSION;
 /* حزمة التسميع الأوفلاين: بتحمّلها الصفحة لما المستخدم يطلبها. اسمها ثابت عشان ماتتحمّلش تاني مع تحديثات التطبيق */
 const ASR_PACK = 'tasmee-pack-v1';
@@ -93,10 +93,21 @@ const APP_CODE = [
  "pages/more/ai-coach/web-search/web-search.js?v=c4551b4f",
  "pages/more/ai-coach/media-player/media-player.js?v=53f705f8",
  "pages/more/ai-coach/actions/app-actions.js?v=a9ef39dc",
- "pages/more/ai-coach/tools/alarms/create_alarm.js?v=3ca0ca72",
- "pages/more/ai-coach/tools/alarms/list_alarms.js?v=18971803",
- "pages/more/ai-coach/tools/alarms/delete_alarm.js?v=276fe0f7",
- "pages/more/ai-coach/tools/alarms/link_alarm_to_task.js?v=6f7422bc",
+ "pages/more/ai-coach/tools/alarms-page/alarms/create_alarm.js?v=a46b3021",
+ "pages/more/ai-coach/tools/alarms-page/alarms/list_alarms.js?v=5e8339a1",
+ "pages/more/ai-coach/tools/alarms-page/alarms/delete_alarm.js?v=f3d063e7",
+ "pages/more/ai-coach/tools/alarms-page/alarms/link_alarm_to_task.js?v=dc85a845",
+ "pages/more/ai-coach/tools/alarms-page/alarms/update_alarm.js?v=e3b5528e",
+ "pages/more/ai-coach/tools/alarms-page/alarms/toggle_alarm.js?v=53980a6d",
+ "pages/more/ai-coach/tools/alarms-page/self-notes/create_self_note.js?v=bbaf1145",
+ "pages/more/ai-coach/tools/alarms-page/self-notes/list_self_notes.js?v=114dab3e",
+ "pages/more/ai-coach/tools/alarms-page/self-notes/update_self_note.js?v=000a9d6b",
+ "pages/more/ai-coach/tools/alarms-page/self-notes/delete_self_note.js?v=206a3adc",
+ "pages/more/ai-coach/tools/alarms-page/self-notes/toggle_self_note.js?v=44c5d5dd",
+ "pages/more/ai-coach/tools/alarms-page/task-reminders/set_task_reminder.js?v=089ade79",
+ "pages/more/ai-coach/tools/alarms-page/task-reminders/list_task_reminders.js?v=5ccb6ff4",
+ "pages/more/ai-coach/tools/alarms-page/timer-end-sound/set_timer_end_sound.js?v=21c034ea",
+ "pages/more/ai-coach/tools/alarms-page/timer-end-sound/get_timer_end_sound.js?v=b3794581",
  "pages/more/ai-coach/actions/tool-declarations.js?v=bfd4c1dd",
  "pages/more/ai-coach/files/files.js?v=d97b0522",
  "pages/more/ai-coach/image-viewer/image-viewer.js?v=639b9e0f",
@@ -131,7 +142,7 @@ const APP_CODE = [
  "legacy/css/028-desktop-ai-titlebar.css?v=971a4b9b",
  "legacy/js/029-desktop-theme-sync.js?v=5f979316",
  "legacy/js/030-aiTools30.js?v=3edcc584",
- "legacy/js/031-aiAgentCore.js?v=bbde169e",
+ "legacy/js/031-aiAgentCore.js?v=372495c5",
  "legacy/js/032-appModulesRegistry.js?v=cfe6e610",
  "legacy/css/033-aiInchatCss.css?v=78d5be03",
  "legacy/js/034-socialGuardScript.js?v=a6ed21f4",
