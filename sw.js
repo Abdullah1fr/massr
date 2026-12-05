@@ -4,7 +4,7 @@
    - طلبات الذكاء الاصطناعي ويوتيوب وفايربيز والسيرفرات التانية مابنلمسهاش، ما عدا مكتبات Firebase نفسها (ملفات JS ثابتة النسخة في الرابط) فبتتخزّن عشان الحساب يفتح أوفلاين.
    - إشعارات وهو مقفول: Web Push (سيرفر صغير بيصحّي الـ worker) + الجدول متخزّن في IndexedDB.
    لو رفعت نسخة جديدة وعايزها فورًا: غيّر رقم VERSION. */
-const VERSION = 'v87';
+const VERSION = 'v88';
 const CACHE = 'prod-platform-' + VERSION;
 /* حزمة التسميع الأوفلاين: بتحمّلها الصفحة لما المستخدم يطلبها. اسمها ثابت عشان ماتتحمّلش تاني مع تحديثات التطبيق */
 const ASR_PACK = 'tasmee-pack-v1';
@@ -92,7 +92,11 @@ const APP_CODE = [
  "pages/more/ai-coach/actions/nav-and-flags.js?v=7a87cf72",
  "pages/more/ai-coach/web-search/web-search.js?v=c4551b4f",
  "pages/more/ai-coach/media-player/media-player.js?v=53f705f8",
- "pages/more/ai-coach/actions/app-actions.js?v=2480f23e",
+ "pages/more/ai-coach/actions/app-actions.js?v=a9ef39dc",
+ "pages/more/ai-coach/tools/alarms/create_alarm.js?v=3ca0ca72",
+ "pages/more/ai-coach/tools/alarms/list_alarms.js?v=18971803",
+ "pages/more/ai-coach/tools/alarms/delete_alarm.js?v=276fe0f7",
+ "pages/more/ai-coach/tools/alarms/link_alarm_to_task.js?v=6f7422bc",
  "pages/more/ai-coach/actions/tool-declarations.js?v=bfd4c1dd",
  "pages/more/ai-coach/files/files.js?v=d97b0522",
  "pages/more/ai-coach/image-viewer/image-viewer.js?v=639b9e0f",
