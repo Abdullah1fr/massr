@@ -1,4 +1,4 @@
-// Smoke test for the coach tools of the "التنبيهات" page (folder pages/more/ai-coach/tools/alarms-page):
+// Smoke test for the coach tools of the "التنبيهات" page (folder pages/more/ai-coach/tools/app-control/6-more/notifications):
 // loads every tool file in a sandbox (vm) with stubbed app globals and runs real flows
 // (update / toggle / stop / pick-file / self notes / task reminders / timer end sound). Throws on the first failed check.
 // strict=true  => all 14 tools + the shared helper must exist (used by tools/step.mjs); strict=false => sections whose files are missing are skipped.
@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 
 export const TOOLS = {
   'alarms': ['update_alarm', 'toggle_alarm', 'stop_ringing_alarm', 'pick_alarm_sound_file'],
-  'self-notes': ['create_self_note', 'list_self_notes', 'update_self_note', 'delete_self_note', 'toggle_self_note'],
+  'reminders': ['create_self_note', 'list_self_notes', 'update_self_note', 'delete_self_note', 'toggle_self_note'],
   'task-reminders': ['set_task_reminder', 'list_task_reminders'],
   'timer-end-sound': ['set_timer_end_sound', 'get_timer_end_sound', 'pick_timer_end_sound_file']
 };

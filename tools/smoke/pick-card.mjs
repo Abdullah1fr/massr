@@ -1,4 +1,4 @@
-// Smoke test for the shared "pick a file" dialog (pages/more/ai-coach/tools/alarms-page/_shared/ask-user-to-pick-file.js).
+// Smoke test for the shared "pick a file" dialog (pages/more/ai-coach/tools/app-control/6-more/notifications/_shared/ask-user-to-pick-file.js).
 // Sandbox (vm) with a tiny DOM. Throws on the first failed check.
 import fs from 'node:fs';
 import vm from 'node:vm';

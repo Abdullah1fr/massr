@@ -1,4 +1,4 @@
-// Smoke test for preview_sounds + stop_sound_preview (folder pages/more/ai-coach/tools/alarms-page/sound-preview).
+// Smoke test for preview_sounds + stop_sound_preview (folder pages/more/ai-coach/tools/app-control/6-more/notifications/sound-preview).
 // Sandbox (vm) with stubbed sound functions + a tiny DOM; setTimeout is stubbed so "playback" ends after a few polls. Throws on the first failed check.
 import fs from 'node:fs';
 import vm from 'node:vm';
