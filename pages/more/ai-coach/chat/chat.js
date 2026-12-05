@@ -30,7 +30,7 @@ function renderAIAssistantView() {
     if (bottomBar) bottomBar.style.display = 'flex';
 
     const counter = document.getElementById('aiRequestCounter');
-    if (counter) counter.textContent = `الطلبات المتبقية: ${AI_REQUEST_LIMIT - aiUsageCount} / ${AI_REQUEST_LIMIT}`;
+    if (counter) counter.textContent = `الطلبات المتبقية: ${AI_REQUEST_LIMIT - aiUsageCount} من ${AI_REQUEST_LIMIT}`;
 
     // إعادة رسم المحادثة المحفوظة (لو دخل التاب أول مرة في الجلسة)
     const messagesEl = document.getElementById('aiChatMessages');

@@ -4,7 +4,7 @@
    - طلبات الذكاء الاصطناعي ويوتيوب وفايربيز والسيرفرات التانية مابنلمسهاش، ما عدا مكتبات Firebase نفسها (ملفات JS ثابتة النسخة في الرابط) فبتتخزّن عشان الحساب يفتح أوفلاين.
    - إشعارات وهو مقفول: Web Push (سيرفر صغير بيصحّي الـ worker) + الجدول متخزّن في IndexedDB.
    لو رفعت نسخة جديدة وعايزها فورًا: غيّر رقم VERSION. */
-const VERSION = 'v93';
+const VERSION = 'v94';
 const CACHE = 'prod-platform-' + VERSION;
 /* حزمة التسميع الأوفلاين: بتحمّلها الصفحة لما المستخدم يطلبها. اسمها ثابت عشان ماتتحمّلش تاني مع تحديثات التطبيق */
 const ASR_PACK = 'tasmee-pack-v1';
@@ -87,7 +87,7 @@ const APP_CODE = [
  "pages/more/appearance/appearance.js?v=39cee5f7",
  "pages/more/account/account.js?v=fa629130",
  "pages/more/ai-coach/keys/keys.js?v=cefb9698",
- "pages/more/ai-coach/chat/chat.js?v=058f5145",
+ "pages/more/ai-coach/chat/chat.js?v=f8557982",
  "pages/more/ai-coach/history/history.js?v=14d6e240",
  "pages/more/ai-coach/actions/nav-and-flags.js?v=7a87cf72",
  "pages/more/ai-coach/web-search/web-search.js?v=c4551b4f",
@@ -150,7 +150,7 @@ const APP_CODE = [
  "legacy/js/030-aiTools30.js?v=3edcc584",
  "legacy/js/031-aiAgentCore.js?v=637d6631",
  "legacy/js/032-appModulesRegistry.js?v=cfe6e610",
- "legacy/css/033-aiInchatCss.css?v=78d5be03",
+ "legacy/css/033-aiInchatCss.css?v=9c2779b0",
  "legacy/js/034-socialGuardScript.js?v=a6ed21f4",
  "legacy/js/035-deviceLinkScript.js?v=b680757b",
  "legacy/css/036-proStyle.css?v=8f47d666",
