@@ -440,13 +440,25 @@ function aiLiveHush() {
     document.body.appendChild(jb); return jb;
   }
   function checkJump() {
-    var m = document.getElementById('aiChatMessages'); if (!m) return;
-    var far = m.scrollHeight - m.scrollTop - m.clientHeight > 320 && m.offsetParent !== null;
+    var m = document.getElementById('aiChatMessages');
+    // الشات مش ظاهر (المستخدم في أي صفحة تانية): السهم يختفي ومايظهرش برا شات المدرب
+    if (!m || m.offsetParent === null) { if (jb) jb.classList.remove('on'); jumpWatch(false); return; }
+    var far = m.scrollHeight - m.scrollTop - m.clientHeight > 320;
     var jbb = ensureJump(), row = document.querySelector('.ai-chat-input-row');
     if (row) jbb.style.bottom = Math.round(window.innerHeight - row.getBoundingClientRect().top + 12) + 'px';
     jbb.classList.toggle('on', !!far);
+    jumpWatch(!!far);
+  }
+  // طول ما السهم ظاهر بنراجع كل 600ms (بيتقفل لوحده لو الشات اتقفل بأي طريقة)، ولما يختفي المراجعة بتقف
+  var jbT = 0;
+  function jumpWatch(on) {
+    if (on && !jbT) jbT = setInterval(checkJump, 600);
+    else if (!on && jbT) { clearInterval(jbT); jbT = 0; }
   }
   document.addEventListener('scroll', function (e) { if (e.target && e.target.id === 'aiChatMessages') checkJump(); }, true);
+  // أول ما المستخدم يغيّر الصفحة السهم يتقفل في نفس اللحظة
+  var _swTab = window.switchTab;
+  if (typeof _swTab === 'function') window.switchTab = function () { var r = _swTab.apply(this, arguments); setTimeout(checkJump, 0); return r; };
   // اختصارات: Esc يوقّف الكلام أو توليد الرد
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape') return;

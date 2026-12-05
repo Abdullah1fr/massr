@@ -4,7 +4,7 @@
    - طلبات الذكاء الاصطناعي ويوتيوب وفايربيز والسيرفرات التانية مابنلمسهاش، ما عدا مكتبات Firebase نفسها (ملفات JS ثابتة النسخة في الرابط) فبتتخزّن عشان الحساب يفتح أوفلاين.
    - إشعارات وهو مقفول: Web Push (سيرفر صغير بيصحّي الـ worker) + الجدول متخزّن في IndexedDB.
    لو رفعت نسخة جديدة وعايزها فورًا: غيّر رقم VERSION. */
-const VERSION = 'v92';
+const VERSION = 'v93';
 const CACHE = 'prod-platform-' + VERSION;
 /* حزمة التسميع الأوفلاين: بتحمّلها الصفحة لما المستخدم يطلبها. اسمها ثابت عشان ماتتحمّلش تاني مع تحديثات التطبيق */
 const ASR_PACK = 'tasmee-pack-v1';
@@ -161,7 +161,7 @@ const APP_CODE = [
  "legacy/js/041-aiDictScript.js?v=fd0ab415",
  "legacy/js/042-aiReadAloudScript.js?v=19c4835f",
  "legacy/js/043-acctRestoreScript.js?v=fb2e7f06",
- "legacy/js/044-aixJs.js?v=345a6886",
+ "legacy/js/044-aixJs.js?v=7f3762ae",
  "legacy/js/data/quran-offline-data.js?v=25316b6c"
 ];
 const COACH_CODE = ['coach/call.css?v=1', 'coach/call.js?v=1', 'coach/live.js?v=2', 'coach/activity.js?v=1', 'coach/figure.js?v=1', 'coach/bookfig.js?v=1', 'coach/quiz.js?v=2', 'universalsearch.js?v=11'];
