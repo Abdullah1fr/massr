@@ -1,123 +1,196 @@
-// Step 7 — AI coach chat footer UI on mobile: the "requests left" counter and the scroll-to-latest arrow.
-// Problem (seen on the preview, 5 Dec): #aiRequestCounter was an absolutely positioned pill floating 26px above the input card
-// (legacy/css/024-aiPolish.css), so it sat on top of the last message and next to the arrow (#aiJumpLatest, 12px above the card), overlapping it.
-// Its text "الطلبات المتبقية: 1498 / 1500" also renders right-to-left as "1500 / 1498" (looks like 1500 left out of 1498).
-// Fix:
-//  - legacy/css/033-aiInchatCss.css (block appended at the end, marker ui-chat-footer-fix):
-//      mobile: the counter is a quiet centred caption UNDER the input card (in the flow, no pill, hidden while recording)
-//      arrow: 38px glass circle with a real chevron icon instead of the "↓" glyph, a bit more air above the card
-//  - pages/more/ai-coach/chat/chat.js: counter text is now "الطلبات المتبقية: 1498 من 1500" (reads correctly in RTL)
-// Then: new ?v= hashes in src/index.template.html and APP_CODE in sw.js (+ VERSION+1), index.html rebuilt.
-// Desktop (html.dev-desktop) keeps its own counter rules untouched.
+// Step 8 — foundation of the coach tools folder (no new tools, no behaviour change).
+// What it does:
+//  1) creates pages/more/ai-coach/tools/app-control/{1-settings,2-tasks,3-timer,4-notes,5-reports} and tools/other-tools,
+//     each empty one holds only an empty .gitkeep (git does not keep empty folders)
+//  2) moves tools/alarms-page (21 files) to tools/app-control/6-more/notifications; the folder self-notes is renamed reminders.
+//     File bodies stay byte for byte the same: only the path in the first-line comment is rewritten.
+//  3) updates the 21 <script> tags in src/index.template.html (same order) and the 21 APP_CODE entries in sw.js (+ VERSION+1), rebuilds index.html
+//  4) updates the paths used by tools/smoke/*.mjs and PROJECT_MAP.md
 // Nothing is written unless every check passes (a failing check exits with code 1, so the workflow stops before commit and deploy).
 import fs from 'node:fs';
+import os from 'node:os';
 import vm from 'node:vm';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { execSync } from 'node:child_process';
+import { pathToFileURL } from 'node:url';
 
 const OUT = '_refactor';
-const CSS = 'legacy/css/033-aiInchatCss.css';
-const JS = 'pages/more/ai-coach/chat/chat.js';
-const MARK = 'ui-chat-footer-fix';
-const OLD_TXT = '${AI_REQUEST_LIMIT - aiUsageCount} / ${AI_REQUEST_LIMIT}';
-const NEW_TXT = '${AI_REQUEST_LIMIT - aiUsageCount} من ${AI_REQUEST_LIMIT}';
+const TOOLS = 'pages/more/ai-coach/tools';
+const OLD_ROOT = `${TOOLS}/alarms-page`;
+const NEW_ROOT = `${TOOLS}/app-control/6-more/notifications`;
+const EMPTY_DIRS = ['app-control/1-settings', 'app-control/2-tasks', 'app-control/3-timer', 'app-control/4-notes', 'app-control/5-reports', 'other-tools'].map((d) => `${TOOLS}/${d}`);
+// [old folder, new folder, files without .js]
+const GROUPS = [
+  ['_shared', '_shared', ['ask-user-to-pick-file']],
+  ['alarms', 'alarms', ['create_alarm', 'delete_alarm', 'link_alarm_to_task', 'list_alarms', 'pick_alarm_sound_file', 'stop_ringing_alarm', 'toggle_alarm', 'update_alarm']],
+  ['self-notes', 'reminders', ['create_self_note', 'delete_self_note', 'list_self_notes', 'toggle_self_note', 'update_self_note']],
+  ['sound-preview', 'sound-preview', ['preview_sounds', 'stop_sound_preview']],
+  ['task-reminders', 'task-reminders', ['list_task_reminders', 'set_task_reminder']],
+  ['timer-end-sound', 'timer-end-sound', ['get_timer_end_sound', 'pick_timer_end_sound_file', 'set_timer_end_sound']]
+];
+const FILES = GROUPS.flatMap(([o, n, names]) => names.map((f) => ({ oldP: `${OLD_ROOT}/${o}/${f}.js`, newP: `${NEW_ROOT}/${n}/${f}.js` })));
+const SMOKE = ['alarms-page', 'sound-preview', 'pick-card'].map((n) => `tools/smoke/${n}.mjs`);
+
 const sha8 = (s) => crypto.createHash('sha256').update(s).digest('hex').slice(0, 8);
 const must = (cond, msg) => { if (!cond) throw new Error(msg); };
 const count = (s, sub) => s.split(sub).length - 1;
-
-const MASK = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 5v14M6 13l6 6 6-6'/%3E%3C/svg%3E")`;
-const BLOCK = [
-  `/* ${MARK}: عدّاد الطلبات المتبقية تحت خانة الكتابة (مش فوق الرسايل) + سهم النزول لآخر الرسايل بشكل أنظف */`,
-  `html:not(.dev-desktop) #aiRequestCounter{position:static;margin:-2px 0 0;padding:0 8px;background:none;border:0;border-radius:0;box-shadow:none;opacity:.72;font-size:.68rem;line-height:1.5;text-align:center;color:var(--text-secondary);pointer-events:none}`,
-  `html:not(.dev-desktop) .ai-chat-bottom-bar.recording #aiRequestCounter{display:none}`,
-  `html #aiJumpLatest{width:38px;height:38px;margin-bottom:4px;font-size:0;color:var(--text-primary);background:color-mix(in srgb,var(--card-bg) 90%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 6px 18px rgba(0,0,0,.2)}`,
-  `html #aiJumpLatest::before{content:"";display:block;width:18px;height:18px;background:currentColor;-webkit-mask:${MASK} center/contain no-repeat;mask:${MASK} center/contain no-repeat}`,
-  `html #aiJumpLatest.on:active{transform:translateX(-50%) scale(.92)}`
-].join('\n');
-
+const tagRe = (file) => new RegExp('((?:src|href)=")' + file.split('.').join('[.]') + '(?:[?]v=[0-9a-f]+)?(")', 'g');
+const srcList = (t) => [...t.matchAll(/<script[^>]*\ssrc="([^"?]+)/g)].map((m) => m[1]);
+function listFiles(dir, base = dir, out = []) {
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    const p = path.join(dir, e.name);
+    if (e.isDirectory()) listFiles(p, base, out); else out.push(path.relative(base, p).split(path.sep).join('/'));
+  }
+  return out;
+}
 function scan(dir, hits) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
     if (['.git', 'node_modules', '_refactor', 'models'].includes(e.name)) continue;
     const p = path.join(dir, e.name);
     if (e.isDirectory()) { scan(p, hits); continue; }
-    if (!(p.endsWith('.js') || p.endsWith('.css') || p.endsWith('.html')) || p === 'index.html' || fs.statSync(p).size > 3000000) continue;
-    const t = fs.readFileSync(p, 'utf8');
-    for (const k of ['aiRequestCounter', 'الطلبات المتبقية', 'aiJumpLatest']) if (t.includes(k)) hits.push(p + ' : ' + k);
+    const q = p.split(path.sep).join('/');
+    if (!/[.](js|mjs|css|html|md|yml|json)$/.test(q) || q === 'index.html' || q === 'tools/step.mjs' || fs.statSync(p).size > 3000000) continue;
+    if (fs.readFileSync(p, 'utf8').includes('alarms-page')) hits.push(q);
   }
 }
-function tagRe(file) { return new RegExp('((?:src|href)=")' + file.split('.').join('[.]') + '(?:[?]v=[0-9a-f]+)?(")', 'g'); }
+const imp = (p) => import(pathToFileURL(path.resolve(p)).href);
 
 async function main() {
-  must(fs.existsSync(CSS) && fs.existsSync(JS), 'missing ' + CSS + ' or ' + JS);
-  const css = fs.readFileSync(CSS, 'utf8');
-  const js = fs.readFileSync(JS, 'utf8');
-  if (css.includes(MARK) && js.includes(NEW_TXT)) { console.log('already applied, nothing to do'); return; }
-  must(!css.includes(MARK), 'css block is already there but chat.js is not updated: check by hand');
-  must(count(css, '#aiJumpLatest{') >= 1, 'arrow rule not found in ' + CSS);
-  must(count(js, OLD_TXT) === 1, 'counter text not found exactly once in chat.js');
+  if (!fs.existsSync(OLD_ROOT) && fs.existsSync(NEW_ROOT)) { console.log('already applied, nothing to do'); return; }
+  must(fs.existsSync(OLD_ROOT), 'missing ' + OLD_ROOT);
+  must(!fs.existsSync(`${TOOLS}/app-control`) && !fs.existsSync(`${TOOLS}/other-tools`), 'app-control or other-tools already exist: check by hand');
+  must(fs.readdirSync(TOOLS).join(',') === 'alarms-page', 'tools/ holds something besides alarms-page: ' + fs.readdirSync(TOOLS).join(','));
+  must(FILES.length === 21, 'file map must have 21 entries');
+  const have = listFiles(OLD_ROOT).sort().join('|');
+  const want = FILES.map((f) => f.oldP.slice(OLD_ROOT.length + 1)).sort().join('|');
+  must(have === want, 'alarms-page does not hold exactly the expected 21 files.\nhave: ' + have + '\nwant: ' + want);
 
-  const nextJs = js.split(OLD_TXT).join(NEW_TXT);
-  new vm.Script(nextJs, { filename: JS }); // chat.js still parses
-  must(nextJs.length === js.length - OLD_TXT.length + NEW_TXT.length, 'chat.js length mismatch');
-  const nextCss = css.trimEnd() + '\n' + BLOCK + '\n';
-  must(nextCss.startsWith(css.trimEnd()), 'old css content changed');
-  must(count(BLOCK, '{') === 5 && count(BLOCK, '}') === 5, 'css block braces do not balance (expected 5 rules)');
-  must(count(BLOCK, ';mask:url(') === 1 && count(BLOCK, '-webkit-mask:url(') === 1, 'mask rule malformed');
+  // 1) new content of every file: only the path in the first-line comment changes
+  const stale = [];
+  const data = FILES.map((f) => {
+    const txt = fs.readFileSync(f.oldP, 'utf8');
+    const nl = txt.indexOf('\n');
+    must(nl > 0, 'no newline in ' + f.oldP);
+    const first = txt.slice(0, nl);
+    must(first.startsWith('/*') || first.startsWith('//'), 'first line is not a comment: ' + f.oldP);
+    must(count(first, f.oldP) === 1, 'first line does not hold its own path exactly once: ' + f.oldP);
+    const newFirst = first.split(f.oldP).join(f.newP);
+    const next = newFirst + txt.slice(nl);
+    must(next.slice(newFirst.length) === txt.slice(nl), 'body changed: ' + f.oldP);
+    new vm.Script(next, { filename: f.newP });
+    if (txt.slice(nl).includes('alarms-page')) stale.push(f.oldP);
+    return { ...f, txt, next, rel: f.newP.slice(NEW_ROOT.length + 1) };
+  });
 
-  const hits = [];
-  scan('.', hits);
-  console.log(hits.join('\n'));
-
-  const urls = { [CSS]: `${CSS}?v=${sha8(nextCss)}`, [JS]: `${JS}?v=${sha8(nextJs)}` };
+  // 2) template tags + sw.js entries
+  const urls = Object.fromEntries(data.map((d) => [d.newP, `${d.newP}?v=${sha8(d.next)}`]));
   let tpl = fs.readFileSync('src/index.template.html', 'utf8');
-  for (const file of [CSS, JS]) {
-    const re = tagRe(file);
-    must([...tpl.matchAll(re)].length === 1, 'expected exactly one tag for ' + file + ' in the template');
-    tpl = tpl.replace(re, (m0, a, b) => a + urls[file] + b);
+  const before = srcList(tpl);
+  for (const d of data) {
+    const re = tagRe(d.oldP);
+    must([...tpl.matchAll(re)].length === 1, 'expected exactly one tag for ' + d.oldP + ' in the template');
+    tpl = tpl.replace(re, (m0, a, b) => a + urls[d.newP] + b);
   }
+  const toOld = new Map(data.map((d) => [d.newP, d.oldP]));
+  const after = srcList(tpl).map((x) => toOld.get(x) || x);
+  must(after.length === before.length && after.every((x, i) => x === before[i]), 'script tag order changed');
   let sw = fs.readFileSync('sw.js', 'utf8');
   const m = /const APP_CODE = (\[[\s\S]*?\]);/.exec(sw);
   must(!!m, 'APP_CODE not found in sw.js');
   const arr = JSON.parse(m[1]);
-  for (const file of [CSS, JS]) {
-    const idx = arr.map((x, i) => (String(x).split('?')[0] === file ? i : -1)).filter((i) => i !== -1);
-    must(idx.length === 1, 'expected exactly one APP_CODE entry for ' + file + ', found ' + idx.length);
-    arr[idx[0]] = urls[file];
+  for (const d of data) {
+    const idx = arr.map((x, i) => (String(x).split('?')[0] === d.oldP ? i : -1)).filter((i) => i !== -1);
+    must(idx.length === 1, 'expected exactly one APP_CODE entry for ' + d.oldP + ', found ' + idx.length);
+    arr[idx[0]] = urls[d.newP];
   }
-
-  // everything verified: write
-  fs.writeFileSync(CSS, nextCss);
-  fs.writeFileSync(JS, nextJs);
-  fs.writeFileSync('src/index.template.html', tpl);
-  execSync('node tools/build.mjs', { stdio: 'inherit' });
-  const built = fs.readFileSync('index.html', 'utf8');
-  for (const u of Object.values(urls)) must(built.includes(u), 'missing from built index.html: ' + u);
-  sw = sw.replace(m[0], () => 'const APP_CODE = ' + JSON.stringify(arr, null, 1) + ';');
   const v = /const VERSION = 'v(\d+)';/.exec(sw);
   must(!!v, 'VERSION not found in sw.js');
+
+  // 3) smoke tests: same checks before and after the move (old files + old tests vs new files + patched tests)
+  const smokeNew = {};
+  for (const f of SMOKE) {
+    must(fs.existsSync(f), 'missing ' + f);
+    const txt = fs.readFileSync(f, 'utf8');
+    let t = txt.split(OLD_ROOT).join(NEW_ROOT);
+    if (f.endsWith('alarms-page.mjs')) {
+      must(count(t, "'self-notes': [") === 1, "expected the key 'self-notes' once in " + f);
+      t = t.split("'self-notes': [").join("'reminders': [");
+    }
+    must(!t.includes('alarms-page/') && !t.includes('self-notes'), 'old path still in ' + f);
+    smokeNew[f] = t;
+  }
+  const oldRes = {
+    a: (await imp(SMOKE[0])).runSmoke(OLD_ROOT, { strict: true }),
+    s: await (await imp(SMOKE[1])).runSmoke(OLD_ROOT),
+    p: (await imp(SMOKE[2])).runSmoke(OLD_ROOT)
+  };
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'notif-'));
+  for (const d of data) { const p = path.join(tmp, 'tree', d.rel); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, d.next); }
+  SMOKE.forEach((f) => fs.writeFileSync(path.join(tmp, path.basename(f)), smokeNew[f]));
+  const tree = path.join(tmp, 'tree');
+  const newRes = {
+    a: (await imp(path.join(tmp, 'alarms-page.mjs'))).runSmoke(tree, { strict: true }),
+    s: await (await imp(path.join(tmp, 'sound-preview.mjs'))).runSmoke(tree),
+    p: (await imp(path.join(tmp, 'pick-card.mjs'))).runSmoke(tree)
+  };
+  must(oldRes.a === newRes.a && oldRes.s === newRes.s && oldRes.p === newRes.p, 'smoke check counts differ: old ' + JSON.stringify(oldRes) + ' new ' + JSON.stringify(newRes));
+  console.log('smoke checks (same before and after):', JSON.stringify(newRes));
+
+  // everything verified: write
+  for (const d of data) { fs.mkdirSync(path.dirname(d.newP), { recursive: true }); fs.writeFileSync(d.newP, d.next); }
+  fs.rmSync(OLD_ROOT, { recursive: true, force: true });
+  for (const dir of EMPTY_DIRS) { fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(`${dir}/.gitkeep`, ''); }
+  for (const f of SMOKE) fs.writeFileSync(f, smokeNew[f]);
+  fs.writeFileSync('src/index.template.html', tpl);
+  let pmNote = 'PROJECT_MAP.md: file not found';
+  if (fs.existsSync('PROJECT_MAP.md')) {
+    const pm = fs.readFileSync('PROJECT_MAP.md', 'utf8');
+    const npm = pm.split(OLD_ROOT + '/self-notes').join(NEW_ROOT + '/reminders').split(OLD_ROOT).join(NEW_ROOT);
+    fs.writeFileSync('PROJECT_MAP.md', npm);
+    pmNote = npm === pm ? 'PROJECT_MAP.md: no mention of the old path' : 'PROJECT_MAP.md: old path replaced';
+  }
+  execSync('node tools/build.mjs', { stdio: 'inherit' });
+  const built = fs.readFileSync('index.html', 'utf8');
+  for (const d of data) must(built.includes(urls[d.newP]), 'missing from built index.html: ' + urls[d.newP]);
+  must(!built.includes(OLD_ROOT + '/'), 'built index.html still holds the old path');
+  must(count(built, NEW_ROOT + '/') === 21, 'built index.html should hold the new root exactly 21 times');
+  sw = sw.replace(m[0], () => 'const APP_CODE = ' + JSON.stringify(arr, null, 1) + ';');
   sw = sw.replace(v[0], () => `const VERSION = 'v${Number(v[1]) + 1}';`);
   fs.writeFileSync('sw.js', sw);
 
+  // final state checks
+  must(!fs.existsSync(OLD_ROOT), 'old folder is still there');
+  must(fs.readdirSync(TOOLS).sort().join(',') === 'app-control,other-tools', 'tools/ should hold app-control and other-tools only');
+  must(listFiles(NEW_ROOT).sort().join('|') === data.map((d) => d.rel).sort().join('|'), 'notifications does not hold exactly the 21 files');
+  for (const d of data) must(sha8(fs.readFileSync(d.newP, 'utf8')) === sha8(d.next), 'written file differs: ' + d.newP);
+  for (const dir of EMPTY_DIRS) must(listFiles(dir).join(',') === '.gitkeep' && fs.statSync(`${dir}/.gitkeep`).size === 0, 'bad .gitkeep folder: ' + dir);
+  const hits = []; scan('.', hits);
+
   fs.mkdirSync(OUT, { recursive: true });
-  fs.writeFileSync(`${OUT}/chat-footer-ui-report.md`, [
-    'chat footer UI (mobile): requests counter under the input card + cleaner jump arrow',
+  fs.writeFileSync(`${OUT}/tools-foundation-report.md`, [
+    'tools foundation (step 8): app-control / other-tools skeleton + alarms-page moved to app-control/6-more/notifications',
     '',
-    'Before: #aiRequestCounter was a pill floating 26px above the input card (024-aiPolish.css) over the last message, next to the arrow (12px above the card), overlapping it; its text rendered as "1500 / 1498" in RTL.',
+    'Folders (each holds only an empty .gitkeep):',
+    ...EMPTY_DIRS.map((d) => '- ' + d),
     '',
-    'Changes:',
-    `- ${CSS}: block "${MARK}" appended (mobile counter is a centred caption in the flow under the card and hidden while recording; arrow is a 38px glass circle with an SVG chevron). Desktop counter rules untouched.`,
-    `- ${JS}: counter text "الطلبات المتبقية: N من LIMIT"`,
+    `Moved ${data.length} files: ${OLD_ROOT} -> ${NEW_ROOT} (self-notes folder renamed reminders). Bodies are identical; only the path in the first-line comment changed.`,
+    ...data.map((d) => `- ${d.oldP.slice(OLD_ROOT.length + 1)} -> ${d.rel}`),
     '',
-    'Checks that passed before writing: chat.js still parses and only that one string changed; old CSS kept as is, new block has 5 balanced rules; both files have exactly one tag in the template and one APP_CODE entry; built index.html contains both new urls.',
+    'Checks that passed before writing: exact 21-file list, first line holds the path once, every new file parses, exactly one template tag and one APP_CODE entry per file, script tag order unchanged, smoke tests give the same number of checks before and after (' + JSON.stringify(newRes) + ').',
+    'Checks after writing: built index.html holds the 21 new urls and no old path, tools/ holds app-control and other-tools only, every empty folder holds just an empty .gitkeep.',
     '',
-    'Other files that mention the counter or the arrow (for reference):',
-    ...hits.map((h) => '- ' + h),
-    '',
+    pmNote,
     `sw.js VERSION bumped to v${Number(v[1]) + 1}`,
+    '',
+    'Moved files that still mention "alarms-page" in their body (left as is):',
+    ...(stale.length ? stale.map((s) => '- ' + s) : ['- none']),
+    '',
+    'Other files that still mention "alarms-page" (for reference):',
+    ...(hits.length ? hits.map((h) => '- ' + h) : ['- none']),
     ''
   ].join('\n'));
-  console.log('chat footer UI applied:', Object.values(urls).join(' '));
+  console.log('tools foundation applied; sw.js VERSION', 'v' + (Number(v[1]) + 1));
 }
 
 main().catch((e) => {
