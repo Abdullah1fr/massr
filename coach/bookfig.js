@@ -1,5 +1,7 @@
 /* coach/bookfig.js — «الرسمة من الكتاب»: بياخد الشكل نفسه من صفحة الكتاب أو الملزمة المرفقة في المحادثة ويحطه على السؤال.
    المدرب بيقول (الملف، رقم الصفحة، وصف الرسمة)، والتطبيق بيفتح الصفحة، بيحدد مكان الرسمة بالظبط، ويقصّها. */
+/* تحميل تحسين البحث النصي في القرآن (ملف منفصل: quransearch.js) */
+(function () { try { if (window.__quranSearchFixLoading) return; window.__quranSearchFixLoading = 1; var s = document.createElement('script'); s.src = 'quransearch.js?v=1'; s.async = false; document.head.appendChild(s); } catch (e) {} })();
 (function () {
 'use strict';
 if (window.CoachBook) return;
